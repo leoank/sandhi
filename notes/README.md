@@ -31,8 +31,8 @@ its goal and its own checklist. `yajna new phase` adds one; `yajna tasks` lists 
 items with the rest.
 - [x] [[PHS-20261121-07gk9n]] Phase 0: the tailnet crate and the design
 - [ ] [[PHS-20261121-07gk4r]] Phase 1: connect and inbound, the end of tailnet switching
-- [ ] [[PHS-20261121-07gkgk]] Phase 2: DNS and a loopback address per peer
-- [ ] [[PHS-20261121-07gkvm]] Phase 3: a TUN for every port and UDP
+- [ ] [[PHS-20261121-07gkgk]] Phase 2: DNS and a TUN for every TCP port
+- [ ] [[PHS-20261121-07gkvm]] Phase 3: UDP through the TUN
 
 ## Open questions
 - How does neusis hand out auth keys for machines × tailnets without the hand-run rotation
@@ -40,7 +40,7 @@ items with the rest.
   minted by an OAuth client at activation.
 - Does the peer list need a change notification from libtailscale, or is polling
   `status_json` enough for DNS (phase 2)?
-- Which Rust userspace stack for the TUN (phase 3)?
+- Which Rust userspace stack for the TUN (phase 2)?
 
 ## Design
 The architecture is `docs/architecture.md` and its decision records are
@@ -48,8 +48,8 @@ The architecture is `docs/architecture.md` and its decision records are
 a reader must know before touching the code.
 - Three layers: backends (peers, dial, listen; the machine's identity on each is its
   dutavas), the router (name or address to one
-  backend's peer, no fallback), front ends (`connect`, inbound forwards, DNS with loopback
-  addresses, later a TUN) (ADR-0001).
+  backend's peer, no fallback), front ends (`connect`, inbound forwards, DNS with an address per
+  peer in a TUN's range) (ADR-0001, ADR-0008).
 - Rust; `crates/tailnet` is saarthi's crate copied at `954bc23`, to be shared once
   sandhi is stable (ADR-0002).
 - DNS answers for each tailnet's real domain, never the system tailnet's, so TLS works
@@ -61,6 +61,8 @@ What was tried and dropped, and why, so nobody tries it again.
   clamping (neusis ADR-0008).
 - A zone of our own for peer names: TLS fails, certificates name the MagicDNS name
   (ADR-0003).
+- Loopback listeners per peer: a per-user daemon may not bind ports below 1024 on a
+  specific address on macOS or Linux; replaced by a TUN (ADR-0008).
 - From saarthi ([[saarthi/EXP-20261112-rq8kgc]]): `up` from saved state returns before the
   netmap names the peers, so the first dial by name can fail; retry it, do not treat it as
   an outage.

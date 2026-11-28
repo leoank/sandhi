@@ -1,0 +1,33 @@
+---
+id: AGS-20261128-peybgf
+type: agent_session
+schema_version: 1
+title: "Phase 2: DNS and a loopback address per peer — the experiments first"
+model: "claude-opus-5-5"
+harness: "claude-code"
+started: 2026-11-28T20:27+00:00
+finished: null
+created_entities: []
+edited_entities: []
+outcome: pending          # done | failed | aborted | pending
+created: 2026-11-28
+author: agent:claude
+---
+
+## Task
+The owner: continue the plan, phase 2. On finding that the loopback listeners need ports a
+per-user daemon may not bind: go with a TUN and DNS, and amend ADR-0004.
+
+## What happened
+Before any experiment, a look at rogue and ghost001 found ADR-0004 unworkable for a per-user
+daemon: an unprivileged process may not bind `127.0.0.1:22` or `:443` on rogue (macOS
+allows low ports on the wildcard address only) nor any `127.x` port below 1024 on ghost001
+(`ip_unprivileged_port_start` 1024); `127.77.0.2` does not exist on rogue without an alias.
+Also found: runxi's tailscaled on rogue holds `/etc/resolver/ts.net` besides its own
+tailnet's domain; ghost001's tailscaled rule 5270 (table 52) comes before the main table.
+
+The owner chose a TUN with DNS. ADR-0008 supersedes ADR-0004: `198.19.0.0/16`, a userspace
+stack, the device made by neusis on Linux and by a root helper on darwin, which hands over
+its descriptor; no loopback listeners. Phase 2 is now DNS and a TUN for every TCP port, its
+first items three experiments; phase 3 is UDP through the TUN. Architecture and the project
+page follow.

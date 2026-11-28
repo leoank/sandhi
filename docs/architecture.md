@@ -24,8 +24,8 @@ per file in `decisions/`; this document says how the pieces fit and links them.
   derived, refreshed as it changes.
 - **Target**: (backend, peer, port), what a front end asks the router for.
 - **Forward**: (backend, port) to a local address, published inward.
-- **Address**: a loopback address bound to one (backend, peer), derived and saved so it
-  survives restarts (phase 2).
+- **Address**: an address in the TUN's range `198.19.0.0/16` bound to one (backend, peer),
+  derived and saved so it survives restarts (phase 2, ADR-0008).
 
 ## Components
 
@@ -34,8 +34,8 @@ flowchart LR
   ssh[ssh ProxyCommand] --> connect[sandhi connect]
   connect -- unix socket --> router
   prog[any program] -- DNS --> dns[DNS server]
-  prog -- TCP to 127.x --> lo[loopback listeners]
-  lo --> router
+  prog -- packets to 198.19.x --> tun[TUN and userspace stack]
+  tun --> router
   router --> ts1[dutavas on leoank]
   router --> ts2[dutavas on runxi]
   ts1 -- inbound forwards --> local[local services: sshd, saarthi]
@@ -46,7 +46,9 @@ flowchart LR
   front ends. One per user on shared machines (ADR-0001).
 - `sandhi connect <host> <port>` speaks to the daemon over a unix socket and splices
   stdio, for ssh's `ProxyCommand` and `git` over ssh (phase 1).
-- The DNS server and the loopback listeners (phase 2); the TUN (phase 3).
+- The DNS server and the TUN, whose userspace stack terminates every flow to the range
+  (phase 2, ADR-0008); TCP first, UDP in phase 3. The device and its route are made by
+  neusis on Linux and by a root helper on darwin, which hands the descriptor over.
 - `homeModules.sandhi` (`nix/module.nix`) runs `sandhi up` as a launchd agent or systemd
   user service, with the config rendered from its options and installed at the clients'
   default path; neusis imports it on every machine (ADR-0006).
@@ -62,9 +64,10 @@ flowchart LR
 - Phase 0: the tailnet crate and the design. Check: `nix flake check`.
 - Phase 1: `connect` and inbound forwards. Check: rogue reaches ghost001 on leoank while its
   system tailnet is runxi; ghost001 reachable on two tailnets at once.
-- Phase 2: DNS with a loopback address per peer. Check: `curl https://<peer>.<tailnet>.ts.net`
-  with its real certificate, with no proxy settings.
-- Phase 3: a TUN. Check: mosh and an arbitrary port to a peer.
+- Phase 2: DNS and a TUN for every TCP port (ADR-0008). Check: `curl
+  https://<peer>.<tailnet>.ts.net` with its real certificate and an arbitrary port to a peer,
+  with no proxy settings.
+- Phase 3: UDP through the TUN. Check: mosh to a peer.
 
 ## Open questions
 - Auth keys for machines × tailnets, without hand rotation.

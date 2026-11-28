@@ -1,6 +1,6 @@
 # ADR-0004: Connections reach the proxy at a loopback address per peer, then through a TUN
 
-Status: accepted
+Status: superseded by ADR-0008
 Date: 2026-11-21
 
 ## Context

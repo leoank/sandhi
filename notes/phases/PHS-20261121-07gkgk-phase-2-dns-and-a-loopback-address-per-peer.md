@@ -2,30 +2,49 @@
 id: PHS-20261121-07gkgk
 type: phase
 schema_version: 1
-title: "Phase 2: DNS and a loopback address per peer"
+title: "Phase 2: DNS and a TUN for every TCP port"
 project: PRJ-0001
 status: planned           # planned | active | done | abandoned
 since: null               # the commit it started at: yajna phase start
 until: null               # the commit it finished at: yajna phase done
 created: 2026-11-21
 author: agent:claude
+review: pending
 tags: []
 ---
 
 ## Goal
-Programs that know nothing of proxies reach peers by their real tailnet names: a DNS
-server answers with a stable loopback address per peer, where sandhi listens on a listed
-port set (ADR-0003, ADR-0004).
+Programs that know nothing of proxies reach peers by their real tailnet names on any TCP
+port: a DNS server answers each backend's domains with a stable address per peer in
+`198.19.0.0/16`, and a TUN with a userspace stack in the daemon carries every flow there
+through the router (ADR-0003, ADR-0008, which replaced ADR-0004's loopback listeners on
+2026-11-28: a user process may not bind ports below 1024 on rogue or ghost001). Done when
+rogue runs `curl https://sandhi-ghost001.tail73031.ts.net` with its real certificate and
+reaches an arbitrary port on it, with no proxy settings, its system tailnet still runxi.
 
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] 2.1 Peer lists kept current: a peer-change notification exported from libtailscale,
+- [ ] 2.1 An experiment: a TUN for a per-user daemon. ghost001: a persistent TUN created
+  owned by ank, opened and read by an unprivileged process, its route ahead of tailscaled's
+  table 52. rogue: a `utun` created by root, its descriptor passed over a unix socket to an
+  unprivileged process that reads and writes packets on it.
+- [ ] 2.2 An experiment: the userspace stack, smoltcp, ipstack or netstack-smoltcp, for TCP
+  over IPv4 now and UDP later (was phase 3's 3.1; [@rayfish] used smoltcp, TCP and IPv6 only)
+- [ ] 2.3 An experiment: registering the DNS server beside the system tailscaled, on a high
+  port. rogue: `/etc/resolver/tail73031.ts.net` with `port`, over runxi's `/etc/resolver/ts.net`.
+  ghost001: a resolved routing domain `~tail73031.ts.net` to `127.0.0.1:<port>`, with
+  tailscale0 holding `tail27b080.ts.net`.
+- [ ] 2.4 Peer lists kept current: a peer-change notification exported from libtailscale,
   or polling `status_json`
-- [ ] 2.2 Stable address allocation per (backend, peer), saved across restarts
-- [ ] 2.3 The DNS server: A answers for each backend's domains, empty AAAA, short TTL
-- [ ] 2.4 Loopback listeners per peer; the darwin root helper for `lo0` aliases
-- [ ] 2.5 neusis: `/etc/resolver/<domain>` on darwin, resolved routing domains on Linux,
-  never the system tailnet's domain
+- [ ] 2.5 Stable address allocation per (backend, peer) in `198.19.0.0/16`, saved across
+  restarts
+- [ ] 2.6 The DNS server: A answers for each backend's domains, AAAA empty (NODATA), a miss
+  NXDOMAIN with our own SOA, short TTL
+- [ ] 2.7 The TUN front end: the stack's TCP flows dialled through the router
+- [ ] 2.8 The darwin root helper: creates the `utun`, its address and route, and hands the
+  descriptor to the owner's daemon
+- [ ] 2.9 neusis: the Linux TUN and its route and rule, the darwin helper, `/etc/resolver/<domain>`
+  on darwin and resolved routing domains on Linux, never the system tailnet's domain
 
 ## Notes
