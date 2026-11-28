@@ -53,6 +53,9 @@ flowchart LR
   user service, with the config rendered from its options and installed at the clients'
   default path; neusis imports it on every machine (ADR-0006).
 
+How the TUN's range is routed, how to look at it and how neusis sets it up:
+[routing.md](routing.md).
+
 ## Stack
 - Rust 2024, tokio (ADR-0002).
 - `crates/tailnet` (`sandhi-tailnet`): libtailscale's C API declared by hand; libtailscale
