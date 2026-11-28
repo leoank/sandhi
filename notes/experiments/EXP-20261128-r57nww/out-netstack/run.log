@@ -1,0 +1,32 @@
+
+== host
+Linux ghost001 6.18.56 #1-NixOS SMP PREEMPT Sun Oct 11 13:26:12 UTC 2026 aarch64 GNU/Linux
+Sat Nov 28 10:09:32 PM UTC 2026
+4
+
+== build
+Python 3.13.18
+rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)
+tun-rs v2.8.18: 44 crates in its tree
+ipstack v1.0.1: 38 crates in its tree
+netstack-smoltcp v0.2.5: 62 crates in its tree
+
+== bench: netstack, in a user and network namespace
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+sandhi0          DOWN           198.19.0.1/32 
+198.19.0.0/16 dev sandhi0 scope link linkdown 
+ready
+22:10:30 baseline, no stack: 512 MiB down from 127.0.0.1 in 0.37s (1393.0 MB/s), ok=True
+22:10:30 T1 port 80: 1 MiB down ok=True (1048576), up ok=True
+22:10:30 T1 port 8080: 1 MiB down ok=True (1048576), up ok=True
+22:10:30 T1 port 50000: 1 MiB down ok=True (1048576), up ok=True
+22:10:31 T2 down: 512 MiB in 1.07s (477.1 MB/s), ok=True (536870912)
+22:10:32 T2 up: 512 MiB in 1.03s (495.0 MB/s), ok=True
+22:10:33 T3: 200/200 flows of 1 MiB intact in 0.85s
+22:10:33 probe after T3: {'VmHWM': 183.3, 'VmRSS': 172.0, 'Threads': 5}
+22:10:33 T4 UDP: 100/100 datagrams of 1200 bytes came back intact
+===RESULT=== {"stack": "netstack", "baseline_down_MBps": 1393.0, "t1_ok": 3, "t2_down_MBps": 477.1, "t2_up_MBps": 495.0, "t3_ok": 200, "t3_s": 0.85, "rss_MB": 172.0, "hwm_MB": 183.3, "threads": 5, "t4_udp_back": 100}
+bench exit 0
+--- probe stderr (first 40 lines of 2)
+stackprobe: netstack on sandhi0 (fd 9), pid 824633
+udp: local 198.19.0.1:51714 remote 198.19.0.7:5300

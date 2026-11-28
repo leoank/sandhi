@@ -32,8 +32,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   Done, [[EXP-20261128-qg18as]] positive on both: the darwin helper is needed at each start
   (the `utun` lives as long as the descriptor), the Linux TUN persists and needs IPv6 and
   resolved's LLMNR and mDNS off, or the host's own link traffic comes into it.
-- [ ] 2.2 An experiment: the userspace stack, smoltcp, ipstack or netstack-smoltcp, for TCP
+- [x] 2.2 An experiment: the userspace stack, smoltcp, ipstack or netstack-smoltcp, for TCP
   over IPv4 now and UDP later (was phase 3's 3.1; [@rayfish] used smoltcp, TCP and IPv6 only)
+  Done, [[EXP-20261128-r57nww]]: netstack-smoltcp (477/495 MB/s, 200 flows, UDP); ipstack's
+  downloads stalled. Darwin to be checked on rogue's `utun` before 2.7.
 - [ ] 2.3 An experiment: registering the DNS server beside the system tailscaled, on a high
   port. rogue: `/etc/resolver/tail73031.ts.net` with `port`, over runxi's `/etc/resolver/ts.net`.
   ghost001: a resolved routing domain `~tail73031.ts.net` to `127.0.0.1:<port>`, with

@@ -1,0 +1,4 @@
+run	finished	stack	baseline_down_MBps	t1_ok	t2_down_MBps	t2_up_MBps	t3_ok	t3_s	rss_MB	hwm_MB	threads	t4_udp_back
+RUN-20261128-rft5fc	2026-11-28T22:17+00:00	ipstack	1408.1	0	0	102.7	0	60.97	16.3	17.4	20	100
+RUN-20261128-rfta79	2026-11-28T22:17+00:00	netstack	1393.0	3	477.1	495.0	200	0.85	172.0	183.3	5	100
+RUN-20261128-rftf2b	2026-11-28T22:17+00:00	ipstack	868.0	0	0	98.1	0	60.99	18.5	18.5	12	100

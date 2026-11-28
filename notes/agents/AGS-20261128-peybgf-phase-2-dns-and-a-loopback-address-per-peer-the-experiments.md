@@ -37,3 +37,10 @@ ank's process attached a TUN root made for it on ghost001 and a `utun` a root he
 it on rogue, and answered pings through each; other uids were refused. Learnt on the way:
 the darwin `utun` dies with the daemon's descriptor, so its helper serves every start, and
 the Linux device must be made with IPv6, LLMNR and mDNS off. Conclusion drafted for review.
+
+The owner asked for a guide to routing: `docs/routing.md`, what sandhi adds to the routes,
+how to look at them and change them by hand, how neusis sets them up, and Windows. Then
+[[EXP-20261128-r57nww]], item 2.2, run here on ghost001 in a user namespace with no sudo:
+netstack-smoltcp passed everything at ~480 MB/s; ipstack never delivered server-to-client
+data, window scaling ruled out as the cause. A first `yajna result` call took the log path
+as another `--outputs` value; its half-recorded run was deleted and the three recorded again.

@@ -1,0 +1,91 @@
+
+== host
+Linux ghost001 6.18.56 #1-NixOS SMP PREEMPT Sun Oct 11 13:26:12 UTC 2026 aarch64 GNU/Linux
+Sat Nov 28 10:02:55 PM UTC 2026
+4
+
+== build
+Python 3.13.18
+these 10 paths will be fetched (480.3 KiB download, 1.6 GiB unpacked):
+  /nix/store/9q2g72rk60ngjybzb0sw520x0hqs2kgf-cargo-1.95.0
+  /nix/store/bpf6fmhkxzfxcwhm0wf3c0s7cka0q2w9-cargo-bootstrap-1.95.0
+  /nix/store/3l9ppmlibn9bwqvmkfbvicksbp3fhs6z-gcc-15.3.0-man
+  /nix/store/hn9wajlbzbmpsbnzkanngdbnjx7ra36x-gcc-wrapper-15.3.0-man
+  /nix/store/0jk76pbq1wyrm60v2dmr8l5mnb2zwqr8-rustc-1.95.0
+  /nix/store/z9vx15s04nz137dz7xdn97dvb7adc705-rustc-1.95.0-man
+  /nix/store/8gi2gal5q70ci0hj4nrjc1pff2lz2jjm-rustc-bootstrap-1.95.0
+  /nix/store/pwxb8f9bf7ddscs7nhkvlkddj48b997w-rustc-bootstrap-wrapper-1.95.0
+  /nix/store/9vbxwwkmxn9mzhsf8b617yv55qyflz6p-rustc-wrapper-1.95.0
+  /nix/store/p3zyyp8w3g8bcg3xglnmcn4jy1gfzlvk-rustc-wrapper-1.95.0-man
+copying path '/nix/store/3l9ppmlibn9bwqvmkfbvicksbp3fhs6z-gcc-15.3.0-man' from 'https://cache.nixos.org'...
+copying path '/nix/store/z9vx15s04nz137dz7xdn97dvb7adc705-rustc-1.95.0-man' from 'https://cache.nixos.org'...
+copying path '/nix/store/0jk76pbq1wyrm60v2dmr8l5mnb2zwqr8-rustc-1.95.0' from 'https://cache.numtide.com'...
+copying path '/nix/store/8gi2gal5q70ci0hj4nrjc1pff2lz2jjm-rustc-bootstrap-1.95.0' from 'https://cache.numtide.com'...
+copying path '/nix/store/hn9wajlbzbmpsbnzkanngdbnjx7ra36x-gcc-wrapper-15.3.0-man' from 'https://cache.nixos.org'...
+copying path '/nix/store/p3zyyp8w3g8bcg3xglnmcn4jy1gfzlvk-rustc-wrapper-1.95.0-man' from 'https://cache.nixos.org'...
+copying path '/nix/store/pwxb8f9bf7ddscs7nhkvlkddj48b997w-rustc-bootstrap-wrapper-1.95.0' from 'https://cache.numtide.com'...
+copying path '/nix/store/bpf6fmhkxzfxcwhm0wf3c0s7cka0q2w9-cargo-bootstrap-1.95.0' from 'https://cache.numtide.com'...
+copying path '/nix/store/9vbxwwkmxn9mzhsf8b617yv55qyflz6p-rustc-wrapper-1.95.0' from 'https://cache.numtide.com'...
+copying path '/nix/store/9q2g72rk60ngjybzb0sw520x0hqs2kgf-cargo-1.95.0' from 'https://cache.numtide.com'...
+rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)
+tun-rs v2.8.18: 44 crates in its tree
+ipstack v1.0.1: 38 crates in its tree
+netstack-smoltcp v0.2.5: 62 crates in its tree
+
+== bench: ipstack, in a user and network namespace
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+sandhi0          DOWN           198.19.0.1/32 
+198.19.0.0/16 dev sandhi0 scope link linkdown 
+ready
+22:04:05 baseline, no stack: 512 MiB down from 127.0.0.1 in 0.36s (1408.1 MB/s), ok=True
+22:05:05 T1 port 80: 1 MiB down ok=False (ConnectionResetError(104, 'Connection reset by peer')), up ok=False
+22:06:05 T1 port 8080: 1 MiB down ok=False (ConnectionResetError(104, 'Connection reset by peer')), up ok=False
+22:07:05 T1 port 50000: 1 MiB down ok=False (ConnectionResetError(104, 'Connection reset by peer')), up ok=False
+22:08:08 T2 down failed: ConnectionResetError(104, 'Connection reset by peer')
+22:08:13 T2 up: 512 MiB in 4.98s (102.7 MB/s), ok=True
+22:09:13 T3: 0/200 flows of 1 MiB intact in 60.97s
+22:09:13 probe after T3: {'VmHWM': 17.4, 'VmRSS': 16.3, 'Threads': 20}
+22:09:13 T4 UDP: 100/100 datagrams of 1200 bytes came back intact
+===RESULT=== {"stack": "ipstack", "baseline_down_MBps": 1408.1, "t1_ok": 0, "t2_down_MBps": 0, "t2_up_MBps": 102.7, "t3_ok": 0, "t3_s": 60.97, "rss_MB": 16.3, "hwm_MB": 17.4, "threads": 20, "t4_udp_back": 100}
+bench exit 0
+--- probe stderr (first 40 lines of 205)
+stackprobe: ipstack on sandhi0 (fd 9), pid 822365
+splice :80: timed out
+splice :8080: timed out
+splice :50000: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out
+splice :8080: timed out

@@ -74,3 +74,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261127-j1rwdg]] a dutavas resumes from its tailscaled.state alone, without a key, if not ephemeral: the basis for saving curiosity's on SPARKDATA
 - [[EXP-20261127-jwk3y3]] sandhi up outlived SIGTERM after a join tsnet kept waiting on (tokio's blocking pool); a 5 s shutdown_timeout fixes it
 - [[EXP-20261128-qg18as]] Can a per-user daemon read and write packets on a TUN made for it by root: a persistent TUN on Linux, a utun handed over on darwin?
+- [[EXP-20261128-r57nww]] Which userspace stack carries sandhi's TUN flows: ipstack or netstack-smoltcp, for TCP on every port and UDP, correctly and fast enough?
