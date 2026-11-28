@@ -31,3 +31,9 @@ stack, the device made by neusis on Linux and by a root helper on darwin, which 
 its descriptor; no loopback listeners. Phase 2 is now DNS and a TUN for every TCP port, its
 first items three experiments; phase 3 is UDP through the TUN. Architecture and the project
 page follow.
+
+[[EXP-20261128-qg18as]], item 2.1, run by the owner on both machines, came out positive:
+ank's process attached a TUN root made for it on ghost001 and a `utun` a root helper passed
+it on rogue, and answered pings through each; other uids were refused. Learnt on the way:
+the darwin `utun` dies with the daemon's descriptor, so its helper serves every start, and
+the Linux device must be made with IPv6, LLMNR and mDNS off. Conclusion drafted for review.

@@ -1,0 +1,73 @@
+
+== host
+Linux ghost001 6.18.56 #1-NixOS SMP PREEMPT Sun Oct 11 13:26:12 UTC 2026 aarch64 GNU/Linux
+Sat Nov 28 09:38:59 PM UTC 2026
+uid=1000(ank) gid=100(users) groups=100(users),1(wheel),174(input)
+[sudo] password for ank: 
+[0m[Kdownloading 'https://channels.nixos.org/flake-registry.json'[0m[K[[32;1m0.9[0m KiB DL] [0m[K[KPython 3.13.18
+
+== root: sandhi-test owned by 1000, 198.19.0.1, route 198.19.0.0/16, rule 5260
+7: [1;36msandhi-test: [0m<NO-CARRIER,POINTOPOINT,MULTICAST,NOARP,UP> mtu 1500 qdisc fq_codel state [1;31mDOWN [0mmode DEFAULT group default qlen 500
+    link/none  promiscuity 0 allmulti 0 minmtu 68 maxmtu 65535 
+    tun type tun pi off vnet_hdr off persist on user ank addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+0:	from all lookup local
+5210:	from all fwmark 0x80000/0xff0000 lookup main
+5230:	from all fwmark 0x80000/0xff0000 lookup default
+5250:	from all fwmark 0x80000/0xff0000 unreachable
+5260:	from all to [1;35m198.19.0.0[0m/16 lookup main
+5270:	from all lookup 52
+32766:	from all lookup main
+32767:	from all lookup default
+[1;35m198.19.0.7 [0mdev [1;36msandhi-test [0msrc [1;35m198.19.0.1 [0muid 1000 
+    cache 
+
+== nobody attaches it (expect EPERM)
+21:39:09 [probe uid=65534] cannot attach: PermissionError(1, 'Operation not permitted')
+exit 2
+
+== ank attaches it and answers ping
+PING 198.19.0.7 (198.19.0.7) 56(84) bytes of data.
+64 bytes from 198.19.0.7: icmp_seq=1 ttl=64 time=0.199 ms
+64 bytes from 198.19.0.7: icmp_seq=2 ttl=64 time=0.205 ms
+64 bytes from 198.19.0.7: icmp_seq=3 ttl=64 time=0.253 ms
+
+--- 198.19.0.7 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2050ms
+rtt min/avg/max/mdev = 0.199/0.219/0.253/0.024 ms
+ping exit 0
+probe exit 0
+21:39:09 [probe uid=1000] attached
+21:39:09 [probe uid=1000] ready
+21:39:09 [probe uid=1000] read 48 bytes, not IPv4 (version 6)
+21:39:09 [probe uid=1000] read 48 bytes 2 198.19.0.1 -> 224.0.0.22
+21:39:09 [probe uid=1000] read 96 bytes, not IPv4 (version 6)
+21:39:10 [probe uid=1000] read 84 bytes icmp type 8 198.19.0.1 -> 198.19.0.7
+21:39:10 [probe uid=1000] wrote 84 bytes icmp type 0 198.19.0.7 -> 198.19.0.1
+21:39:10 [probe uid=1000] read 96 bytes, not IPv4 (version 6)
+21:39:10 [probe uid=1000] read 76 bytes udp 198.19.0.1 -> 224.0.0.251
+21:39:10 [probe uid=1000] read 108 bytes, not IPv4 (version 6)
+21:39:10 [probe uid=1000] read 54 bytes udp 198.19.0.1 -> 224.0.0.252
+21:39:10 [probe uid=1000] read 74 bytes, not IPv4 (version 6)
+21:39:10 [probe uid=1000] read 48 bytes 2 198.19.0.1 -> 224.0.0.22
+21:39:10 [probe uid=1000] read 54 bytes udp 198.19.0.1 -> 224.0.0.252
+21:39:10 [probe uid=1000] read 76 bytes udp 198.19.0.1 -> 224.0.0.251
+21:39:10 [probe uid=1000] read 74 bytes, not IPv4 (version 6)
+21:39:10 [probe uid=1000] read 108 bytes, not IPv4 (version 6)
+21:39:10 [probe uid=1000] read 54 bytes udp 198.19.0.1 -> 224.0.0.252
+21:39:10 [probe uid=1000] read 74 bytes, not IPv4 (version 6)
+21:39:10 [probe uid=1000] read 96 bytes, not IPv4 (version 6)
+21:39:10 [probe uid=1000] read 108 bytes, not IPv4 (version 6)
+21:39:10 [probe uid=1000] read 76 bytes udp 198.19.0.1 -> 224.0.0.251
+21:39:11 [probe uid=1000] read 84 bytes icmp type 8 198.19.0.1 -> 198.19.0.7
+21:39:11 [probe uid=1000] wrote 84 bytes icmp type 0 198.19.0.7 -> 198.19.0.1
+21:39:11 [probe uid=1000] read 188 bytes, not IPv4 (version 6)
+21:39:11 [probe uid=1000] read 107 bytes udp 198.19.0.1 -> 224.0.0.251
+21:39:12 [probe uid=1000] read 84 bytes icmp type 8 198.19.0.1 -> 198.19.0.7
+21:39:12 [probe uid=1000] wrote 84 bytes icmp type 0 198.19.0.7 -> 198.19.0.1
+21:39:12 [probe uid=1000] answered 3
+[1;35m198.19.0.7 [0mdev [1;36msandhi-test [0msrc [1;35m198.19.0.1 [0muid 1000 
+    cache 
+
+== cleanup
+Device "sandhi-test" does not exist.
+Connection to ghost001 closed.

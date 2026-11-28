@@ -25,10 +25,13 @@ reaches an arbitrary port on it, with no proxy settings, its system tailnet stil
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] 2.1 An experiment: a TUN for a per-user daemon. ghost001: a persistent TUN created
+- [x] 2.1 An experiment: a TUN for a per-user daemon. ghost001: a persistent TUN created
   owned by ank, opened and read by an unprivileged process, its route ahead of tailscaled's
   table 52. rogue: a `utun` created by root, its descriptor passed over a unix socket to an
   unprivileged process that reads and writes packets on it.
+  Done, [[EXP-20261128-qg18as]] positive on both: the darwin helper is needed at each start
+  (the `utun` lives as long as the descriptor), the Linux TUN persists and needs IPv6 and
+  resolved's LLMNR and mDNS off, or the host's own link traffic comes into it.
 - [ ] 2.2 An experiment: the userspace stack, smoltcp, ipstack or netstack-smoltcp, for TCP
   over IPv4 now and UDP later (was phase 3's 3.1; [@rayfish] used smoltcp, TCP and IPv6 only)
 - [ ] 2.3 An experiment: registering the DNS server beside the system tailscaled, on a high
@@ -44,7 +47,7 @@ done ones. The project page's *Progress* lists this phase on one line.
 - [ ] 2.7 The TUN front end: the stack's TCP flows dialled through the router
 - [ ] 2.8 The darwin root helper: creates the `utun`, its address and route, and hands the
   descriptor to the owner's daemon
-- [ ] 2.9 neusis: the Linux TUN and its route and rule, the darwin helper, `/etc/resolver/<domain>`
+- [ ] 2.9 neusis: the Linux TUN (IPv6, LLMNR and mDNS off on it) and its route and rule, the darwin helper, `/etc/resolver/<domain>`
   on darwin and resolved routing domains on Linux, never the system tailnet's domain
 
 ## Notes
