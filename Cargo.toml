@@ -5,3 +5,12 @@ members = ["crates/tailnet", "crates/sandhi"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+
+# Smaller dev builds: line numbers (for backtraces) but no full debug info in our own
+# crates, none in dependencies. A yajna tools build measured 1.8 GiB -> 1.2 GiB (2026-11-27).
+# For a debugger session, override with CARGO_PROFILE_DEV_DEBUG=full.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
