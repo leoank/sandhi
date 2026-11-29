@@ -44,3 +44,10 @@ how to look at them and change them by hand, how neusis sets them up, and Window
 netstack-smoltcp passed everything at ~480 MB/s; ipstack never delivered server-to-client
 data, window scaling ruled out as the cause. A first `yajna result` call took the log path
 as another `--outputs` value; its half-recorded run was deleted and the three recorded again.
+
+[[EXP-20261128-rn6jge]], item 2.3. The first two runs were the agent's mistakes: the test
+TUN on ghost001 had no address, so resolved made no DNS scope for it; on rogue the script
+looked for the resolver 2 s after writing it, a moment too soon. Repeated with the address,
+resolved at debug level, and waiting: positive on both. Found on the way: with sandhi
+stopped, a static `/etc/resolver` file stalls a lookup for 30 s on darwin, while on Linux
+the scope goes with the TUN's carrier. Conclusion drafted for review.

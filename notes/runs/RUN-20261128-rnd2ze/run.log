@@ -1,0 +1,81 @@
+
+== host
+Linux ghost001 6.18.56 #1-NixOS SMP PREEMPT Sun Oct 11 13:26:12 UTC 2026 aarch64 GNU/Linux
+Sun Nov 29 02:23:02 AM UTC 2026
+uid=1000(ank) gid=100(users) groups=100(users),1(wheel),174(input)
+systemd 260 (260.5)
+[sudo] password for ank: 
+[0m[Kdownloading 'https://channels.nixos.org/flake-registry.json'[0m[K[K
+== before: a leoank name with only tailscale0's ~ts.net
+[0;1;31msandhi-ghost001.tail73031.ts.net: resolve call failed: Name 'sandhi-ghost001.tail73031.ts.net' not found[0m
+(exit 1)
+
+== root: sandhi-test owned by 1000, up; ank's dnsd holds it
+
+== root: the link's DNS 127.0.0.1:53053, ~tail73031.ts.net, no default route, no LLMNR or mDNS
+[?1h=[0;1;39mLink 8 (sandhi-test)[0m[m
+[0;94m    Current Scopes:[0m none[m
+[0;94m         Protocols:[0m -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported[m
+[0;94mCurrent DNS Server:[0m 127.0.0.1:53053[m
+[0;94m       DNS Servers:[0m 127.0.0.1:53053[m
+[0;94m        DNS Domain:[0m ~tail73031.ts.net[m
+[0;94m     Default Route:[0m no[m
+[K[?1l>[1;36msandhi-test      [0m[1;32mUP             [0m<POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> 
+
+== queries through resolved
+[0;1;31msandhi-ghost001.tail73031.ts.net: resolve call failed: Name 'sandhi-ghost001.tail73031.ts.net' not found[0m
+(exit 1)
+[0;1;31msandhi-ghost001.tail73031.ts.net: resolve call failed: Name 'sandhi-ghost001.tail73031.ts.net' not found[0m
+(exit 1)
+[0;1;31mmissing-x.tail73031.ts.net: resolve call failed: Name 'missing-x.tail73031.ts.net' not found[0m
+(exit 1)
+ghost001.tail27b080.ts.net IN A 100.108.189.1               [0;90m[0;38:5:245m-- link: tailscale0[0m
+
+[0;90m[0;38:5:245m-- Information acquired via protocol DNS in 833us.[0m
+[0;90m[0;38:5:245m-- Data is authenticated: no; Data was acquired via local or encrypted transport: no[0m
+[0;90m[0;38:5:245m-- Data from: network[0m
+(exit 0)
+rogue.tail27b080.ts.net IN A 100.67.98.24                   [0;90m[0;38:5:245m-- link: tailscale0[0m
+
+[0;90m[0;38:5:245m-- Information acquired via protocol DNS in 739us.[0m
+[0;90m[0;38:5:245m-- Data is authenticated: no; Data was acquired via local or encrypted transport: no[0m
+[0;90m[0;38:5:245m-- Data from: network[0m
+(exit 0)
+example.com IN A 172.66.147.243                             [0;90m[0;38:5:245m-- link: enp0s6[0m
+example.com IN A 104.20.23.154                              [0;90m[0;38:5:245m-- link: enp0s6[0m
+
+[0;90m[0;38:5:245m-- Information acquired via protocol DNS in 3.9ms.[0m
+[0;90m[0;38:5:245m-- Data is authenticated: no; Data was acquired via local or encrypted transport: no[0m
+[0;90m[0;38:5:245m-- Data from: network[0m
+(exit 0)
+
+== queries as programs make them (glibc getaddrinfo)
+lookup sandhi-ghost001.tail73031.ts.net: error: [Errno -2] Name or service not known (5 ms)
+lookup sandhi-curiosity.tail73031.ts.net: error: [Errno -2] Name or service not known (56 ms)
+lookup missing-y.tail73031.ts.net: error: [Errno -2] Name or service not known (54 ms)
+lookup ghost001.tail27b080.ts.net: 100.108.189.1 (1 ms)
+lookup example.com: 104.20.23.154 172.66.147.243 2606:4700:10::6814:179a 2606:4700:10::ac42:93f3 (6 ms)
+(getent exit 2)
+
+== dnsd stops: the TUN loses its holder and its carrier
+[1;36msandhi-test      [0m[1;31mDOWN           [0m<NO-CARRIER,POINTOPOINT,MULTICAST,NOARP,UP> 
+Link 8 (sandhi-test)
+    Current Scopes: none
+         Protocols: -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+Current DNS Server: 127.0.0.1:53053
+       DNS Servers: 127.0.0.1:53053
+        DNS Domain: ~tail73031.ts.net
+     Default Route: no
+[0;1;31msandhi-rogue.tail73031.ts.net: resolve call failed: Name 'sandhi-rogue.tail73031.ts.net' not found[0m
+(exit 1)
+took 0.063 s
+lookup sandhi-rogue2.tail73031.ts.net: error: [Errno -2] Name or service not known (60 ms)
+
+== dnsd's log
+02:23:14 [dnsd] holding sandhi-test
+02:23:14 [dnsd] ready on 127.0.0.1:53053 for tail73031.ts.net (pid 828535)
+02:23:15 [dnsd] stopping; 7 packets read from the TUN
+
+== cleanup
+Device "sandhi-test" does not exist.
+Connection to ghost001 closed.

@@ -36,10 +36,13 @@ done ones. The project page's *Progress* lists this phase on one line.
   over IPv4 now and UDP later (was phase 3's 3.1; [@rayfish] used smoltcp, TCP and IPv6 only)
   Done, [[EXP-20261128-r57nww]]: netstack-smoltcp (477/495 MB/s, 200 flows, UDP); ipstack's
   downloads stalled. Darwin to be checked on rogue's `utun` before 2.7.
-- [ ] 2.3 An experiment: registering the DNS server beside the system tailscaled, on a high
+- [x] 2.3 An experiment: registering the DNS server beside the system tailscaled, on a high
   port. rogue: `/etc/resolver/tail73031.ts.net` with `port`, over runxi's `/etc/resolver/ts.net`.
   ghost001: a resolved routing domain `~tail73031.ts.net` to `127.0.0.1:<port>`, with
   tailscale0 holding `tail27b080.ts.net`.
+  Done, [[EXP-20261128-rn6jge]] positive on both. Linux needs the TUN's address and carrier
+  for resolved's scope. On darwin a static resolver file stalls lookups 30 s while sandhi
+  is down, so the helper (2.8) should write and remove it.
 - [ ] 2.4 Peer lists kept current: a peer-change notification exported from libtailscale,
   or polling `status_json`
 - [ ] 2.5 Stable address allocation per (backend, peer) in `198.19.0.0/16`, saved across

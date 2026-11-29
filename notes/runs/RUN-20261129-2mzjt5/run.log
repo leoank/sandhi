@@ -1,0 +1,235 @@
+
+== host
+Linux ghost001 6.18.56 #1-NixOS SMP PREEMPT Sun Oct 11 13:26:12 UTC 2026 aarch64 GNU/Linux
+Sun Nov 29 02:29:30 AM UTC 2026
+uid=1000(ank) gid=100(users) groups=100(users),1(wheel),174(input)
+systemd 260 (260.5)
+[sudo] password for ank: 
+[0m[K[Kresolved log level: info -> debug
+
+== before: a leoank name with only tailscale0's ~ts.net
+sandhi-ghost001.tail73031.ts.net: resolve call failed: Name 'sandhi-ghost001.tail73031.ts.net' not found
+(exit 1)
+  took 0.059 s
+
+== root: sandhi-test owned by 1000, 198.19.0.1/32, 198.19.0.0/16, up; ank's dnsd holds it
+[1;36msandhi-test      [0m[1;32mUP             [0m[1;35m198.19.0.1[0m/32 [1;94mfe80::d4f6:6f5b:ee38:f505[0m/64 
+[1;35m198.19.0.7 [0mdev [1;36msandhi-test [0msrc [1;35m198.19.0.1 [0muid 1000 
+    cache 
+
+== root: the link's DNS 127.0.0.1:53053, ~tail73031.ts.net, no default route, no LLMNR or mDNS
+after 1 polls:
+    Current Scopes: DNS
+       DNS Servers: 127.0.0.1:53053
+        DNS Domain: ~tail73031.ts.net
+
+== queries through resolved
+sandhi-ghost001.tail73031.ts.net IN A 198.19.0.7
+
+-- Information acquired via protocol DNS in 1.1ms.
+-- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+-- Data from: network
+(exit 0)
+  took 0.005 s
+sandhi-ghost001.tail73031.ts.net: resolve call failed: Name 'sandhi-ghost001.tail73031.ts.net' does not have any RR of the requested type
+(exit 1)
+  took 0.005 s
+missing-x.tail73031.ts.net: resolve call failed: Name 'missing-x.tail73031.ts.net' not found
+(exit 1)
+  took 0.005 s
+ghost001.tail27b080.ts.net IN A 100.108.189.1               -- link: tailscale0
+
+-- Information acquired via protocol DNS in 949us.
+-- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+-- Data from: network
+(exit 0)
+  took 0.005 s
+rogue.tail27b080.ts.net IN A 100.67.98.24                   -- link: tailscale0
+
+-- Information acquired via protocol DNS in 915us.
+-- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+-- Data from: network
+(exit 0)
+  took 0.005 s
+example.com IN A 104.20.23.154                              -- link: enp0s6
+example.com IN A 172.66.147.243                             -- link: enp0s6
+
+-- Information acquired via protocol DNS in 4.0ms.
+-- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+-- Data from: network
+(exit 0)
+  took 0.008 s
+
+== queries as programs make them (glibc getaddrinfo)
+lookup sandhi-ghost001.tail73031.ts.net: 198.19.0.7 (5 ms)
+lookup sandhi-curiosity.tail73031.ts.net: 198.19.0.7 (1 ms)
+lookup missing-y.tail73031.ts.net: error: [Errno -2] Name or service not known (1 ms)
+lookup ghost001.tail27b080.ts.net: 100.108.189.1 (1 ms)
+lookup example.com: 104.20.23.154 172.66.147.243 2606:4700:10::6814:179a 2606:4700:10::ac42:93f3 (2 ms)
+198.19.0.7      STREAM sandhi-ghost001.tail73031.ts.net
+198.19.0.7      DGRAM  
+198.19.0.7      RAW    
+(getent exit 0)
+
+== dnsd stops: the TUN loses its holder and its carrier
+[1;36msandhi-test      [0m[1;31mDOWN           [0m<NO-CARRIER,POINTOPOINT,MULTICAST,NOARP,UP> 
+    Current Scopes: none
+       DNS Servers: 127.0.0.1:53053
+        DNS Domain: ~tail73031.ts.net
+sandhi-rogue.tail73031.ts.net: resolve call failed: Name 'sandhi-rogue.tail73031.ts.net' not found
+(exit 1)
+  took 0.061 s
+lookup sandhi-rogue2.tail73031.ts.net: error: [Errno -2] Name or service not known (60 ms)
+
+== dnsd's log
+02:29:42 [dnsd] holding sandhi-test
+02:29:42 [dnsd] ready on 127.0.0.1:53053 for tail73031.ts.net (pid 828713)
+02:29:42 [dnsd] 127.0.0.1:35782 A sandhi-ghost001.tail73031.ts.net -> 1 answer(s)
+02:29:42 [dnsd] 127.0.0.1:35782 A sandhi-ghost001.tail73031.ts.net -> 1 answer(s)
+02:29:42 [dnsd] 127.0.0.1:47966 AAAA sandhi-ghost001.tail73031.ts.net -> NODATA
+02:29:42 [dnsd] 127.0.0.1:46481 A missing-x.tail73031.ts.net -> NXDOMAIN
+02:29:42 [dnsd] 127.0.0.1:40747 AAAA sandhi-ghost001.tail73031.ts.net -> NODATA
+02:29:42 [dnsd] 127.0.0.1:55819 A sandhi-ghost001.tail73031.ts.net -> 1 answer(s)
+02:29:42 [dnsd] 127.0.0.1:43938 AAAA sandhi-curiosity.tail73031.ts.net -> NODATA
+02:29:42 [dnsd] 127.0.0.1:50334 A sandhi-curiosity.tail73031.ts.net -> 1 answer(s)
+02:29:42 [dnsd] 127.0.0.1:33166 AAAA missing-y.tail73031.ts.net -> NXDOMAIN
+02:29:42 [dnsd] 127.0.0.1:40373 A missing-y.tail73031.ts.net -> NXDOMAIN
+02:29:42 [dnsd] 127.0.0.1:48113 AAAA sandhi-ghost001.tail73031.ts.net -> NODATA
+02:29:42 [dnsd] 127.0.0.1:59204 A sandhi-ghost001.tail73031.ts.net -> 1 answer(s)
+02:29:42 [dnsd] stopping; 9 packets read from the TUN
+
+== resolved's log: lines naming the link, the zone or the port
+Nov 29 02:29:42.000595 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-ghost001.tail73031.ts.net IN A.
+Nov 29 02:29:42.000792 ghost001 systemd-resolved[496274]: Firing regular transaction 40360 for <sandhi-ghost001.tail73031.ts.net IN A> scope dns on tailscale0/* (validate=yes).
+Nov 29 02:29:42.055009 ghost001 systemd-resolved[496274]: Added NXDOMAIN cache entry for sandhi-ghost001.tail73031.ts.net IN ANY 300s
+Nov 29 02:29:42.055016 ghost001 systemd-resolved[496274]: Regular transaction 40360 for <sandhi-ghost001.tail73031.ts.net IN A> on scope dns on tailscale0/* now complete with <rcode-failure> from network (unsigned; non-confidential).
+Nov 29 02:29:42.055080 ghost001 systemd-resolved[496274]: Sent message type=error sender=n/a destination=:1.847 path=n/a interface=n/a member=n/a cookie=733 reply_cookie=2 signature=s error-name=org.freedesktop.resolve1.DnsError.NXDOMAIN error-message=Name 'sandhi-ghost001.tail73031.ts.net' not found
+Nov 29 02:29:42.072829 ghost001 systemd-resolved[496274]: Found new link 9/sandhi-test
+Nov 29 02:29:42.162104 ghost001 systemd-resolved[496274]: New scope on link sandhi-test, protocol llmnr, family AF_INET, origin link, delegate n/a
+Nov 29 02:29:42.162118 ghost001 systemd-resolved[496274]: New scope on link sandhi-test, protocol mdns, family AF_INET, origin link, delegate n/a
+Nov 29 02:29:42.162139 ghost001 systemd-resolved[496274]: Firing regular transaction 59537 for <ghost001 IN ANY> scope llmnr on sandhi-test/INET (validate=yes).
+Nov 29 02:29:42.162158 ghost001 systemd-resolved[496274]: Firing regular transaction 23031 for <ghost001.local IN ANY> scope mdns on sandhi-test/INET (validate=yes).
+Nov 29 02:29:42.162186 ghost001 systemd-resolved[496274]: New scope on link sandhi-test, protocol llmnr, family AF_INET6, origin link, delegate n/a
+Nov 29 02:29:42.162191 ghost001 systemd-resolved[496274]: New scope on link sandhi-test, protocol mdns, family AF_INET6, origin link, delegate n/a
+Nov 29 02:29:42.162201 ghost001 systemd-resolved[496274]: Firing regular transaction 43009 for <ghost001 IN ANY> scope llmnr on sandhi-test/INET6 (validate=yes).
+Nov 29 02:29:42.162218 ghost001 systemd-resolved[496274]: Firing regular transaction 752 for <ghost001.local IN ANY> scope mdns on sandhi-test/INET6 (validate=yes).
+Nov 29 02:29:42.254211 ghost001 systemd-resolved[496274]: New scope on link sandhi-test, protocol dns, family *, origin link, delegate n/a
+Nov 29 02:29:42.254413 ghost001 systemd-resolved[496274]: sandhi-test: Bus client set DNS server list to: 127.0.0.1:53053
+Nov 29 02:29:42.254444 ghost001 systemd-resolved[496274]: Firing regular transaction 43009 for <ghost001 IN ANY> scope llmnr on sandhi-test/INET6 (validate=yes).
+Nov 29 02:29:42.254542 ghost001 systemd-resolved[496274]: Firing regular transaction 59537 for <ghost001 IN ANY> scope llmnr on sandhi-test/INET (validate=yes).
+Nov 29 02:29:42.269382 ghost001 systemd-resolved[496274]: sandhi-test: Bus client set search domain list to: ~tail73031.ts.net
+Nov 29 02:29:42.285117 ghost001 systemd-resolved[496274]: sandhi-test: Bus client set default route setting: no
+Nov 29 02:29:42.300799 ghost001 systemd-resolved[496274]: Removing scope on link sandhi-test, protocol llmnr, family AF_INET, origin link, delegate n/a
+Nov 29 02:29:42.300819 ghost001 systemd-resolved[496274]: Regular transaction 59537 for <ghost001 IN ANY> on scope llmnr on sandhi-test/INET now complete with <aborted> from none (unsigned; non-confidential).
+Nov 29 02:29:42.300916 ghost001 systemd-resolved[496274]: Removing scope on link sandhi-test, protocol llmnr, family AF_INET6, origin link, delegate n/a
+Nov 29 02:29:42.300930 ghost001 systemd-resolved[496274]: Regular transaction 43009 for <ghost001 IN ANY> on scope llmnr on sandhi-test/INET6 now complete with <aborted> from none (unsigned; non-confidential).
+Nov 29 02:29:42.301049 ghost001 systemd-resolved[496274]: sandhi-test: Bus client set LLMNR setting: no
+Nov 29 02:29:42.316738 ghost001 systemd-resolved[496274]: Removing scope on link sandhi-test, protocol mdns, family AF_INET, origin link, delegate n/a
+Nov 29 02:29:42.316760 ghost001 systemd-resolved[496274]: Regular transaction 23031 for <ghost001.local IN ANY> on scope mdns on sandhi-test/INET now complete with <aborted> from none (unsigned; non-confidential).
+Nov 29 02:29:42.316792 ghost001 systemd-resolved[496274]: Removing scope on link sandhi-test, protocol mdns, family AF_INET6, origin link, delegate n/a
+Nov 29 02:29:42.316814 ghost001 systemd-resolved[496274]: Regular transaction 752 for <ghost001.local IN ANY> on scope mdns on sandhi-test/INET6 now complete with <aborted> from none (unsigned; non-confidential).
+Nov 29 02:29:42.316931 ghost001 systemd-resolved[496274]: sandhi-test: Bus client set MulticastDNS setting: no
+Nov 29 02:29:42.325029 ghost001 systemd-resolved[496274]: sandhi-test: Switching to DNS server 127.0.0.1:53053.
+Nov 29 02:29:42.336462 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-ghost001.tail73031.ts.net IN A.
+Nov 29 02:29:42.336644 ghost001 systemd-resolved[496274]: Firing regular transaction 60152 for <sandhi-ghost001.tail73031.ts.net IN A> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.336679 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 60152.
+Nov 29 02:29:42.336980 ghost001 systemd-resolved[496274]: Verified we get a response at feature level UDP from DNS server 127.0.0.1:53053.
+Nov 29 02:29:42.336986 ghost001 systemd-resolved[496274]: Using degraded feature set UDP instead of UDP+EDNS0 for DNS server 127.0.0.1:53053.
+Nov 29 02:29:42.336999 ghost001 systemd-resolved[496274]: Firing regular transaction 38651 for <sandhi-ghost001.tail73031.ts.net IN A> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.337138 ghost001 systemd-resolved[496274]: Regular transaction 38651 for <sandhi-ghost001.tail73031.ts.net IN A> on scope dns on sandhi-test/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.341602 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-ghost001.tail73031.ts.net IN AAAA.
+Nov 29 02:29:42.341798 ghost001 systemd-resolved[496274]: Firing regular transaction 45277 for <sandhi-ghost001.tail73031.ts.net IN AAAA> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.341817 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 45277.
+Nov 29 02:29:42.342100 ghost001 systemd-resolved[496274]: Regular transaction 45277 for <sandhi-ghost001.tail73031.ts.net IN AAAA> on scope dns on sandhi-test/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.342138 ghost001 systemd-resolved[496274]: Sent message type=error sender=n/a destination=:1.854 path=n/a interface=n/a member=n/a cookie=789 reply_cookie=2 signature=s error-name=org.freedesktop.resolve1.NoSuchRR error-message=Name 'sandhi-ghost001.tail73031.ts.net' does not have any RR of the requested type
+Nov 29 02:29:42.346776 ghost001 systemd-resolved[496274]: Looking up RR for missing-x.tail73031.ts.net IN A.
+Nov 29 02:29:42.346943 ghost001 systemd-resolved[496274]: Firing regular transaction 11974 for <missing-x.tail73031.ts.net IN A> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.346958 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 11974.
+Nov 29 02:29:42.347177 ghost001 systemd-resolved[496274]: Regular transaction 11974 for <missing-x.tail73031.ts.net IN A> on scope dns on sandhi-test/* now complete with <rcode-failure> from network (unsigned; non-confidential).
+Nov 29 02:29:42.347214 ghost001 systemd-resolved[496274]: Sent message type=error sender=n/a destination=:1.855 path=n/a interface=n/a member=n/a cookie=794 reply_cookie=2 signature=s error-name=org.freedesktop.resolve1.DnsError.NXDOMAIN error-message=Name 'missing-x.tail73031.ts.net' not found
+Nov 29 02:29:42.351526 ghost001 systemd-resolved[496274]: Firing regular transaction 31164 for <ghost001.tail27b080.ts.net IN A> scope dns on tailscale0/* (validate=yes).
+Nov 29 02:29:42.351865 ghost001 systemd-resolved[496274]: Regular transaction 31164 for <ghost001.tail27b080.ts.net IN A> on scope dns on tailscale0/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.356434 ghost001 systemd-resolved[496274]: Firing regular transaction 50145 for <rogue.tail27b080.ts.net IN A> scope dns on tailscale0/* (validate=yes).
+Nov 29 02:29:42.356758 ghost001 systemd-resolved[496274]: Regular transaction 50145 for <rogue.tail27b080.ts.net IN A> on scope dns on tailscale0/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.361103 ghost001 systemd-resolved[496274]: Firing regular transaction 29072 for <example.com IN A> scope dns on enp0s6/* (validate=yes).
+Nov 29 02:29:42.364500 ghost001 systemd-resolved[496274]: Regular transaction 29072 for <example.com IN A> on scope dns on enp0s6/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.392122 ghost001 systemd-resolved[496274]: varlink-28-28: Received message: {"method":"io.systemd.Resolve.ResolveHostname","parameters":{"name":"sandhi-ghost001.tail73031.ts.net","flags":0,"ifindex":0}}
+Nov 29 02:29:42.392216 ghost001 systemd-resolved[496274]: idn2_lookup_u8: sandhi-ghost001.tail73031.ts.net → sandhi-ghost001.tail73031.ts.net
+Nov 29 02:29:42.392226 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-ghost001.tail73031.ts.net IN A.
+Nov 29 02:29:42.392229 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-ghost001.tail73031.ts.net IN AAAA.
+Nov 29 02:29:42.392371 ghost001 systemd-resolved[496274]: Cache miss for sandhi-ghost001.tail73031.ts.net IN AAAA
+Nov 29 02:29:42.392375 ghost001 systemd-resolved[496274]: Firing regular transaction 56067 for <sandhi-ghost001.tail73031.ts.net IN AAAA> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.392391 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 56067.
+Nov 29 02:29:42.392475 ghost001 systemd-resolved[496274]: Cache miss for sandhi-ghost001.tail73031.ts.net IN A
+Nov 29 02:29:42.392479 ghost001 systemd-resolved[496274]: Firing regular transaction 49046 for <sandhi-ghost001.tail73031.ts.net IN A> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.392492 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 49046.
+Nov 29 02:29:42.392638 ghost001 systemd-resolved[496274]: Regular transaction 56067 for <sandhi-ghost001.tail73031.ts.net IN AAAA> on scope dns on sandhi-test/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.392690 ghost001 systemd-resolved[496274]: Regular transaction 49046 for <sandhi-ghost001.tail73031.ts.net IN A> on scope dns on sandhi-test/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.392737 ghost001 systemd-resolved[496274]: varlink-28-28: Sending message: {"parameters":{"addresses":[{"family":2,"address":[198,19,0,7]}],"name":"sandhi-ghost001.tail73031.ts.net","flags":8388609}}
+Nov 29 02:29:42.393277 ghost001 systemd-resolved[496274]: varlink-28-28: Received message: {"method":"io.systemd.Resolve.ResolveHostname","parameters":{"name":"sandhi-curiosity.tail73031.ts.net","flags":0,"ifindex":0}}
+Nov 29 02:29:42.393341 ghost001 systemd-resolved[496274]: idn2_lookup_u8: sandhi-curiosity.tail73031.ts.net → sandhi-curiosity.tail73031.ts.net
+Nov 29 02:29:42.393348 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-curiosity.tail73031.ts.net IN A.
+Nov 29 02:29:42.393351 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-curiosity.tail73031.ts.net IN AAAA.
+Nov 29 02:29:42.393446 ghost001 systemd-resolved[496274]: Cache miss for sandhi-curiosity.tail73031.ts.net IN AAAA
+Nov 29 02:29:42.393449 ghost001 systemd-resolved[496274]: Firing regular transaction 57216 for <sandhi-curiosity.tail73031.ts.net IN AAAA> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.393461 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 57216.
+Nov 29 02:29:42.393529 ghost001 systemd-resolved[496274]: Cache miss for sandhi-curiosity.tail73031.ts.net IN A
+Nov 29 02:29:42.393532 ghost001 systemd-resolved[496274]: Firing regular transaction 32042 for <sandhi-curiosity.tail73031.ts.net IN A> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.393545 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 32042.
+Nov 29 02:29:42.393630 ghost001 systemd-resolved[496274]: Regular transaction 57216 for <sandhi-curiosity.tail73031.ts.net IN AAAA> on scope dns on sandhi-test/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.393676 ghost001 systemd-resolved[496274]: Regular transaction 32042 for <sandhi-curiosity.tail73031.ts.net IN A> on scope dns on sandhi-test/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.393716 ghost001 systemd-resolved[496274]: varlink-28-28: Sending message: {"parameters":{"addresses":[{"family":2,"address":[198,19,0,7]}],"name":"sandhi-curiosity.tail73031.ts.net","flags":8388609}}
+Nov 29 02:29:42.394043 ghost001 systemd-resolved[496274]: varlink-28-28: Received message: {"method":"io.systemd.Resolve.ResolveHostname","parameters":{"name":"missing-y.tail73031.ts.net","flags":0,"ifindex":0}}
+Nov 29 02:29:42.394101 ghost001 systemd-resolved[496274]: idn2_lookup_u8: missing-y.tail73031.ts.net → missing-y.tail73031.ts.net
+Nov 29 02:29:42.394107 ghost001 systemd-resolved[496274]: Looking up RR for missing-y.tail73031.ts.net IN A.
+Nov 29 02:29:42.394110 ghost001 systemd-resolved[496274]: Looking up RR for missing-y.tail73031.ts.net IN AAAA.
+Nov 29 02:29:42.394196 ghost001 systemd-resolved[496274]: Cache miss for missing-y.tail73031.ts.net IN AAAA
+Nov 29 02:29:42.394200 ghost001 systemd-resolved[496274]: Firing regular transaction 36416 for <missing-y.tail73031.ts.net IN AAAA> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.394211 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 36416.
+Nov 29 02:29:42.394278 ghost001 systemd-resolved[496274]: Cache miss for missing-y.tail73031.ts.net IN A
+Nov 29 02:29:42.394281 ghost001 systemd-resolved[496274]: Firing regular transaction 18221 for <missing-y.tail73031.ts.net IN A> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.394294 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 18221.
+Nov 29 02:29:42.394387 ghost001 systemd-resolved[496274]: Regular transaction 36416 for <missing-y.tail73031.ts.net IN AAAA> on scope dns on sandhi-test/* now complete with <rcode-failure> from network (unsigned; non-confidential).
+Nov 29 02:29:42.394433 ghost001 systemd-resolved[496274]: Regular transaction 18221 for <missing-y.tail73031.ts.net IN A> on scope dns on sandhi-test/* now complete with <rcode-failure> from network (unsigned; non-confidential).
+Nov 29 02:29:42.394909 ghost001 systemd-resolved[496274]: Firing regular transaction 5810 for <ghost001.tail27b080.ts.net IN AAAA> scope dns on tailscale0/* (validate=yes).
+Nov 29 02:29:42.395014 ghost001 systemd-resolved[496274]: Regular transaction 37370 for <ghost001.tail27b080.ts.net IN A> on scope dns on tailscale0/* now complete with <success> from cache (unsigned; non-confidential).
+Nov 29 02:29:42.395271 ghost001 systemd-resolved[496274]: Regular transaction 5810 for <ghost001.tail27b080.ts.net IN AAAA> on scope dns on tailscale0/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.395726 ghost001 systemd-resolved[496274]: Firing regular transaction 11004 for <example.com IN AAAA> scope dns on enp0s6/* (validate=yes).
+Nov 29 02:29:42.395934 ghost001 systemd-resolved[496274]: Regular transaction 58944 for <example.com IN A> on scope dns on enp0s6/* now complete with <success> from cache (unsigned; non-confidential).
+Nov 29 02:29:42.396791 ghost001 systemd-resolved[496274]: Regular transaction 11004 for <example.com IN AAAA> on scope dns on enp0s6/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.404943 ghost001 systemd-resolved[496274]: varlink-28-28: Received message: {"method":"io.systemd.Resolve.ResolveHostname","parameters":{"name":"sandhi-ghost001.tail73031.ts.net","flags":0,"ifindex":0}}
+Nov 29 02:29:42.405006 ghost001 systemd-resolved[496274]: idn2_lookup_u8: sandhi-ghost001.tail73031.ts.net → sandhi-ghost001.tail73031.ts.net
+Nov 29 02:29:42.405012 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-ghost001.tail73031.ts.net IN A.
+Nov 29 02:29:42.405015 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-ghost001.tail73031.ts.net IN AAAA.
+Nov 29 02:29:42.405113 ghost001 systemd-resolved[496274]: Cache miss for sandhi-ghost001.tail73031.ts.net IN AAAA
+Nov 29 02:29:42.405117 ghost001 systemd-resolved[496274]: Firing regular transaction 44971 for <sandhi-ghost001.tail73031.ts.net IN AAAA> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.405129 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 44971.
+Nov 29 02:29:42.405206 ghost001 systemd-resolved[496274]: Cache miss for sandhi-ghost001.tail73031.ts.net IN A
+Nov 29 02:29:42.405210 ghost001 systemd-resolved[496274]: Firing regular transaction 51902 for <sandhi-ghost001.tail73031.ts.net IN A> scope dns on sandhi-test/* (validate=yes).
+Nov 29 02:29:42.405222 ghost001 systemd-resolved[496274]: Using DNS server 127.0.0.1:53053 for transaction 51902.
+Nov 29 02:29:42.405354 ghost001 systemd-resolved[496274]: Regular transaction 44971 for <sandhi-ghost001.tail73031.ts.net IN AAAA> on scope dns on sandhi-test/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.405403 ghost001 systemd-resolved[496274]: Regular transaction 51902 for <sandhi-ghost001.tail73031.ts.net IN A> on scope dns on sandhi-test/* now complete with <success> from network (unsigned; non-confidential).
+Nov 29 02:29:42.405446 ghost001 systemd-resolved[496274]: varlink-28-28: Sending message: {"parameters":{"addresses":[{"family":2,"address":[198,19,0,7]}],"name":"sandhi-ghost001.tail73031.ts.net","flags":8388609}}
+Nov 29 02:29:42.915233 ghost001 systemd-resolved[496274]: Removing scope on link sandhi-test, protocol dns, family *, origin link, delegate n/a
+Nov 29 02:29:43.931218 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-rogue.tail73031.ts.net IN A.
+Nov 29 02:29:43.931380 ghost001 systemd-resolved[496274]: Firing regular transaction 53601 for <sandhi-rogue.tail73031.ts.net IN A> scope dns on tailscale0/* (validate=yes).
+Nov 29 02:29:43.987841 ghost001 systemd-resolved[496274]: Added NXDOMAIN cache entry for sandhi-rogue.tail73031.ts.net IN ANY 300s
+Nov 29 02:29:43.987847 ghost001 systemd-resolved[496274]: Regular transaction 53601 for <sandhi-rogue.tail73031.ts.net IN A> on scope dns on tailscale0/* now complete with <rcode-failure> from network (unsigned; non-confidential).
+Nov 29 02:29:43.987908 ghost001 systemd-resolved[496274]: Sent message type=error sender=n/a destination=:1.859 path=n/a interface=n/a member=n/a cookie=838 reply_cookie=2 signature=s error-name=org.freedesktop.resolve1.DnsError.NXDOMAIN error-message=Name 'sandhi-rogue.tail73031.ts.net' not found
+Nov 29 02:29:44.015979 ghost001 systemd-resolved[496274]: varlink-28-28: Received message: {"method":"io.systemd.Resolve.ResolveHostname","parameters":{"name":"sandhi-rogue2.tail73031.ts.net","flags":0,"ifindex":0}}
+Nov 29 02:29:44.016080 ghost001 systemd-resolved[496274]: idn2_lookup_u8: sandhi-rogue2.tail73031.ts.net → sandhi-rogue2.tail73031.ts.net
+Nov 29 02:29:44.016090 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-rogue2.tail73031.ts.net IN A.
+Nov 29 02:29:44.016093 ghost001 systemd-resolved[496274]: Looking up RR for sandhi-rogue2.tail73031.ts.net IN AAAA.
+Nov 29 02:29:44.016205 ghost001 systemd-resolved[496274]: Cache miss for sandhi-rogue2.tail73031.ts.net IN AAAA
+Nov 29 02:29:44.016211 ghost001 systemd-resolved[496274]: Firing regular transaction 615 for <sandhi-rogue2.tail73031.ts.net IN AAAA> scope dns on tailscale0/* (validate=yes).
+Nov 29 02:29:44.016338 ghost001 systemd-resolved[496274]: Cache miss for sandhi-rogue2.tail73031.ts.net IN A
+Nov 29 02:29:44.016342 ghost001 systemd-resolved[496274]: Firing regular transaction 37639 for <sandhi-rogue2.tail73031.ts.net IN A> scope dns on tailscale0/* (validate=yes).
+Nov 29 02:29:44.071302 ghost001 systemd-resolved[496274]: Added NXDOMAIN cache entry for sandhi-rogue2.tail73031.ts.net IN ANY 300s
+Nov 29 02:29:44.071308 ghost001 systemd-resolved[496274]: Regular transaction 615 for <sandhi-rogue2.tail73031.ts.net IN AAAA> on scope dns on tailscale0/* now complete with <rcode-failure> from network (unsigned; non-confidential).
+Nov 29 02:29:44.071364 ghost001 systemd-resolved[496274]: Added NXDOMAIN cache entry for sandhi-rogue2.tail73031.ts.net IN ANY 300s
+Nov 29 02:29:44.071368 ghost001 systemd-resolved[496274]: Regular transaction 37639 for <sandhi-rogue2.tail73031.ts.net IN A> on scope dns on tailscale0/* now complete with <rcode-failure> from network (unsigned; non-confidential).
+
+== cleanup
+Device "sandhi-test" does not exist.
+resolved log level: info
+Connection to ghost001 closed.
