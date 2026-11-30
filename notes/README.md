@@ -76,3 +76,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261128-qg18as]] Can a per-user daemon read and write packets on a TUN made for it by root: a persistent TUN on Linux, a utun handed over on darwin?
 - [[EXP-20261128-r57nww]] Which userspace stack carries sandhi's TUN flows: ipstack or netstack-smoltcp, for TCP on every port and UDP, correctly and fast enough?
 - [[EXP-20261128-rn6jge]] Does an unprivileged DNS server on 127.0.0.1:53053 get leoank's names beside the system tailscaled: /etc/resolver with a port on darwin, a resolved routing domain on the TUN's link on Linux?
+- [[EXP-20261129-32esk5]] How does sandhi learn of a tailnet's peer changes: polling tailscale_status_json, or the watch-ipn-bus stream through tailscale_loopback's LocalAPI?

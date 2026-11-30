@@ -51,3 +51,13 @@ looked for the resolver 2 s after writing it, a moment too soon. Repeated with t
 resolved at debug level, and waiting: positive on both. Found on the way: with sandhi
 stopped, a static `/etc/resolver` file stalls a lookup for 30 s on darwin, while on Linux
 the scope goes with the TUN's carrier. Conclusion drafted for review.
+
+[[EXP-20261129-32esk5]], item 2.4, run here on rogue on leoank with ephemeral identities.
+The first run was the agent's mistake twice over: it timed joins from `up` returning,
+after they had already been seen, and tried to bring a closed ephemeral identity back
+from its state to log out, which the tailnet refused, leaving `up` waiting for a login
+for 56 minutes; three ephemeral devices were left on leoank. The second run: the watch
+through `tailscale_loopback` sees joins in 0.18 s and everything a 250 ms poll sees,
+first; offline shows 15 s after a logout or close; no removal within 4 minutes.
+`status_json` costs 20 ms and 3.7 ms of CPU on 21 peers. Conclusion drafted with two
+designs for the owner, `status_json` on demand recommended.

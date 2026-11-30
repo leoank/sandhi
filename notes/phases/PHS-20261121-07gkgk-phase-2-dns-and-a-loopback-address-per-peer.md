@@ -45,6 +45,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   is down, so the helper (2.8) should write and remove it.
 - [ ] 2.4 Peer lists kept current: a peer-change notification exported from libtailscale,
   or polling `status_json`
+  [[EXP-20261129-32esk5]] (draft): libtailscale needs no patch, `tailscale_loopback`'s
+  LocalAPI streams changes (`watch-ipn-bus`); or `status_json` (23 KB, 20 ms, 3.7 ms CPU on
+  21 peers) re-read on a DNS miss and every ~15 s. The owner chose `status_json` on demand
+  (2026-11-30); the code is still to write.
 - [ ] 2.5 Stable address allocation per (backend, peer) in `198.19.0.0/16`, saved across
   restarts
 - [ ] 2.6 The DNS server: A answers for each backend's domains, AAAA empty (NODATA), a miss

@@ -1,0 +1,88 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Sun Nov 29 04:04:29 UTC 2026
+ank
+   0.003 A sandhi-exp-a1472 joining
+2026/11/29 04:04:30 tsnet running state path /tmp/sandhi-peers.ydHxlY/state/a/tailscaled.state
+2026/11/29 04:04:30 tsnet starting with hostname "sandhi-exp-a1472", varRoot "/tmp/sandhi-peers.ydHxlY/state/a"
+2026/11/29 04:04:30 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/11/29 04:04:30 AuthLoop: state is Starting; done
+   0.694 A up as sandhi-exp-a1472.tail73031.ts.net. on tail73031.ts.net; 21 peers
+   0.694 a peer's fields: ["Active", "Addrs", "AllowedIPs", "Created", "CurAddr", "DNSName", "ExitNode", "ExitNodeOption", "Expired", "HostName", "ID", "InEngine", "InMagicSock", "InNetworkMap", "KeyExpiry", "LastHandshake", "LastSeen", "LastWrite", "NoFileSharingReason", "NodeID", "OS", "Online", "PeerAPIURL", "PeerRelay", "PublicKey", "Relay", "RxBytes", "Tags", "TaildropTarget", "TailscaleIPs", "TxBytes", "UserID"]
+   1.720 status_json x50: 23224 bytes, p50 20.36 ms, p95 22.4 ms, 3.74 ms CPU per call
+   1.720 A's LocalAPI on 127.0.0.1:60237
+   1.733 [watch] initial: 21 peers (21 with a numeric NodeID), message 23393 bytes
+   3.780 B1 sandhi-exp-b1x1472 joining
+2026/11/29 04:04:33 tsnet running state path /tmp/sandhi-peers.ydHxlY/state/b1/tailscaled.state
+2026/11/29 04:04:33 tsnet starting with hostname "sandhi-exp-b1x1472", varRoot "/tmp/sandhi-peers.ydHxlY/state/b1"
+2026/11/29 04:04:33 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+   3.957 [watch] message: PeersChanged with 22 peers, 19846 bytes
+   3.957 [watch] add sandhi-exp-b1x1472 online=true
+   3.987 [watch] message: PeersChanged with 22 peers, 19514 bytes
+2026/11/29 04:04:34 AuthLoop: state is Starting; done
+   4.006 [poll] add sandhi-exp-b1x1472 online=true
+   4.029 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+   4.029 [watch] message: PeersChanged with 1 peers, 925 bytes
+   4.318 B1 up, 0.538 s after it began
+   4.318 join seen by watch: Some(0.177) s after the step began
+   4.318 join seen by poll: Some(0.226) s after the step began
+   4.726 [watch] online sandhi-exp-b1x1472 true
+   4.726 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+   7.323 B1 logging out
+2026/11/29 04:04:37 localapi: [POST] /localapi/v0/logout
+   7.362 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+   7.367 [watch] message: PeersChanged with 1 peers, 975 bytes
+   7.323 B1 logout ok=true
+  22.691 [watch] online sandhi-exp-b1x1472 false
+  22.691 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+  22.801 [poll] online sandhi-exp-b1x1472 false
+  22.811 logout_offline seen by watch: Some(15.369) s after the step began
+  22.811 logout_offline seen by poll: Some(15.478) s after the step began
+ 262.861 logout_gone seen by watch: None s after the step began
+ 262.861 logout_gone seen by poll: None s after the step began
+2026/11/29 04:08:52 localapi tcp serve error: use of closed network connection
+2026/11/29 04:08:52 socks5: SOCKS5 server exited: use of closed network connection
+ 262.863 B2 sandhi-exp-b2x1472 joining
+2026/11/29 04:08:52 tsnet running state path /tmp/sandhi-peers.ydHxlY/state/b2/tailscaled.state
+2026/11/29 04:08:52 tsnet starting with hostname "sandhi-exp-b2x1472", varRoot "/tmp/sandhi-peers.ydHxlY/state/b2"
+2026/11/29 04:08:52 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+ 263.050 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 263.051 [watch] message: PeersChanged with 1 peers, 837 bytes
+ 263.051 [watch] add sandhi-exp-b2x1472 online=true
+ 263.051 [watch] patch sandhi-exp-b1x1472 ["LastSeen"]
+ 263.081 [watch] message: PeersChanged with 23 peers, 20352 bytes
+2026/11/29 04:08:53 AuthLoop: state is Starting; done
+ 263.150 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 263.150 [watch] message: PeersChanged with 1 peers, 920 bytes
+ 263.230 [poll] add sandhi-exp-b2x1472 online=true
+ 263.397 B2 up, 0.534 s after it began
+ 263.397 join2 seen by watch: Some(0.188) s after the step began
+ 263.397 join2 seen by poll: Some(0.367) s after the step began
+ 263.423 [watch] online sandhi-exp-b2x1472 true
+ 263.423 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 266.435 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 266.439 [watch] message: PeersChanged with 1 peers, 970 bytes
+ 266.445 B2 closed, no logout
+ 281.567 [watch] online sandhi-exp-b2x1472 false
+ 281.568 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 281.789 [poll] online sandhi-exp-b2x1472 false
+ 281.807 close_offline seen by watch: Some(15.166) s after the step began
+ 281.807 close_offline seen by poll: Some(15.387) s after the step began
+ 521.844 close_gone seen by watch: None s after the step began
+ 521.844 close_gone seen by poll: None s after the step began
+2026/11/29 04:13:13 localapi: [POST] /localapi/v0/logout
+ 523.882 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 523.882 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 523.882 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "Health", "LoginFinished", "Prefs", "State"]
+ 523.919 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 523.919 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 523.919 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 523.919 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "Health", "LoginFinished", "Prefs", "State"]
+ 523.919 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "Health", "LoginFinished", "Prefs", "State"]
+ 523.850 A logout ok=true
+ 523.921 [watch] stream ended
+2026/11/29 04:13:13 localapi tcp serve error: use of closed network connection
+2026/11/29 04:13:13 socks5: SOCKS5 server exited: use of closed network connection
+===RESULT=== {"close_gone_poll_s":null,"close_gone_watch_s":null,"close_offline_poll_s":15.387,"close_offline_watch_s":15.166,"join2_poll_s":0.367,"join2_watch_s":0.188,"join_poll_s":0.226,"join_watch_s":0.177,"logout_gone_poll_s":null,"logout_gone_watch_s":null,"logout_offline_poll_s":15.478,"logout_offline_watch_s":15.369,"peers":21,"poll_bytes":43289536,"poll_ms_p50":26.41,"poll_ms_p95":32.72,"polls":1864,"status_bytes":23224,"status_cpu_ms":3.74,"status_ms_p50":20.36,"status_ms_p95":22.4,"watch_bytes":89424,"watch_initial_s":1.733000042}
+== tsnet's logs: lines naming a peer change
+Binary file (standard input) matches

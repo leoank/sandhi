@@ -1,0 +1,153 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Sun Nov 29 02:50:22 UTC 2026
+ank
+   0.001 A sandhi-exp-a7778 joining
+2026/11/29 02:50:22 tsnet running state path /tmp/sandhi-peers.NJTtkc/state/a/tailscaled.state
+2026/11/29 02:50:22 tsnet starting with hostname "sandhi-exp-a7778", varRoot "/tmp/sandhi-peers.NJTtkc/state/a"
+2026/11/29 02:50:22 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/11/29 02:50:23 AuthLoop: state is Starting; done
+   0.567 A up as sandhi-exp-a7778.tail73031.ts.net. on tail73031.ts.net; 18 peers
+   0.567 a peer's fields: ["Active", "Addrs", "AllowedIPs", "Created", "CurAddr", "DNSName", "ExitNode", "ExitNodeOption", "Expired", "HostName", "ID", "InEngine", "InMagicSock", "InNetworkMap", "KeyExpiry", "LastHandshake", "LastSeen", "LastWrite", "NoFileSharingReason", "NodeID", "OS", "Online", "PeerAPIURL", "PeerRelay", "PublicKey", "Relay", "RxBytes", "Tags", "TaildropTarget", "TailscaleIPs", "TxBytes", "UserID"]
+   1.594 status_json x50: 20220 bytes, p50 20.16 ms, p95 23.42 ms, 3.34 ms CPU per call
+   1.594 A's LocalAPI on 127.0.0.1:55355
+   1.606 [watch] initial: 18 peers, message 20389 bytes
+   1.606 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+   3.652 B1 sandhi-exp-b1x7778 joining
+2026/11/29 02:50:26 tsnet running state path /tmp/sandhi-peers.NJTtkc/state/b1/tailscaled.state
+2026/11/29 02:50:26 tsnet starting with hostname "sandhi-exp-b1x7778", varRoot "/tmp/sandhi-peers.NJTtkc/state/b1"
+2026/11/29 02:50:26 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+   3.821 [watch] add sandhi-rogue online=true (node 799 bytes)
+   3.821 [watch] add sandhi-test-sigterm online=false (node 841 bytes)
+   3.821 [watch] add nitya-e2e-6240-j online=false (node 826 bytes)
+   3.821 [watch] add sandhi-ghost001 online=true (node 805 bytes)
+   3.821 [watch] add saarthi-rogue online=true (node 803 bytes)
+   3.821 [watch] add nitya-node-rogue online=false (node 854 bytes)
+   3.821 [watch] add saarthi-curiosity online=false (node 857 bytes)
+   3.821 [watch] add sandhi-test-sigterm-1 online=false (node 872 bytes)
+   3.821 [watch] add saarthi-hub online=true (node 794 bytes)
+   3.821 [watch] add nitya online=true (node 770 bytes)
+   3.821 [watch] add sandhi-exp-b1x7778 online=true (node 577 bytes)
+   3.821 [watch] add saarthi-sm-f936w online=true (node 965 bytes)
+   3.821 [watch] add z4 online=false (node 759 bytes)
+   3.821 [watch] add nitya-e2e-6240 online=false (node 848 bytes)
+   3.821 [watch] add nitya-e2e-6240-a online=false (node 832 bytes)
+   3.821 [watch] add sandhi-curiosity online=false (node 849 bytes)
+   3.821 [watch] add nitya-e2e-40cf online=false (node 849 bytes)
+   3.821 [watch] add nitya-e2e-40cf-a online=false (node 834 bytes)
+   3.821 [watch] add nitya-e2e-40cf-j online=false (node 753 bytes)
+   3.821 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "SelfChange", "State", "UserProfiles"]
+   3.852 [watch] changed sandhi-rogue (node 799 bytes)
+   3.852 [watch] changed sandhi-test-sigterm (node 841 bytes)
+   3.852 [watch] changed nitya-e2e-6240-j (node 826 bytes)
+   3.852 [watch] changed sandhi-ghost001 (node 805 bytes)
+   3.852 [watch] changed saarthi-rogue (node 803 bytes)
+   3.852 [watch] changed nitya-node-rogue (node 854 bytes)
+   3.852 [watch] changed saarthi-curiosity (node 857 bytes)
+   3.852 [watch] changed sandhi-test-sigterm-1 (node 872 bytes)
+   3.852 [watch] changed saarthi-hub (node 794 bytes)
+   3.852 [watch] changed nitya (node 770 bytes)
+   3.852 [watch] changed sandhi-exp-b1x7778 (node 664 bytes)
+   3.852 [watch] changed saarthi-sm-f936w (node 965 bytes)
+   3.852 [watch] changed z4 (node 759 bytes)
+   3.852 [watch] changed nitya-e2e-6240 (node 848 bytes)
+   3.852 [watch] changed nitya-e2e-6240-a (node 832 bytes)
+   3.852 [watch] changed sandhi-curiosity (node 849 bytes)
+   3.852 [watch] changed nitya-e2e-40cf (node 849 bytes)
+   3.852 [watch] changed nitya-e2e-40cf-a (node 834 bytes)
+   3.852 [watch] changed nitya-e2e-40cf-j (node 753 bytes)
+   3.852 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "SelfChange", "State"]
+2026/11/29 02:50:26 AuthLoop: state is Starting; done
+   3.870 [poll] add sandhi-exp-b1x7778 online=true
+   3.916 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+   3.916 [watch] changed sandhi-exp-b1x7778 (node 745 bytes)
+   3.916 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+   4.183 B1 up
+   4.908 [watch] online sandhi-exp-b1x7778 true
+   4.908 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+  64.212 join seen by watch: None s
+ 124.225 join seen by poll: None s
+ 127.229 B1 logging out
+2026/11/29 02:52:30 localapi: [POST] /localapi/v0/logout
+ 127.279 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 127.280 [watch] changed sandhi-exp-b1x7778 (node 795 bytes)
+ 127.280 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 127.290 B1 logout ok=true
+ 143.174 [watch] online sandhi-exp-b1x7778 false
+ 143.174 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 143.200 [poll] online sandhi-exp-b1x7778 false
+ 187.340 logout seen by watch: None s
+ 247.382 logout seen by poll: None s
+2026/11/29 02:54:30 socks5: SOCKS5 server exited: use of closed network connection
+2026/11/29 02:54:30 localapi tcp serve error: use of closed network connection
+ 247.385 B2 sandhi-exp-b2x7778 joining
+2026/11/29 02:54:30 tsnet running state path /tmp/sandhi-peers.NJTtkc/state/b2/tailscaled.state
+2026/11/29 02:54:30 tsnet starting with hostname "sandhi-exp-b2x7778", varRoot "/tmp/sandhi-peers.NJTtkc/state/b2"
+2026/11/29 02:54:30 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+ 247.575 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 247.575 [watch] add sandhi-exp-b2x7778 online=true (node 585 bytes)
+ 247.575 [watch] patch sandhi-exp-b1x7778 ["LastSeen"]
+ 247.575 [watch] patch saarthi-sm-f936w ["Endpoints"]
+ 247.575 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 247.602 [watch] changed sandhi-rogue (node 799 bytes)
+ 247.602 [watch] changed sandhi-test-sigterm (node 841 bytes)
+ 247.602 [watch] changed nitya-e2e-6240-j (node 826 bytes)
+ 247.602 [watch] changed sandhi-ghost001 (node 805 bytes)
+ 247.602 [watch] changed saarthi-rogue (node 803 bytes)
+ 247.602 [watch] changed nitya-node-rogue (node 854 bytes)
+ 247.602 [watch] changed saarthi-curiosity (node 857 bytes)
+ 247.602 [watch] changed sandhi-test-sigterm-1 (node 872 bytes)
+ 247.602 [watch] changed saarthi-hub (node 794 bytes)
+ 247.602 [watch] changed sandhi-exp-b2x7778 (node 672 bytes)
+ 247.602 [watch] changed nitya (node 770 bytes)
+ 247.602 [watch] changed sandhi-exp-b1x7778 (node 832 bytes)
+ 247.602 [watch] changed saarthi-sm-f936w (node 1011 bytes)
+ 247.602 [watch] changed z4 (node 759 bytes)
+ 247.602 [watch] changed nitya-e2e-6240 (node 848 bytes)
+ 247.602 [watch] changed nitya-e2e-6240-a (node 832 bytes)
+ 247.602 [watch] changed sandhi-curiosity (node 849 bytes)
+ 247.602 [watch] changed nitya-e2e-40cf (node 849 bytes)
+ 247.602 [watch] changed nitya-e2e-40cf-a (node 834 bytes)
+ 247.602 [watch] changed nitya-e2e-40cf-j (node 753 bytes)
+ 247.602 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "SelfChange", "State"]
+2026/11/29 02:54:30 AuthLoop: state is Starting; done
+ 247.655 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 247.655 [watch] changed sandhi-exp-b2x7778 (node 753 bytes)
+ 247.655 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 247.797 [poll] add sandhi-exp-b2x7778 online=true
+ 247.918 B2 up
+ 248.029 [watch] online sandhi-exp-b2x7778 true
+ 248.029 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 307.937 join2 seen by watch: None s
+ 367.964 join2 seen by poll: None s
+ 371.000 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 371.005 [watch] changed sandhi-exp-b2x7778 (node 803 bytes)
+ 371.005 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 371.033 B2 closed, no logout
+ 386.837 [watch] online sandhi-exp-b2x7778 false
+ 386.837 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+ 386.854 offline seen by watch: Some(15.803) s
+ 386.969 [poll] online sandhi-exp-b2x7778 false
+ 387.014 offline seen by poll: Some(15.935) s
+ 567.061 ephemeral_gone seen by watch: None s
+ 747.097 ephemeral_gone seen by poll: None s
+ 747.097 B2 back from its state to log out
+2026/11/29 03:02:50 tsnet running state path /tmp/sandhi-peers.NJTtkc/state/b2/tailscaled.state
+2026/11/29 03:02:50 tsnet starting with hostname "sandhi-exp-b2x7778", varRoot "/tmp/sandhi-peers.NJTtkc/state/b2"
+2026/11/29 03:02:50 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/11/29 03:02:55 To start this tsnet server, restart with TS_AUTHKEY set, or go to: <login URL redacted>
+[719 such lines every 5 s, the URL redacted and the rest removed when recorded]
+3328.277 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+3328.282 [watch] online nitya-node-rogue true
+3328.282 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+3328.311 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+3328.312 [watch] changed nitya-node-rogue (node 757 bytes)
+3328.312 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+3328.314 [poll] online nitya-node-rogue true
+3328.696 [watch] online nitya-node-rogue true
+3328.696 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+3344.727 [watch] online nitya-node-rogue false
+3344.727 [watch] other: ["BrowseToURL", "DriveShares", "Engine", "ErrMessage", "LoginFinished", "Prefs", "State"]
+3344.791 [poll] online nitya-node-rogue false
+curl: (18) transfer closed with outstanding read data remaining
+Terminated: 15             "$tmp/target/release/peerprobe" "$tmp/state"
