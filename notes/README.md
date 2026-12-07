@@ -78,3 +78,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261128-rn6jge]] Does an unprivileged DNS server on 127.0.0.1:53053 get leoank's names beside the system tailscaled: /etc/resolver with a port on darwin, a resolved routing domain on the TUN's link on Linux?
 - [[EXP-20261129-32esk5]] How does sandhi learn of a tailnet's peer changes: polling tailscale_status_json, or the watch-ipn-bus stream through tailscale_loopback's LocalAPI?
 - [[EXP-20261207-k2fgfy]] After a tsnet start from saved state, what in tailscale_status_json tells a peer list not yet known from a tailnet without the peer?
+- [[EXP-20261207-kcqt92]] Does netstack-smoltcp through tun-rs carry TCP and UDP on a utun descriptor handed over by the root helper on rogue?

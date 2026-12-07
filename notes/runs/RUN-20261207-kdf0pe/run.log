@@ -1,0 +1,59 @@
+
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+ProductName:		macOS ProductVersion:		26.5.2 BuildVersion:		25F84 
+Mon Dec  7 17:49:01 UTC 2026
+ank
+14
+warning: Git tree '/Users/ank/workspace/repos/leoank/sandhi/main' is dirty
+Python 3.14.10
+
+== build
+warning: Git tree '/Users/ank/workspace/repos/leoank/sandhi/main' is dirty
+rustc 1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball)
+tun-rs v2.8.18
+netstack-smoltcp v0.2.5
+
+== root helper: a utun, 198.19.0.1, route 198.19.0.0/16, for uid 501
+17:49:35 [helper uid=0] created utun5
+17:49:35 [helper uid=0] $ ifconfig utun5 inet 198.19.0.1 198.19.0.1 up -> 0 
+17:49:35 [helper uid=0] $ route -n add -net 198.19.0.0/16 -interface utun5 -> 0 add net 198.19.0.0: gateway utun5
+17:49:35 [helper uid=0] listening on /tmp/sandhi-utunstack.82Dqod/helper.sock for uid 501
+198.19.0/16        utun5              USc                 utun5       
+198.19.0.1         198.19.0.1         UH                  utun5       
+
+== stackprobe (netstack) takes the descriptor
+17:49:36 [helper uid=0] caller uid 501: passing utun5
+17:49:36 [helper uid=0] closed the helper's copy; waiting for the caller to hang up
+ready
+stackprobe: received utun5 from the helper
+stackprobe: netstack on /tmp/sandhi-utunstack.82Dqod/helper.sock (fd 10), pid 49315
+	media: autoselect (none)
+	status: inactive
+utun5: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1500
+	inet 198.19.0.1 --> 198.19.0.1 netmask 0xffffff00
+
+== bench
+17:49:37 baseline, no stack: 512 MiB down from 127.0.0.1 in 0.32s (1612.6 MB/s), ok=True
+17:49:37 T1 port 8080: 1 MiB down ok=True (1048576), up ok=True
+17:49:37 T1 port 18080: 1 MiB down ok=True (1048576), up ok=True
+17:49:37 T1 port 50000: 1 MiB down ok=True (1048576), up ok=True
+17:49:38 T2 down: 512 MiB in 0.74s (695.5 MB/s), ok=True (536870912)
+17:49:44 T2 up: 512 MiB in 6.16s (83.1 MB/s), ok=True
+17:49:49 T3: 200/200 flows of 1 MiB intact in 5.25s
+17:49:49 probe after T3: {'VmRSS': 3.9, 'Threads': 15}
+17:49:49 T4 UDP: 100/100 datagrams of 1200 bytes came back intact
+===RESULT=== {"stack": "netstack", "baseline_down_MBps": 1612.6, "t1_ok": 3, "t2_down_MBps": 695.5, "t2_up_MBps": 83.1, "t3_ok": 200, "t3_s": 5.25, "rss_MB": 3.9, "hwm_MB": null, "threads": 15, "t4_udp_back": 100}
+
+== stackprobe's stderr
+stackprobe: received utun5 from the helper
+stackprobe: netstack on /tmp/sandhi-utunstack.82Dqod/helper.sock (fd 10), pid 49315
+udp: local 198.19.0.1:57726 remote 198.19.0.7:5300
+17:49:49 [helper uid=0] $ route -n delete -net 198.19.0.0/16 -> 0 delete net 198.19.0.0: not in table
+route: writing to routing socket: not in table
+17:49:49 [helper uid=0] $ ifconfig utun5 -> 1 ifconfig: interface utun5 does not exist
+helper exit 0
+
+== after: no utun with 198.19.0.1, no route
+no interface holds 198.19.x
+no 198.19 route
