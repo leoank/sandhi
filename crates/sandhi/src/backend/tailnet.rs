@@ -95,10 +95,10 @@ impl Backend for TailnetBackend {
         Ok(rx)
     }
 
-    fn peers(&self) -> BoxFuture<'_, io::Result<Vec<Peer>>> {
+    fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async move {
             let nodes = self.tailnet.peers().await.map_err(|e| io::Error::other(format!("{e:#}")))?;
-            Ok(nodes.into_iter().map(|n| Peer { name: n.name, online: n.online }).collect())
+            Ok(nodes.map(|n| n.into_iter().map(|n| Peer { name: n.name, online: n.online }).collect()))
         })
     }
 

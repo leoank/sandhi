@@ -6,6 +6,7 @@ use std::io;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use sandhi::addresses::Addresses;
 use sandhi::backend::{Backend, BoxFuture, BoxIo, Inbound, Peer};
 use sandhi::config::{Config, Forward};
 use sandhi::daemon::{Daemon, bind};
@@ -61,12 +62,12 @@ impl Backend for Fake {
         self.listeners.lock().unwrap().insert(port, tx);
         Ok(rx)
     }
-    fn peers(&self) -> BoxFuture<'_, io::Result<Vec<Peer>>> {
+    fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async {
-            Ok(vec![
+            Ok(Some(vec![
                 Peer { name: "ghost001.tail1234.ts.net".into(), online: true },
                 Peer { name: "rogue.tail1234.ts.net".into(), online: false },
-            ])
+            ]))
         })
     }
     fn describe(&self) -> String {
@@ -93,7 +94,8 @@ async fn rig(forwards: Vec<Forward>) -> Rig {
     let dir = tempfile::tempdir().unwrap();
     let socket = dir.path().join("sandhi.sock");
     let config = Config::parse(CONFIG).unwrap();
-    let mut daemon = Daemon::new(Router::new(&config)).wait_for_join(Duration::from_secs(5));
+    let addresses = Addresses::load(&dir.path().join("addresses")).unwrap();
+    let mut daemon = Daemon::new(Router::new(&config), addresses).wait_for_join(Duration::from_secs(5));
     let home = Arc::new(Fake { peer: echo("home:").await, ..Default::default() });
     daemon.add("home", "fake", forwards).ready(home.clone());
     daemon.add("broken", "fake", vec![]).failed("the auth key was refused".into());

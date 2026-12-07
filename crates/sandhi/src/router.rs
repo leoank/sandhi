@@ -9,6 +9,8 @@ pub struct Route {
     pub backend: String,
     /// The name to dial on that backend.
     pub host: String,
+    /// The suffix that matched: one of the backend's domains, or its name for an alias.
+    pub zone: String,
 }
 
 #[derive(Debug, Clone)]
@@ -48,6 +50,7 @@ impl Router {
             Some(Route {
                 backend: s.backend.clone(),
                 host: if s.alias { peer.to_string() } else { host.clone() },
+                zone: s.suffix.clone(),
             })
         })
     }
@@ -95,6 +98,8 @@ mod tests {
     fn a_backend_name_routes_the_peer_alone() {
         assert_eq!(route("ghost001.leoank"), some("leoank", "ghost001"));
         assert_eq!(route("ghost001.runxi"), some("runxi", "ghost001"));
+        assert_eq!(router().route("ghost001.runxi").unwrap().zone, "runxi");
+        assert_eq!(router().route("a.b.tail9999.ts.net").unwrap().zone, "tail9999.ts.net");
     }
 
     #[test]

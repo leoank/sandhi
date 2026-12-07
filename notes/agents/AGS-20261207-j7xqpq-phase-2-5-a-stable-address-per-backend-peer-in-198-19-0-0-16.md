@@ -39,3 +39,18 @@ five tests on tokio's paused clock. `sandhi status` shows the count. Checked liv
 throwaway ephemeral daemon on rogue (its own state and socket; the scratchpad path was too
 long for a unix socket, so the socket went to `/tmp`) joined leoank in 4 s and showed `11
 peers (6 online)`; its device `sandhi-exp-peers5093` is left to the control plane.
+
+2.4 committed as `7fa9fde`. Then 2.6: `crates/sandhi/src/dns.rs` on hickory-proto 0.26.4
+(68 crates added to the lock; no existing version moved), `Daemon::lookup` from the
+router, the backend's `Peers` and the address table, the config's `dns`
+(`127.0.0.1:53053`), and the test fake backend shared. A live check with `dig` against a
+throwaway ephemeral daemon answered as designed, but after a restart a real peer got
+NXDOMAIN: the start from saved state is up before the netmap. Experiment
+[[EXP-20261207-k2fgfy]]: the first run ([[RUN-20261207-k31pyh]]) was aborted, as closing
+an ephemeral identity logs it out; the second ([[RUN-20261207-k4j2pd]]) found
+`Self.Online` turns true with the peers, while `Self.InNetworkMap` is true from tsnet's
+netmap cache with no peers. So the tailnet reports no list until `Self.Online`, the peer
+list tells `NotKnown` from `NoSuchPeer`, and DNS answers SERVFAIL for the first. Checked
+again: three restarts, SERVFAIL until 1.3 to 1.8 s, then the address and NXDOMAIN.
+Devices left on leoank, ephemeral and offline: `sandhi-exp-peers5093`, `sandhi-exp-dns*`
+(one identity across the checks), `sandhi-exp-nm19171` (logged out), `sandhi-exp-nm20812`.

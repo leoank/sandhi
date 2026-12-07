@@ -7,5 +7,6 @@ pub mod backend;
 pub mod client;
 pub mod config;
 pub mod daemon;
+pub mod dns;
 pub mod peers;
 pub mod router;

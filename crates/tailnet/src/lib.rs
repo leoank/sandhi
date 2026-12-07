@@ -253,8 +253,10 @@ impl Tailnet {
     }
 
     /// The other machines on the tailnet, read from the identity's status now: 23 KB, 20 ms
-    /// and 4 ms of CPU for 21 peers ([[EXP-20261129-32esk5]]).
-    pub async fn peers(self: &Arc<Self>) -> Result<Vec<Node>> {
+    /// and 4 ms of CPU for 21 peers ([[EXP-20261129-32esk5]]). None until the control plane
+    /// has sent the live netmap: a start from saved state is up before it, and may first
+    /// show tsnet's cached netmap with no peers ([[EXP-20261207-k2fgfy]]).
+    pub async fn peers(self: &Arc<Self>) -> Result<Option<Vec<Node>>> {
         let me = self.clone();
         let status = tokio::task::spawn_blocking(move || me.sd.status()).await??;
         Ok(nodes_in(&status))
@@ -318,15 +320,21 @@ fn peer_in(status: &serde_json::Value, addr: &str) -> Option<Peer> {
     })
 }
 
-/// The peers of a `tailscale_status_json` document that have a MagicDNS name.
-fn nodes_in(status: &serde_json::Value) -> Vec<Node> {
+/// The peers of a `tailscale_status_json` document that have a MagicDNS name, or None
+/// while the identity is not online: `Self.Online` turns true with the live netmap, and
+/// with the peers ([[EXP-20261207-k2fgfy]]).
+fn nodes_in(status: &serde_json::Value) -> Option<Vec<Node>> {
+    if status["Self"]["Online"] != serde_json::Value::Bool(true) {
+        return None;
+    }
     let peers = status["Peer"].as_object().into_iter().flat_map(|m| m.values());
     peers
         .filter_map(|p| {
             let name = p["DNSName"].as_str()?.trim_end_matches('.').to_ascii_lowercase();
             (!name.is_empty()).then(|| Node { name, online: p["Online"].as_bool().unwrap_or(false) })
         })
-        .collect()
+        .collect::<Vec<_>>()
+        .into()
 }
 
 /// A connection accepted on a tailnet.
@@ -402,7 +410,7 @@ mod tests {
                 "nodekey:d": {"HostName": "no-name"}
             }
         });
-        let mut nodes = nodes_in(&status);
+        let mut nodes = nodes_in(&status).unwrap();
         nodes.sort_by(|a, b| a.name.cmp(&b.name));
         assert_eq!(
             nodes,
@@ -411,7 +419,15 @@ mod tests {
                 Node { name: "rogue.tail1234.ts.net".into(), online: false },
             ]
         );
-        assert_eq!(nodes_in(&json!({"Peer": null})), []);
+        assert_eq!(nodes_in(&json!({"Self": {"Online": true}, "Peer": null})), Some(vec![]));
+    }
+
+    #[test]
+    fn no_list_before_the_live_netmap() {
+        // as a start from tsnet's netmap cache shows it
+        let cached = json!({"BackendState": "Running", "Self": {"InNetworkMap": true, "Online": false}, "Peer": null});
+        assert_eq!(nodes_in(&cached), None);
+        assert_eq!(nodes_in(&json!({"BackendState": "NeedsLogin", "Peer": null})), None);
     }
 
     #[tokio::test]

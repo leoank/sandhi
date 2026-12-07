@@ -1,5 +1,5 @@
-//! `sandhi up`: every backend's dutavas, the router, the inbound forwards and the control
-//! socket that `sandhi connect` and `sandhi status` talk to (ADR-0005).
+//! `sandhi up`: every backend's dutavas, the router, the inbound forwards, the DNS server
+//! and the control socket that `sandhi connect` and `sandhi status` talk to (ADR-0005).
 //!
 //! The control protocol is one line from the client, `connect <host> <port>` or `status`.
 //! To `connect` the daemon answers `ok` and splices the socket to the peer from then on, or
@@ -12,13 +12,15 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
-use tokio::net::{TcpStream, UnixListener, UnixStream};
+use tokio::net::{TcpStream, UdpSocket, UnixListener, UnixStream};
 use tokio::sync::{mpsc, watch};
 
+use crate::addresses::Addresses;
 use crate::backend::tailnet::TailnetBackend;
 use crate::backend::{Backend, BoxIo, Inbound};
 use crate::config::{Config, Forward, Kind};
-use crate::peers::Peers;
+use crate::dns::{self, Lookup};
+use crate::peers::{Found, Peers};
 use crate::router::Router;
 
 /// How long a connect waits for a backend that is still joining.
@@ -45,6 +47,7 @@ struct Entry {
 
 pub struct Daemon {
     router: Router,
+    addresses: Addresses,
     backends: BTreeMap<String, Entry>,
     wait_for_join: Duration,
 }
@@ -85,8 +88,8 @@ impl Joiner {
 }
 
 impl Daemon {
-    pub fn new(router: Router) -> Daemon {
-        Daemon { router, backends: BTreeMap::new(), wait_for_join: WAIT_FOR_JOIN }
+    pub fn new(router: Router, addresses: Addresses) -> Daemon {
+        Daemon { router, addresses, backends: BTreeMap::new(), wait_for_join: WAIT_FOR_JOIN }
     }
 
     /// How long a connect waits for a backend still joining; for tests.
@@ -149,6 +152,31 @@ impl Daemon {
             .dial(&route.host, port)
             .await
             .with_context(|| format!("dialling {}:{port} on {}", route.host, route.backend))
+    }
+
+    /// What DNS should say about `name`. Only the backends' domains are answered: aliases
+    /// (`<peer>.<backend>`) are not registered with the system's resolver.
+    pub async fn lookup(&self, name: &str) -> Lookup {
+        let Some(route) = self.router.route(name).filter(|r| r.zone != r.backend) else {
+            return Lookup::NotOurs;
+        };
+        let zone = route.zone;
+        let peers = match &*self.backends[&route.backend].state.borrow() {
+            State::Ready { peers, .. } => peers.clone(),
+            _ => return Lookup::Unavailable { zone },
+        };
+        let peer = match peers.find(&route.host).await {
+            Found::Peer(p) => p,
+            Found::NoSuchPeer => return Lookup::NoSuchName { zone },
+            Found::NotKnown => return Lookup::Unavailable { zone },
+        };
+        match self.addresses.assign(&route.backend, &peer.name) {
+            Ok(addr) => Lookup::Peer { zone, addr },
+            Err(e) => {
+                tracing::error!(backend = %route.backend, peer = %peer.name, error = %format!("{e:#}"), "no address");
+                Lookup::Unavailable { zone }
+            }
+        }
     }
 
     async fn ready(&self, name: &str) -> Result<Arc<dyn Backend>> {
@@ -240,7 +268,8 @@ pub async fn run(config: Config) -> Result<()> {
     let socket = config.socket();
     let listener = bind(&socket)?;
 
-    let mut daemon = Daemon::new(Router::new(&config));
+    let addresses = Addresses::load(&state_dir.join("addresses"))?;
+    let mut daemon = Daemon::new(Router::new(&config), addresses);
     let mut joins = Vec::new();
     for (name, b) in &config.backends {
         match b.kind()? {
@@ -258,6 +287,14 @@ pub async fn run(config: Config) -> Result<()> {
     }
     tracing::info!(socket = %socket.display(), "listening");
     let daemon = Arc::new(daemon);
+    // Without DNS, `sandhi connect` still works: a port taken is logged, not fatal.
+    match UdpSocket::bind(config.dns()).await {
+        Ok(udp) => {
+            tracing::info!(dns = %config.dns(), "answering DNS");
+            tokio::spawn(dns::serve(daemon.clone(), udp));
+        }
+        Err(e) => tracing::error!(dns = %config.dns(), error = %e, "cannot answer DNS"),
+    }
     let result = tokio::select! {
         r = daemon.serve(listener) => r,
         _ = shutdown() => Ok(()),

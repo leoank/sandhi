@@ -59,8 +59,17 @@ done ones. The project page's *Progress* lists this phase on one line.
   address tried, the next free one on a collision, so a lost file mostly gives the same
   addresses again. Saved in `<state dir>/addresses`, one line per pair, never pruned
   (65 533 addresses). Not wired in yet: the DNS server (2.6) assigns, the TUN (2.7) looks up.
-- [ ] 2.6 The DNS server: A answers for each backend's domains, AAAA empty (NODATA), a miss
+- [x] 2.6 The DNS server: A answers for each backend's domains, AAAA empty (NODATA), a miss
   NXDOMAIN with our own SOA, short TTL
+  Done, `crates/sandhi/src/dns.rs` with hickory-proto: A with the peer's address (TTL 60),
+  other types empty with the zone's SOA, NXDOMAIN with the SOA (negative TTL 5), EDNS0
+  in kind, DDR empty, names not ours REFUSED, `127.0.0.1:53053` by default. A start from
+  saved state is up before the netmap: [[EXP-20261207-k2fgfy]] found `Self.Online` turns
+  true with the peers, so until then a miss is SERVFAIL, not NXDOMAIN. Checked with `dig`
+  against a throwaway ephemeral daemon on rogue: answers as listed; after each of three
+  restarts SERVFAIL until 1.3 to 1.8 s, then the same address. Aliases
+  (`<peer>.<backend>`) are not answered: nothing sends them to sandhi. The module has no
+  `dns` option yet (2.9).
 - [ ] 2.7 The TUN front end: the stack's TCP flows dialled through the router
 - [ ] 2.8 The darwin root helper: creates the `utun`, its address and route, and hands the
   descriptor to the owner's daemon

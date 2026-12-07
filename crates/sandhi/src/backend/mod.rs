@@ -2,6 +2,8 @@
 //! (ADR-0001): it dials the network's peers for this machine and receives the network's
 //! callers on its behalf. Nothing above this trait knows what kind of network it is.
 
+#[cfg(test)]
+pub mod fake;
 pub mod tailnet;
 
 use std::future::Future;
@@ -41,8 +43,9 @@ pub trait Backend: Send + Sync {
     /// dropped or listening fails.
     fn listen(&self, port: u16) -> io::Result<mpsc::Receiver<Inbound>>;
 
-    /// The network's other machines, read now.
-    fn peers(&self) -> BoxFuture<'_, io::Result<Vec<Peer>>>;
+    /// The network's other machines, read now; None while the network has not told the
+    /// dutavas yet, as after a start before the tailnet's netmap arrives.
+    fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>>;
 
     /// One line about the dutavas for `sandhi status`: its addresses on the network.
     fn describe(&self) -> String;

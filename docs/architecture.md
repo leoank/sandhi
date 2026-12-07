@@ -48,7 +48,11 @@ flowchart LR
   front ends. One per user on shared machines (ADR-0001).
 - `sandhi connect <host> <port>` speaks to the daemon over a unix socket and splices
   stdio, for ssh's `ProxyCommand` and `git` over ssh (phase 1).
-- The DNS server and the TUN, whose userspace stack terminates every flow to the range
+- The DNS server (`dns.rs`, UDP on `127.0.0.1:53053` by default, the config's `dns`): a
+  peer's name gets its address in the range, other types an empty answer, a name not on
+  the list NXDOMAIN, SERVFAIL while the list is not known yet, names no backend owns
+  REFUSED (ADR-0003).
+- The TUN, whose userspace stack terminates every flow to the range
   (phase 2, ADR-0008); TCP first, UDP in phase 3. The device and its route are made by
   neusis on Linux and by a root helper on darwin, which hands the descriptor over.
 - `homeModules.sandhi` (`nix/module.nix`) runs `sandhi up` as a launchd agent or systemd
@@ -59,7 +63,7 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
 [routing.md](routing.md).
 
 ## Stack
-- Rust 2024, tokio (ADR-0002).
+- Rust 2024, tokio (ADR-0002); hickory-proto for DNS messages.
 - `crates/tailnet` (`sandhi-tailnet`): libtailscale's C API declared by hand; libtailscale
   `ac7ed43` built by the flake as a static archive (ADR-0002).
 - Nix flake: the dev shell, `checks.workspace` (cargo build and test), `checks.module` (the

@@ -10,8 +10,11 @@
 //! hostname = "rogue"
 //! authkey_file = "/run/agenix/leoankTsAuthKey"
 //! ```
+//!
+//! Top level, all optional: `state_dir`, `socket`, and `dns`, where the DNS server listens.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
@@ -24,6 +27,9 @@ pub struct Config {
     pub state_dir: Option<PathBuf>,
     /// The control socket `sandhi connect` and `sandhi status` talk to.
     pub socket: Option<PathBuf>,
+    /// Where the DNS server listens (UDP), for the resolver entries that send it each
+    /// backend's domains; `127.0.0.1:53053` by default ([[EXP-20261128-rn6jge]]).
+    pub dns: Option<SocketAddr>,
     #[serde(default)]
     pub backends: BTreeMap<String, BackendConfig>,
 }
@@ -127,6 +133,10 @@ impl Config {
 
     pub fn state_dir(&self) -> PathBuf {
         self.state_dir.clone().unwrap_or_else(|| xdg("XDG_STATE_HOME", ".local/state").join("sandhi"))
+    }
+
+    pub fn dns(&self) -> SocketAddr {
+        self.dns.unwrap_or(SocketAddr::from(([127, 0, 0, 1], 53053)))
     }
 
     pub fn socket(&self) -> PathBuf {
