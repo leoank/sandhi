@@ -25,7 +25,8 @@ per file in `decisions/`; this document says how the pieces fit and links them.
 - **Target**: (backend, peer, port), what a front end asks the router for.
 - **Forward**: (backend, port) to a local address, published inward.
 - **Address**: an address in the TUN's range `198.19.0.0/16` bound to one (backend, peer),
-  derived and saved so it survives restarts (phase 2, ADR-0008).
+  derived and saved so it survives restarts (phase 2, ADR-0008): the pair's hash picks it,
+  the next free one on a collision, and `<state dir>/addresses` keeps it.
 
 ## Components
 

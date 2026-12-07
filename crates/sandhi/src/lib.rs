@@ -2,6 +2,7 @@
 //! through this machine's dutavas there, the router picks the backend that owns a name, and
 //! the daemon serves `sandhi connect` and the inbound forwards.
 
+pub mod addresses;
 pub mod backend;
 pub mod client;
 pub mod config;

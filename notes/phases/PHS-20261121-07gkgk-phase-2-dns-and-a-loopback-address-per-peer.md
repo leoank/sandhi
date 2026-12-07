@@ -49,8 +49,13 @@ done ones. The project page's *Progress* lists this phase on one line.
   LocalAPI streams changes (`watch-ipn-bus`); or `status_json` (23 KB, 20 ms, 3.7 ms CPU on
   21 peers) re-read on a DNS miss and every ~15 s. The owner chose `status_json` on demand
   (2026-11-30); the code is still to write.
-- [ ] 2.5 Stable address allocation per (backend, peer) in `198.19.0.0/16`, saved across
+- [x] 2.5 Stable address allocation per (backend, peer) in `198.19.0.0/16`, saved across
   restarts
+  Done, `crates/sandhi/src/addresses.rs`: keyed by (backend, the peer's full name), since
+  DNS asks by name and a certificate is for the name; FNV-1a of the pair picks the first
+  address tried, the next free one on a collision, so a lost file mostly gives the same
+  addresses again. Saved in `<state dir>/addresses`, one line per pair, never pruned
+  (65 533 addresses). Not wired in yet: the DNS server (2.6) assigns, the TUN (2.7) looks up.
 - [ ] 2.6 The DNS server: A answers for each backend's domains, AAAA empty (NODATA), a miss
   NXDOMAIN with our own SOA, short TTL
 - [ ] 2.7 The TUN front end: the stack's TCP flows dialled through the router
