@@ -54,3 +54,14 @@ list tells `NotKnown` from `NoSuchPeer`, and DNS answers SERVFAIL for the first.
 again: three restarts, SERVFAIL until 1.3 to 1.8 s, then the address and NXDOMAIN.
 Devices left on leoank, ephemeral and offline: `sandhi-exp-peers5093`, `sandhi-exp-dns*`
 (one identity across the checks), `sandhi-exp-nm19171` (logged out), `sandhi-exp-nm20812`.
+
+2.6 committed as `433d4fc` (the experiment) and `7a4996d`. Then 2.7. First the darwin check
+2.2 left: [[EXP-20261207-kcqt92]], 2.2's `stackprobe` with a mode taking the descriptor
+from 2.1's helper and its bench on ports 8080, 18080, 50000; the owner ran
+[[RUN-20261207-kdf0pe]] (sudo): every test passed, uploads at 83 MB/s against ghost001's
+495. Then `crates/sandhi/src/tun.rs`, the config's `[tun]` and `Daemon::open_addr`, on
+tun-rs 2.8.18 and netstack-smoltcp 0.2.5 as tested (85 crates added to the lock). Tests
+pass on rogue and ghost001 (copied there: the flake sees only committed files). The
+owner ran the live check (a scratchpad script, sudo for the stand-in helper): DNS gave
+ghost001 `198.19.36.186`, its ssh banner and host keys came through the TUN. Left on
+leoank: the ephemeral `sandhi-exp-tun*` device.

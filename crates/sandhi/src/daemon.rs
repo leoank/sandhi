@@ -1,11 +1,12 @@
-//! `sandhi up`: every backend's dutavas, the router, the inbound forwards, the DNS server
-//! and the control socket that `sandhi connect` and `sandhi status` talk to (ADR-0005).
+//! `sandhi up`: every backend's dutavas, the router, the inbound forwards, the DNS server,
+//! the TUN front end and the control socket that `sandhi connect` and `sandhi status` talk to (ADR-0005).
 //!
 //! The control protocol is one line from the client, `connect <host> <port>` or `status`.
 //! To `connect` the daemon answers `ok` and splices the socket to the peer from then on, or
 //! answers `error <why>` and closes; to `status` it writes one line per backend and closes.
 
 use std::collections::BTreeMap;
+use std::net::{IpAddr, SocketAddr};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
@@ -22,6 +23,7 @@ use crate::config::{Config, Forward, Kind};
 use crate::dns::{self, Lookup};
 use crate::peers::{Found, Peers};
 use crate::router::Router;
+use crate::tun;
 
 /// How long a connect waits for a backend that is still joining.
 const WAIT_FOR_JOIN: Duration = Duration::from_secs(60);
@@ -152,6 +154,18 @@ impl Daemon {
             .dial(&route.host, port)
             .await
             .with_context(|| format!("dialling {}:{port} on {}", route.host, route.backend))
+    }
+
+    /// A connection to the peer DNS gave `addr`'s address to, on `addr`'s port, through
+    /// that peer's backend: a flow the TUN front end accepted.
+    pub async fn open_addr(&self, addr: SocketAddr) -> Result<BoxIo> {
+        let IpAddr::V4(ip) = addr.ip() else { bail!("{addr}: no peer has an IPv6 address here") };
+        let (name, host) = self.addresses.lookup(ip).ok_or_else(|| anyhow!("{ip} was given to no peer"))?;
+        let backend = self.ready(&name).await?;
+        backend
+            .dial(&host, addr.port())
+            .await
+            .with_context(|| format!("dialling {host}:{} on {name}", addr.port()))
     }
 
     /// What DNS should say about `name`. Only the backends' domains are answered: aliases
@@ -287,6 +301,21 @@ pub async fn run(config: Config) -> Result<()> {
     }
     tracing::info!(socket = %socket.display(), "listening");
     let daemon = Arc::new(daemon);
+    // Without the TUN, `sandhi connect` and DNS still work: a device that cannot be had is
+    // logged, not fatal.
+    if let Some(t) = &config.tun {
+        match tun::Device::open(t) {
+            Ok(dev) => {
+                let daemon = daemon.clone();
+                tokio::spawn(async move {
+                    if let Err(e) = tun::serve(daemon, dev).await {
+                        tracing::error!(error = %format!("{e:#}"), "the TUN front end stopped");
+                    }
+                });
+            }
+            Err(e) => tracing::error!(error = %format!("{e:#}"), "no TUN front end"),
+        }
+    }
     // Without DNS, `sandhi connect` still works: a port taken is logged, not fatal.
     match UdpSocket::bind(config.dns()).await {
         Ok(udp) => {

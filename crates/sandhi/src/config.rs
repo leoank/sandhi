@@ -11,7 +11,8 @@
 //! authkey_file = "/run/agenix/leoankTsAuthKey"
 //! ```
 //!
-//! Top level, all optional: `state_dir`, `socket`, and `dns`, where the DNS server listens.
+//! Top level, all optional: `state_dir`, `socket`, `dns`, where the DNS server listens, and
+//! `[tun]`, the device the TUN front end runs on (none: no front end).
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::net::SocketAddr;
@@ -30,6 +31,7 @@ pub struct Config {
     /// Where the DNS server listens (UDP), for the resolver entries that send it each
     /// backend's domains; `127.0.0.1:53053` by default ([[EXP-20261128-rn6jge]]).
     pub dns: Option<SocketAddr>,
+    pub tun: Option<TunConfig>,
     #[serde(default)]
     pub backends: BTreeMap<String, BackendConfig>,
 }
@@ -58,6 +60,17 @@ pub struct TailnetConfig {
     /// The tailnet removes the device soon after it goes offline: for tests.
     #[serde(default)]
     pub ephemeral: bool,
+}
+
+/// Where the TUN front end gets its device (ADR-0008); exactly one is set.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TunConfig {
+    /// Linux: the TUN to open by name, made by neusis and owned by this user (`sandhi0`).
+    pub device: Option<String>,
+    /// darwin: the root helper's socket, which hands over a `utun` with its address and
+    /// route; it lives as long as the daemon keeps it.
+    pub helper: Option<PathBuf>,
 }
 
 /// A local service published into a backend: callers on the backend reaching this
@@ -103,6 +116,11 @@ impl Config {
     }
 
     fn validate(&self) -> Result<()> {
+        if let Some(t) = &self.tun
+            && t.device.is_some() == t.helper.is_some()
+        {
+            bail!("[tun]: give either device (Linux) or helper (darwin)");
+        }
         let mut owner: HashMap<String, &str> = HashMap::new();
         for (name, b) in &self.backends {
             if name.is_empty() || !name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {
@@ -226,5 +244,15 @@ mod tests {
         );
         assert!(err("[backends.A.tailnet]").contains("lowercase"));
         assert!(err("[backends.a.tailnet]\nauthkey = \"x\"").contains("unknown field"));
+    }
+
+    #[test]
+    fn the_tun_comes_from_one_place() {
+        let c = Config::parse("[tun]\ndevice = \"sandhi0\"").unwrap();
+        assert_eq!(c.tun.unwrap().device.as_deref(), Some("sandhi0"));
+        assert!(Config::parse("[tun]\nhelper = \"/var/run/sandhi.sock\"").unwrap().tun.unwrap().helper.is_some());
+        assert!(Config::parse("").unwrap().tun.is_none());
+        assert!(err("[tun]").contains("either device"));
+        assert!(err("[tun]\ndevice = \"sandhi0\"\nhelper = \"/s\"").contains("either device"));
     }
 }

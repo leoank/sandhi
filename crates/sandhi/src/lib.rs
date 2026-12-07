@@ -10,3 +10,4 @@ pub mod daemon;
 pub mod dns;
 pub mod peers;
 pub mod router;
+pub mod tun;

@@ -52,8 +52,9 @@ flowchart LR
   peer's name gets its address in the range, other types an empty answer, a name not on
   the list NXDOMAIN, SERVFAIL while the list is not known yet, names no backend owns
   REFUSED (ADR-0003).
-- The TUN, whose userspace stack terminates every flow to the range
-  (phase 2, ADR-0008); TCP first, UDP in phase 3. The device and its route are made by
+- The TUN (`tun.rs`, the config's `[tun]`), whose userspace stack (netstack-smoltcp)
+  terminates every flow to the range and dials it through the backend of the peer its
+  destination address was given to (phase 2, ADR-0008); TCP first, UDP in phase 3. The device and its route are made by
   neusis on Linux and by a root helper on darwin, which hands the descriptor over.
 - `homeModules.sandhi` (`nix/module.nix`) runs `sandhi up` as a launchd agent or systemd
   user service, with the config rendered from its options and installed at the clients'

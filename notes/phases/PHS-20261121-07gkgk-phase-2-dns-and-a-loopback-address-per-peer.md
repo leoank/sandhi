@@ -70,7 +70,17 @@ done ones. The project page's *Progress* lists this phase on one line.
   restarts SERVFAIL until 1.3 to 1.8 s, then the same address. Aliases
   (`<peer>.<backend>`) are not answered: nothing sends them to sandhi. The module has no
   `dns` option yet (2.9).
-- [ ] 2.7 The TUN front end: the stack's TCP flows dialled through the router
+- [x] 2.7 The TUN front end: the stack's TCP flows dialled through the router
+  Done, `crates/sandhi/src/tun.rs`: netstack-smoltcp through tun-rs, TCP only; a flow's
+  destination is looked up in the address table and dialled through that peer's backend.
+  `[tun] device` (Linux, opened by name) or `[tun] helper` (darwin, the descriptor from the
+  helper, whose socket is kept open). [[EXP-20261207-kcqt92]] checked the stack on rogue's
+  `utun` first. Live on rogue, 2026-12-07, with the stand-in helper and a throwaway
+  ephemeral daemon: sandhi's DNS gave `sandhi-ghost001.tail73031.ts.net` `198.19.36.186`,
+  `nc` read ghost001's ssh banner through the TUN, `ssh-keyscan` its host keys over five
+  flows, and the `utun` and route went with the daemon. A flow to an address given to no
+  peer is accepted and closed, not reset. Default buffers (320 KiB a direction a flow);
+  memory to be measured when sandhi runs for real.
 - [ ] 2.8 The darwin root helper: creates the `utun`, its address and route, and hands the
   descriptor to the owner's daemon
 - [ ] 2.9 neusis: the Linux TUN (IPv6, LLMNR and mDNS off on it) and its route and rule, the darwin helper, `/etc/resolver/<domain>`

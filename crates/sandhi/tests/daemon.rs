@@ -10,6 +10,7 @@ use sandhi::addresses::Addresses;
 use sandhi::backend::{Backend, BoxFuture, BoxIo, Inbound, Peer};
 use sandhi::config::{Config, Forward};
 use sandhi::daemon::{Daemon, bind};
+use sandhi::dns::Lookup;
 use sandhi::router::Router;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -85,6 +86,7 @@ const CONFIG: &str = r#"
 
 struct Rig {
     _dir: tempfile::TempDir,
+    daemon: Arc<Daemon>,
     socket: std::path::PathBuf,
     home: Arc<Fake>,
     slow: Option<sandhi::daemon::Joiner>,
@@ -101,8 +103,9 @@ async fn rig(forwards: Vec<Forward>) -> Rig {
     daemon.add("broken", "fake", vec![]).failed("the auth key was refused".into());
     let slow = daemon.add("slow", "fake", vec![]);
     let listener = bind(&socket).unwrap();
-    tokio::spawn(Arc::new(daemon).serve(listener));
-    Rig { _dir: dir, socket, home, slow: Some(slow) }
+    let daemon = Arc::new(daemon);
+    tokio::spawn(daemon.clone().serve(listener));
+    Rig { _dir: dir, daemon, socket, home, slow: Some(slow) }
 }
 
 async fn round_trip(s: &mut (impl AsyncReadExt + AsyncWriteExt + Unpin), msg: &str) -> String {
@@ -175,6 +178,26 @@ async fn a_caller_on_a_forwarded_port_reaches_the_local_service() {
     );
     assert!(lines[1].ends_with(",9->127.0.0.1:9"), "{status}");
     assert_eq!(lines[2], "slow fake joining");
+}
+
+#[tokio::test]
+async fn a_flow_to_a_peers_address_reaches_that_peer() {
+    let r = rig(vec![]).await;
+    let mut addr = None;
+    for _ in 0..50 {
+        if let Lookup::Peer { addr: a, .. } = r.daemon.lookup("ghost001.tail1234.ts.net").await {
+            addr = Some(a);
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let addr = addr.expect("DNS gives ghost001 an address");
+    let mut s = r.daemon.open_addr((addr, 443).into()).await.unwrap();
+    assert_eq!(round_trip(&mut s, "tun").await, "home:tun");
+    assert_eq!(*r.home.dialled.lock().unwrap(), ["ghost001.tail1234.ts.net:443"]);
+
+    let e = r.daemon.open_addr(([198, 19, 0, 9], 443).into()).await.err().unwrap();
+    assert!(e.to_string().contains("given to no peer"), "{e}");
 }
 
 #[tokio::test]
