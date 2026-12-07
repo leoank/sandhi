@@ -1,0 +1,120 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Mon Dec  7 17:25:43 UTC 2026
+ank
+   0.001 identity sandhi-exp-nm20812, ephemeral, on the key's tailnet
+   0.001 == round 0: a fresh join with the key
+   0.076 [ 0.061] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   1.299 [ 1.284] BackendState="Starting" Peer=14 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm20812.tail73031.ts.net." Health=1 CurrentTailnet=true
+   1.299 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   1.299 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+   1.634 [ 1.619] BackendState="Running" Peer=14 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm20812.tail73031.ts.net." Health=0 CurrentTailnet=true
+   1.689 [ 1.674] tailscale_up returned ok
+ROUND r0_up_s=1.674 r0_peers_s=1.284 r0_inmap_s=1.284 r0_inmap_without_peers=false r0_nonnull_s=1.284 r0_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm20812, ephemeral, on the key's tailnet
+   0.000 == round 1: a start from saved state, no key
+   0.069 [ 0.063] BackendState="Running" Peer=null Self.InNetworkMap=true Self.Online=false Self.DNSName="sandhi-exp-nm20812.tail73031.ts.net." Health=0 CurrentTailnet=true
+   0.209 [ 0.203] tailscale_up returned ok
+   1.239 [ 1.233] BackendState="Running" Peer=14 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm20812.tail73031.ts.net." Health=0 CurrentTailnet=true
+   1.239 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   1.239 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+ROUND r1_up_s=0.203 r1_peers_s=1.233 r1_inmap_s=0.063 r1_inmap_without_peers=true r1_nonnull_s=1.233 r1_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm20812, ephemeral, on the key's tailnet
+   0.000 == round 2: a start from saved state, no key
+   0.063 [ 0.050] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   1.450 [ 1.437] BackendState="Starting" Peer=14 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm20812.tail73031.ts.net." Health=1 CurrentTailnet=true
+   1.450 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   1.450 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+   1.806 [ 1.793] BackendState="Running" Peer=14 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm20812.tail73031.ts.net." Health=0 CurrentTailnet=true
+   1.861 [ 1.848] tailscale_up returned ok
+ROUND r2_up_s=1.848 r2_peers_s=1.437 r2_inmap_s=1.437 r2_inmap_without_peers=false r2_nonnull_s=1.437 r2_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm20812, ephemeral, on the key's tailnet
+   0.000 == round 3: a start from saved state, no key
+   0.078 [ 0.062] BackendState="Running" Peer=null Self.InNetworkMap=true Self.Online=false Self.DNSName="sandhi-exp-nm20812.tail73031.ts.net." Health=0 CurrentTailnet=true
+   0.217 [ 0.201] tailscale_up returned ok
+ROUND r3_up_s=0.201 r3_peers_s=none r3_inmap_s=0.062 r3_inmap_without_peers=true r3_nonnull_s=none r3_nonnull_without_peers=false
+== tsnet's stderr, login URLs dropped
+2026/12/07 17:25:44 tsnet running state path /tmp/sandhi-netmap.whh6EI/state/id/tailscaled.state
+2026/12/07 17:25:44 tsnet starting with hostname "sandhi-exp-nm20812", varRoot "/tmp/sandhi-netmap.whh6EI/state/id"
+2026/12/07 17:25:44 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 17:25:45 AuthLoop: state is Starting; done
+2026/12/07 17:26:06 tsnet running state path /tmp/sandhi-netmap.whh6EI/state/id/tailscaled.state
+2026/12/07 17:26:06 tsnet starting with hostname "sandhi-exp-nm20812", varRoot "/tmp/sandhi-netmap.whh6EI/state/id"
+2026/12/07 17:26:06 routerIP/FetchRIB: sysctl: cannot allocate memory
+2026/12/07 17:26:06 AuthLoop: state is Starting; done
+2026/12/07 17:26:28 tsnet running state path /tmp/sandhi-netmap.whh6EI/state/id/tailscaled.state
+2026/12/07 17:26:28 tsnet starting with hostname "sandhi-exp-nm20812", varRoot "/tmp/sandhi-netmap.whh6EI/state/id"
+2026/12/07 17:26:29 AuthLoop: state is Starting; done
+2026/12/07 17:26:50 tsnet running state path /tmp/sandhi-netmap.whh6EI/state/id/tailscaled.state
+2026/12/07 17:26:50 tsnet starting with hostname "sandhi-exp-nm20812", varRoot "/tmp/sandhi-netmap.whh6EI/state/id"
+2026/12/07 17:26:50 AuthLoop: state is Starting; done
+== tsnet's log: lines about the netmap or the state
+[v1] netmap packet filter: (not ready yet)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+[v1] authReconfig: netmap not yet valid. Skipping.
+[v1] authReconfig: netmap not yet valid. Skipping.
+control: [v1] PollNetMap: stream=true ep=[]
+control: [v1] PollNetMap: stream=false ep=[]
+control: netmap: got new dial plan from control
+netmap: self: [pox/i] auth=machine-authorized u=sandhi-exp-nm20812.tail73031.ts.net [100.85.123.45/32 fd7a:115c:a1e0::eb3a:7b2f/128]
+control: [v1] mapRoutine: netmap received: loggedIn=true inMapPoll=true
+control: [v1] sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+magicsock: new contact: control-netmap usec=1221306 cached=false
+[v1] netmap packet filter: 1 filters
+netmap: suggested exit node: no preferred DERP, try again later
+Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+[v1] initPeerAPIListener: 2 netmap addresses match existing listeners
+control: [v1] PollNetMap: stream=false ep=[]
+updating netmap in disk cache
+control: [v1] PollNetMap: stream=false ep=[]
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+control: [v1] PollNetMap: stream=false ep=[149.40.50.195:55198 149.40.50.197:55198 10.12.136.128:55198 172.20.5.114:55198]
+[v1] netmap packet filter: (not ready yet)
+Start: loaded netmap from disk cache; 0 peers
+magicsock: new contact: control-netmap usec=26358 cached=true
+[v1] netmap packet filter: 1 filters
+netmap: suggested exit node: no preferred DERP, try again later
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+[v1] initPeerAPIListener: 2 netmap addresses match existing listeners
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+control: [v1] PollNetMap: stream=false ep=[149.40.50.195:64667 149.40.50.197:64667 10.12.136.128:64667 172.20.5.114:64667]
+control: [v1] PollNetMap: stream=true ep=[149.40.50.195:64667 149.40.50.197:64667 10.12.136.128:64667 172.20.5.114:64667]
+[v1] initPeerAPIListener: 2 netmap addresses match existing listeners
+control: [v1] PollNetMap: stream=false ep=[149.40.50.195:64667 149.40.50.197:64667 10.12.136.128:64667 172.20.5.114:64667]
+control: netmap: got new dial plan from control
+netmap: self: [pox/i] auth=machine-authorized u=sandhi-exp-nm20812.tail73031.ts.net [100.85.123.45/32 fd7a:115c:a1e0::eb3a:7b2f/128]
+control: [v1] mapRoutine: netmap received: loggedIn=true inMapPoll=true
+control: [v1] sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+[v1] netmap packet filter: 1 filters
+[v1] netmap diff:
+[v1] initPeerAPIListener: 2 netmap addresses match existing listeners
+[v1] netmap packet filter: (not ready yet)
+load netmap from cache: netmap cache is not available
+control: [v1] PollNetMap: stream=false ep=[]
+control: [v1] PollNetMap: stream=true ep=[]
+[v1] authReconfig: netmap not yet valid. Skipping.
+control: netmap: got new dial plan from control
+netmap: self: [pox/i] auth=machine-authorized u=sandhi-exp-nm20812.tail73031.ts.net [100.85.123.45/32 fd7a:115c:a1e0::eb3a:7b2f/128]
+control: [v1] mapRoutine: netmap received: loggedIn=true inMapPoll=true
+control: [v1] sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+magicsock: new contact: control-netmap usec=1416576 cached=false
+[v1] netmap packet filter: 1 filters
+netmap: suggested exit node: no preferred DERP, try again later
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+[v1] initPeerAPIListener: 2 netmap addresses match existing listeners
+control: [v1] PollNetMap: stream=false ep=[]
+updating netmap in disk cache
+control: [v1] PollNetMap: stream=false ep=[]
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+[v1] netmap packet filter: (not ready yet)
+Start: loaded netmap from disk cache; 0 peers
+magicsock: new contact: control-netmap usec=24165 cached=true
+[v1] netmap packet filter: 1 filters
+netmap: suggested exit node: no preferred DERP, try again later
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+[v1] initPeerAPIListener: 2 netmap addresses match existing listeners
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+control: [v1] PollNetMap: stream=false ep=[149.40.50.195:60817 149.40.50.197:60817 10.12.136.128:60817 172.20.5.114:60817]
+control: [v1] PollNetMap: stream=true ep=[149.40.50.195:60817 149.40.50.197:60817 10.12.136.128:60817 172.20.5.114:60817]
+[v1] initPeerAPIListener: 2 netmap addresses match existing listeners
+===RESULT=== r0_up_s=1.674 r0_peers_s=1.284 r0_inmap_s=1.284 r0_inmap_without_peers=false r0_nonnull_s=1.284 r0_nonnull_without_peers=false r1_up_s=0.203 r1_peers_s=1.233 r1_inmap_s=0.063 r1_inmap_without_peers=true r1_nonnull_s=1.233 r1_nonnull_without_peers=false r2_up_s=1.848 r2_peers_s=1.437 r2_inmap_s=1.437 r2_inmap_without_peers=false r2_nonnull_s=1.437 r2_nonnull_without_peers=false r3_up_s=0.201 r3_peers_s=none r3_inmap_s=0.062 r3_inmap_without_peers=true r3_nonnull_s=none r3_nonnull_without_peers=false 

@@ -1,0 +1,73 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Mon Dec  7 17:23:12 UTC 2026
+ank
+   0.001 identity sandhi-exp-nm19171, ephemeral, on the key's tailnet
+   0.001 == round 0: a fresh join with the key
+2026/12/07 17:23:12 tsnet running state path /tmp/sandhi-netmap.mrItR3/state/id/tailscaled.state
+2026/12/07 17:23:12 tsnet starting with hostname "sandhi-exp-nm19171", varRoot "/tmp/sandhi-netmap.mrItR3/state/id"
+2026/12/07 17:23:12 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+   0.068 [ 0.056] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+2026/12/07 17:23:14 routerIP/FetchRIB: sysctl: cannot allocate memory
+2026/12/07 17:23:14 AuthLoop: state is Starting; done
+   1.320 [ 1.309] BackendState="Starting" Peer=13 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm19171.tail73031.ts.net." Health=1 CurrentTailnet=true
+   1.320 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   1.320 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+   1.577 [ 1.565] BackendState="Running" Peer=13 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm19171.tail73031.ts.net." Health=0 CurrentTailnet=true
+   1.719 [ 1.707] tailscale_up returned ok
+  22.275 == round 1: a start from saved state, no key
+2026/12/07 17:23:35 tsnet running state path /tmp/sandhi-netmap.mrItR3/state/id/tailscaled.state
+2026/12/07 17:23:35 tsnet starting with hostname "sandhi-exp-nm19171", varRoot "/tmp/sandhi-netmap.mrItR3/state/id"
+2026/12/07 17:23:35 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+  22.317 [ 0.042] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+2026/12/07 17:23:40 To start this tsnet server, restart with TS_AUTHKEY set, or go to: https://login.tailscale.com/a/<redacted>
+  27.287 [ 5.011] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+2026/12/07 17:23:45 To start this tsnet server, restart with TS_AUTHKEY set, or go to: https://login.tailscale.com/a/<redacted>
+  44.340 == round 2: a start from saved state, no key
+2026/12/07 17:23:57 tsnet running state path /tmp/sandhi-netmap.mrItR3/state/id/tailscaled.state
+2026/12/07 17:23:57 tsnet starting with hostname "sandhi-exp-nm19171", varRoot "/tmp/sandhi-netmap.mrItR3/state/id"
+2026/12/07 17:23:57 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+  44.376 [ 0.036] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+2026/12/07 17:24:00 To start this tsnet server, restart with TS_AUTHKEY set, or go to: https://login.tailscale.com/a/<redacted>
+  49.402 [ 5.062] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+2026/12/07 17:24:05 To start this tsnet server, restart with TS_AUTHKEY set, or go to: https://login.tailscale.com/a/<redacted>
+  66.375 == round 3: a start from saved state, no key
+2026/12/07 17:24:19 tsnet running state path /tmp/sandhi-netmap.mrItR3/state/id/tailscaled.state
+2026/12/07 17:24:19 tsnet starting with hostname "sandhi-exp-nm19171", varRoot "/tmp/sandhi-netmap.mrItR3/state/id"
+2026/12/07 17:24:19 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+  66.412 [ 0.036] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+2026/12/07 17:24:20 To start this tsnet server, restart with TS_AUTHKEY set, or go to: https://login.tailscale.com/a/<redacted>
+  71.452 [ 5.076] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+2026/12/07 17:24:25 To start this tsnet server, restart with TS_AUTHKEY set, or go to: https://login.tailscale.com/a/<redacted>
+===RESULT=== rounds=4 r0_up_s=1.707 r0_peers_s=1.309 r0_inmap_s=1.309 r0_inmap_without_peers=false r0_nonnull_s=1.309 r0_nonnull_without_peers=false r1_up_s=NaN r1_peers_s=none r1_inmap_s=none r1_inmap_without_peers=false r1_nonnull_s=none r1_nonnull_without_peers=false r2_up_s=NaN r2_peers_s=none r2_inmap_s=none r2_inmap_without_peers=false r2_nonnull_s=none r2_nonnull_without_peers=false r3_up_s=NaN r3_peers_s=none r3_inmap_s=none r3_inmap_without_peers=false r3_nonnull_s=none r3_nonnull_without_peers=false
+== tsnet's log: lines about the netmap or the state
+[v1] netmap packet filter: (not ready yet)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+[v1] authReconfig: netmap not yet valid. Skipping.
+control: [v1] PollNetMap: stream=true ep=[]
+control: [v1] PollNetMap: stream=false ep=[]
+[v1] authReconfig: netmap not yet valid. Skipping.
+control: netmap: got new dial plan from control
+netmap: self: [zhD5J] auth=machine-authorized u=sandhi-exp-nm19171.tail73031.ts.net [100.110.33.15/32 fd7a:115c:a1e0::9c3a:2111/128]
+control: [v1] mapRoutine: netmap received: loggedIn=true inMapPoll=true
+control: [v1] sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+magicsock: new contact: control-netmap usec=1235865 cached=false
+[v1] netmap packet filter: 1 filters
+netmap: suggested exit node: no preferred DERP, try again later
+Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+[v1] initPeerAPIListener: 2 netmap addresses match existing listeners
+control: [v1] PollNetMap: stream=false ep=[]
+control: [v1] PollNetMap: stream=false ep=[]
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+control: [v1] PollNetMap: stream=false ep=[149.40.50.195:59849 149.40.50.197:59849 10.12.136.128:59849 172.20.5.114:59849]
+[v1] initPeerAPIListener: 2 netmap addresses match existing listeners
+[v1] initPeerAPIListener: 2 netmap addresses match existing listeners
+EditPrefs: MaskedPrefs{WantRunning=false LoggedOut=true}
+Switching ipn state Running -> Stopped (WantRunning=false, nm=true)
+[v1] netmap packet filter: (not ready yet)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+[v1] netmap packet filter: (not ready yet)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+[v1] netmap packet filter: (not ready yet)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
