@@ -21,7 +21,8 @@ per file in `decisions/`; this document says how the pieces fit and links them.
   identity; its state (the node key) lives in its own directory and is the only thing
   that is not rebuildable: losing it costs a new device and a new key.
 - **Peer**: a machine on a backend, by name; the list comes from the backend and is
-  derived, refreshed as it changes.
+  derived, read again at start, every 15 s and on a name not on it
+  ([[EXP-20261129-32esk5]]).
 - **Target**: (backend, peer, port), what a front end asks the router for.
 - **Forward**: (backend, port) to a local address, published inward.
 - **Address**: an address in the TUN's range `198.19.0.0/16` bound to one (backend, peer),
@@ -75,5 +76,4 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
 
 ## Open questions
 - Auth keys for machines × tailnets, without hand rotation.
-- A peer-change notification from libtailscale, or polling, for DNS.
 - The Rust userspace stack for the TUN.

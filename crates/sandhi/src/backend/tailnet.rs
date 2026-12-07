@@ -10,7 +10,7 @@ use sandhi_tailnet::{AuthKey, Options, Tailnet};
 use tokio::sync::mpsc;
 use tokio_stream::StreamExt;
 
-use super::{Backend, BoxFuture, BoxIo, Inbound};
+use super::{Backend, BoxFuture, BoxIo, Inbound, Peer};
 use crate::config::TailnetConfig;
 
 /// A start from saved state returns before the netmap names the peers, so a dial by name
@@ -93,6 +93,13 @@ impl Backend for TailnetBackend {
             }
         });
         Ok(rx)
+    }
+
+    fn peers(&self) -> BoxFuture<'_, io::Result<Vec<Peer>>> {
+        Box::pin(async move {
+            let nodes = self.tailnet.peers().await.map_err(|e| io::Error::other(format!("{e:#}")))?;
+            Ok(nodes.into_iter().map(|n| Peer { name: n.name, online: n.online }).collect())
+        })
     }
 
     fn describe(&self) -> String {

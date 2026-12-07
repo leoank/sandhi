@@ -43,12 +43,15 @@ done ones. The project page's *Progress* lists this phase on one line.
   Done, [[EXP-20261128-rn6jge]] positive on both. Linux needs the TUN's address and carrier
   for resolved's scope. On darwin a static resolver file stalls lookups 30 s while sandhi
   is down, so the helper (2.8) should write and remove it.
-- [ ] 2.4 Peer lists kept current: a peer-change notification exported from libtailscale,
+- [x] 2.4 Peer lists kept current: a peer-change notification exported from libtailscale,
   or polling `status_json`
   [[EXP-20261129-32esk5]] (draft): libtailscale needs no patch, `tailscale_loopback`'s
   LocalAPI streams changes (`watch-ipn-bus`); or `status_json` (23 KB, 20 ms, 3.7 ms CPU on
   21 peers) re-read on a DNS miss and every ~15 s. The owner chose `status_json` on demand
-  (2026-11-30); the code is still to write.
+  (2026-11-30). Done, `crates/sandhi/src/peers.rs`: each ready backend's list is read at
+  start, every 15 s, and on a name not on it at most once a second (misses that come
+  together read once); a failed read keeps the old list. `sandhi status` shows the count:
+  `11 peers (6 online)` on leoank from a throwaway ephemeral daemon on rogue, 2026-12-07.
 - [x] 2.5 Stable address allocation per (backend, peer) in `198.19.0.0/16`, saved across
   restarts
   Done, `crates/sandhi/src/addresses.rs`: keyed by (backend, the peer's full name), since

@@ -107,6 +107,14 @@ impl std::fmt::Display for Peer {
     }
 }
 
+/// Another machine on the tailnet, as the identity's own status lists it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Node {
+    /// Its MagicDNS name, lowercase and without the final dot: `ghost001.tail1234.ts.net`.
+    pub name: String,
+    pub online: bool,
+}
+
 /// Whether tsnet has already joined from `dir`: it keeps its node key in this file.
 fn joined(dir: &Path) -> bool {
     dir.join("tailscaled.state").exists()
@@ -243,6 +251,14 @@ impl Tailnet {
         let status = tokio::task::spawn_blocking(move || me.sd.status()).await.ok()?.ok()?;
         peer_in(&status, addr)
     }
+
+    /// The other machines on the tailnet, read from the identity's status now: 23 KB, 20 ms
+    /// and 4 ms of CPU for 21 peers ([[EXP-20261129-32esk5]]).
+    pub async fn peers(self: &Arc<Self>) -> Result<Vec<Node>> {
+        let me = self.clone();
+        let status = tokio::task::spawn_blocking(move || me.sd.status()).await??;
+        Ok(nodes_in(&status))
+    }
 }
 
 /// Why a join is stuck waiting for a person, from tsnet's status: a login it cannot do with
@@ -300,6 +316,17 @@ fn peer_in(status: &serde_json::Value, addr: &str) -> Option<Peer> {
         host: peer["HostName"].as_str().unwrap_or_default().to_string(),
         login,
     })
+}
+
+/// The peers of a `tailscale_status_json` document that have a MagicDNS name.
+fn nodes_in(status: &serde_json::Value) -> Vec<Node> {
+    let peers = status["Peer"].as_object().into_iter().flat_map(|m| m.values());
+    peers
+        .filter_map(|p| {
+            let name = p["DNSName"].as_str()?.trim_end_matches('.').to_ascii_lowercase();
+            (!name.is_empty()).then(|| Node { name, online: p["Online"].as_bool().unwrap_or(false) })
+        })
+        .collect()
 }
 
 /// A connection accepted on a tailnet.
@@ -362,6 +389,29 @@ mod tests {
         assert_eq!(peer_in(&status(), "100.9.9.9").unwrap().login, "tag:ci,tag:x");
         assert_eq!(peer_in(&status(), "100.4.4.4"), None);
         assert_eq!(peer_in(&json!({}), "100.1.2.3"), None);
+    }
+
+    #[test]
+    fn peers_are_listed_by_their_magicdns_names() {
+        let status = json!({
+            "Self": {"DNSName": "me.tail1234.ts.net.", "Online": true},
+            "Peer": {
+                "nodekey:a": {"DNSName": "Ghost001.tail1234.ts.net.", "Online": true},
+                "nodekey:b": {"DNSName": "rogue.tail1234.ts.net.", "Online": false},
+                "nodekey:c": {"DNSName": "", "Online": true},
+                "nodekey:d": {"HostName": "no-name"}
+            }
+        });
+        let mut nodes = nodes_in(&status);
+        nodes.sort_by(|a, b| a.name.cmp(&b.name));
+        assert_eq!(
+            nodes,
+            [
+                Node { name: "ghost001.tail1234.ts.net".into(), online: true },
+                Node { name: "rogue.tail1234.ts.net".into(), online: false },
+            ]
+        );
+        assert_eq!(nodes_in(&json!({"Peer": null})), []);
     }
 
     #[tokio::test]

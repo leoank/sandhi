@@ -18,6 +18,7 @@ use tokio::sync::{mpsc, watch};
 use crate::backend::tailnet::TailnetBackend;
 use crate::backend::{Backend, BoxIo, Inbound};
 use crate::config::{Config, Forward, Kind};
+use crate::peers::Peers;
 use crate::router::Router;
 
 /// How long a connect waits for a backend that is still joining.
@@ -28,6 +29,8 @@ pub enum State {
     Joining,
     Ready {
         backend: Arc<dyn Backend>,
+        /// Its peers, read again as they change.
+        peers: Arc<Peers>,
         /// Forwards that could not be set up.
         problems: Vec<String>,
     },
@@ -70,7 +73,9 @@ impl Joiner {
             }
         }
         tracing::info!(backend = %self.name, addresses = %backend.describe(), "ready");
-        self.tx.send_replace(State::Ready { backend, problems });
+        let peers = Arc::new(Peers::new(&self.name, backend.clone()));
+        peers.keep_current();
+        self.tx.send_replace(State::Ready { backend, peers, problems });
     }
 
     pub fn failed(self, why: String) {
@@ -162,14 +167,17 @@ impl Daemon {
         }
     }
 
-    /// One line per backend: name, kind, state, addresses and forwards.
+    /// One line per backend: name, kind, state, addresses, peers and forwards.
     pub fn status(&self) -> String {
         let mut out = String::new();
         for (name, e) in &self.backends {
             let state = match &*e.state.borrow() {
                 State::Joining => "joining".to_string(),
-                State::Ready { backend, problems } => {
+                State::Ready { backend, peers, problems } => {
                     let mut s = format!("ready {}", backend.describe());
+                    if let Some((n, online)) = peers.count() {
+                        s += &format!(" {n} peers ({online} online)");
+                    }
                     for p in problems {
                         s += &format!(" (cannot forward {p})");
                     }

@@ -6,7 +6,7 @@ use std::io;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use sandhi::backend::{Backend, BoxFuture, BoxIo, Inbound};
+use sandhi::backend::{Backend, BoxFuture, BoxIo, Inbound, Peer};
 use sandhi::config::{Config, Forward};
 use sandhi::daemon::{Daemon, bind};
 use sandhi::router::Router;
@@ -60,6 +60,14 @@ impl Backend for Fake {
         let (tx, rx) = mpsc::channel(4);
         self.listeners.lock().unwrap().insert(port, tx);
         Ok(rx)
+    }
+    fn peers(&self) -> BoxFuture<'_, io::Result<Vec<Peer>>> {
+        Box::pin(async {
+            Ok(vec![
+                Peer { name: "ghost001.tail1234.ts.net".into(), online: true },
+                Peer { name: "rogue.tail1234.ts.net".into(), online: false },
+            ])
+        })
     }
     fn describe(&self) -> String {
         "100.64.0.1".into()
@@ -147,12 +155,20 @@ async fn a_caller_on_a_forwarded_port_reaches_the_local_service() {
     tx.send(Inbound { io: Box::new(ours), caller: "rogue (me@github)".into() }).await.unwrap();
     assert_eq!(round_trip(&mut caller, "ssh").await, "local:ssh");
 
-    let status = sandhi::client::status(&r.socket).await.unwrap();
+    // the peer list is read once the backend is ready
+    let mut status = String::new();
+    for _ in 0..50 {
+        status = sandhi::client::status(&r.socket).await.unwrap();
+        if status.contains("peers") {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
     let lines: Vec<&str> = status.lines().collect();
     assert_eq!(lines.len(), 3, "{status}");
     assert_eq!(lines[0], "broken fake failed: the auth key was refused");
     assert!(
-        lines[1].starts_with("home fake ready 100.64.0.1 (cannot forward port 9: port 9 is taken) forwards 22->127.0.0.1:"),
+        lines[1].starts_with("home fake ready 100.64.0.1 2 peers (1 online) (cannot forward port 9: port 9 is taken) forwards 22->127.0.0.1:"),
         "{status}"
     );
     assert!(lines[1].ends_with(",9->127.0.0.1:9"), "{status}");

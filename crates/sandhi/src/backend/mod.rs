@@ -25,6 +25,14 @@ pub struct Inbound {
     pub caller: String,
 }
 
+/// Another machine on the network, by its full name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Peer {
+    /// Lowercase, without the final dot: `ghost001.tail1234.ts.net`.
+    pub name: String,
+    pub online: bool,
+}
+
 pub trait Backend: Send + Sync {
     /// A connection to `host:port`, `host` as the network names it.
     fn dial<'a>(&'a self, host: &'a str, port: u16) -> BoxFuture<'a, io::Result<BoxIo>>;
@@ -32,6 +40,9 @@ pub trait Backend: Send + Sync {
     /// Connections from the network to this machine's `port`, until the receiver is
     /// dropped or listening fails.
     fn listen(&self, port: u16) -> io::Result<mpsc::Receiver<Inbound>>;
+
+    /// The network's other machines, read now.
+    fn peers(&self) -> BoxFuture<'_, io::Result<Vec<Peer>>>;
 
     /// One line about the dutavas for `sandhi status`: its addresses on the network.
     fn describe(&self) -> String;

@@ -30,3 +30,12 @@ a lost file gives mostly the same addresses; the file settles collisions. `.0.0`
 over; an address whose save failed is not given out. Not wired into the daemon until 2.6.
 `cargo test -p sandhi` and clippy pass. The repo is not rustfmt-formatted (every file
 differs from its defaults), so the new file follows the wide style around it.
+
+2.5 committed as `7f6f572`. Then 2.4, as the owner chose on 2026-11-30: `Tailnet::peers`
+reads `status_json`'s peers by `DNSName`, the `Backend` trait gets `peers()`, and
+`crates/sandhi/src/peers.rs` keeps each ready backend's list (start, every 15 s, a miss at
+most once a second, misses together read once, a failed read keeps the old list), with
+five tests on tokio's paused clock. `sandhi status` shows the count. Checked live: a
+throwaway ephemeral daemon on rogue (its own state and socket; the scratchpad path was too
+long for a unix socket, so the socket went to `/tmp`) joined leoank in 4 s and showed `11
+peers (6 online)`; its device `sandhi-exp-peers5093` is left to the control plane.
