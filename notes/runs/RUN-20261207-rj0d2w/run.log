@@ -1,0 +1,12 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+ProductName:		macOS ProductVersion:		26.5.2 BuildVersion:		25F84 
+Mon Dec  7 22:25:18 UTC 2026
+      69
+RESULT none cycle1 listed_s=>30 dropped_s=0.0
+RESULT hup cycle1 listed_s=5.2 dropped_s=3.9
+RESULT flush+hup cycle1 listed_s=4.2 dropped_s=3.5
+RESULT none cycle2 listed_s=0.3 dropped_s=0.3
+RESULT hup cycle2 listed_s=8.8 dropped_s=10.9
+RESULT flush+hup cycle2 listed_s=0.9 dropped_s=10.6
+===RESULT=== none cycle1 listed_s=>30 dropped_s=0.0 hup cycle1 listed_s=5.2 dropped_s=3.9 flush+hup cycle1 listed_s=4.2 dropped_s=3.5 none cycle2 listed_s=0.3 dropped_s=0.3 hup cycle2 listed_s=8.8 dropped_s=10.9 flush+hup cycle2 listed_s=0.9 dropped_s=10.6 
