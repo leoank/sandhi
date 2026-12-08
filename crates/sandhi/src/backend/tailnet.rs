@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use sandhi_tailnet::{AuthKey, Options, Tailnet};
+use sandhi_tailnet::{AuthKey, Options, Stalled, Tailnet};
 use tokio::sync::mpsc;
 use tokio_stream::StreamExt;
 
@@ -23,6 +23,27 @@ const RETRY_EVERY: Duration = Duration::from_millis(500);
 const JOIN_LIMIT: Duration = Duration::from_secs(600);
 /// How often a missing auth key file is looked for.
 const KEY_POLL: Duration = Duration::from_secs(1);
+/// A start whose `tailscale_up` has not returned in this long, and that waits for no person,
+/// is taken as hung: a healthy one takes ~2 s ([[EXP-20261207-rc4pn4]]).
+const STALL: Duration = Duration::from_secs(20);
+/// How long to wait before each start again after a hung one, on the same state
+/// ([[EXP-20261207-rpp57b]]); the first not at once, as starts right after a close hung
+/// more often. Past the last the backend gives up with [`Hung`], and the daemon exits for
+/// the service manager to start it fresh: each hung start leaves a thread blocked for good.
+const RESTARTS: [Duration; 4] =
+    [Duration::from_secs(5), Duration::from_secs(15), Duration::from_secs(60), Duration::from_secs(120)];
+
+/// A backend whose starts hung, one after another, past [`RESTARTS`].
+#[derive(Debug)]
+pub struct Hung(pub String);
+
+impl std::fmt::Display for Hung {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+impl std::error::Error for Hung {}
 
 pub struct TailnetBackend {
     tailnet: Arc<Tailnet>,
@@ -40,15 +61,16 @@ impl TailnetBackend {
         if let Some(file) = &config.authkey_file {
             wait_for_key(file, &dir, JOIN_LIMIT, KEY_POLL).await?;
         }
-        let tailnet = Tailnet::start(Options {
+        let opts = Options {
             name: name.to_string(),
             dir,
             hostname,
             authkey: config.authkey_file.clone().map(AuthKey::File),
             ephemeral: config.ephemeral,
             give_up_after: Some(JOIN_LIMIT),
-        })
-        .await?;
+            stall_after: Some(STALL),
+        };
+        let tailnet = with_restarts(name, &RESTARTS, || Tailnet::start(opts.clone())).await?;
         Ok(TailnetBackend { tailnet, up_at: Instant::now() })
     }
 }
@@ -107,6 +129,31 @@ impl Backend for TailnetBackend {
     }
 }
 
+/// Starts with `start`, and again after each start that stalled, waiting `waits` in turn;
+/// a stall past the last is [`Hung`]. Any other error ends it.
+async fn with_restarts<T, F, Fut>(name: &str, waits: &[Duration], mut start: F) -> Result<T>
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = Result<T>>,
+{
+    let mut waits = waits.iter();
+    let mut tries = 0;
+    loop {
+        tries += 1;
+        match start().await {
+            Ok(t) => return Ok(t),
+            Err(e) if e.is::<Stalled>() => match waits.next() {
+                Some(wait) => {
+                    tracing::warn!(tailnet = %name, error = %e, retry_in_s = wait.as_secs(), "the start hung; it is closed and started again on the same state");
+                    tokio::time::sleep(*wait).await;
+                }
+                None => return Err(Hung(format!("{e}, {tries} times in a row; giving up")).into()),
+            },
+            Err(e) => return Err(e),
+        }
+    }
+}
+
 /// Waits for an auth key file that is not there yet, when a join will need it: the
 /// service can start before agenix has decrypted the key (ADR-0007). An identity that
 /// has joined before needs no key, so its start is never held up.
@@ -144,6 +191,53 @@ mod tests {
     use super::*;
 
     const MS: Duration = Duration::from_millis(10);
+
+    fn stalled() -> anyhow::Error {
+        Stalled { name: "home".into(), after: STALL }.into()
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_hung_start_is_started_again_after_a_wait() {
+        let tries = std::sync::atomic::AtomicUsize::new(0);
+        let started = tokio::time::Instant::now();
+        let r = with_restarts("home", &RESTARTS, || async {
+            match tries.fetch_add(1, std::sync::atomic::Ordering::SeqCst) {
+                0 | 1 => Err(stalled()),
+                _ => Ok("up"),
+            }
+        })
+        .await;
+        assert_eq!(r.unwrap(), "up");
+        assert_eq!(tries.into_inner(), 3);
+        assert_eq!(started.elapsed(), RESTARTS[0] + RESTARTS[1]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn starts_that_keep_hanging_give_up_as_hung() {
+        let tries = std::sync::atomic::AtomicUsize::new(0);
+        let e = with_restarts("home", &RESTARTS, || async {
+            tries.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Err::<(), _>(stalled())
+        })
+        .await
+        .unwrap_err();
+        assert_eq!(tries.into_inner(), RESTARTS.len() + 1);
+        assert!(e.is::<Hung>(), "{e}");
+        assert!(e.to_string().contains("5 times in a row"), "{e}");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn another_failure_is_not_retried() {
+        let tries = std::sync::atomic::AtomicUsize::new(0);
+        let e = with_restarts("home", &RESTARTS, || async {
+            tries.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Err::<(), _>(anyhow::anyhow!("the auth key was refused"))
+        })
+        .await
+        .unwrap_err();
+        assert_eq!(tries.into_inner(), 1);
+        assert!(!e.is::<Hung>());
+    }
 
     #[tokio::test]
     async fn a_missing_key_is_waited_for_until_it_appears() {

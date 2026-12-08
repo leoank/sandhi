@@ -41,7 +41,30 @@ pub struct Options {
     /// cannot be stopped mid-join, so the given-up join keeps running in the background:
     /// a caller that sets this tries again with a new state directory, not the same one.
     pub give_up_after: Option<std::time::Duration>,
+    /// How long `tailscale_up` may go without returning, and without waiting for a person,
+    /// before the start is taken as hung: the instance is closed and [`Stalled`] returned,
+    /// for the caller to start again on the same state. A healthy start takes ~2 s; a hung
+    /// one never returns, and a new instance on the same state after the close comes up
+    /// ([[EXP-20261207-rc4pn4]], [[EXP-20261207-rpp57b]]). The close does not end the hung
+    /// call: its thread stays blocked for good. None: no limit.
+    pub stall_after: Option<std::time::Duration>,
 }
+
+/// A start whose `tailscale_up` did not return within [`Options::stall_after`]; its
+/// instance has been closed.
+#[derive(Debug)]
+pub struct Stalled {
+    pub name: String,
+    pub after: std::time::Duration,
+}
+
+impl std::fmt::Display for Stalled {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "joining tailnet {}: no progress in {} s", self.name, self.after.as_secs())
+    }
+}
+
+impl std::error::Error for Stalled {}
 
 /// Where an identity's auth key comes from.
 #[derive(Clone)]
@@ -66,6 +89,9 @@ impl std::fmt::Debug for AuthKey {
 pub struct Tailnet {
     name: String,
     sd: ffi::Server,
+    /// Set once the instance is closed: a hung start is closed while its blocked thread
+    /// still holds a handle, whose drop must not close it, or another, again.
+    closed: std::sync::atomic::AtomicBool,
 }
 
 impl std::fmt::Debug for Tailnet {
@@ -157,13 +183,13 @@ impl Tailnet {
             std::os::fd::IntoRawFd::into_raw_fd(log),
         )
             .with_context(|| format!("tailnet {}", opts.name))?;
-        let tailnet = Arc::new(Tailnet { name: opts.name.clone(), sd });
+        let tailnet = Arc::new(Tailnet { name: opts.name.clone(), sd, closed: Default::default() });
         let up = tailnet.clone();
         let mut joining = tokio::task::spawn_blocking(move || up.sd.up());
-        match opts.give_up_after {
-            None => joining.await?.with_context(|| format!("joining tailnet {}", opts.name))?,
-            Some(limit) => {
-                let deadline = tokio::time::Instant::now() + limit;
+        match (opts.give_up_after, opts.stall_after) {
+            (None, None) => joining.await?.with_context(|| format!("joining tailnet {}", opts.name))?,
+            (limit, stall) => {
+                let started = tokio::time::Instant::now();
                 // When the tailnet first asked for a person, so a login with the key that is
                 // already under way gets a moment to finish.
                 let mut asked: Option<tokio::time::Instant> = None;
@@ -182,7 +208,16 @@ impl Tailnet {
                             } else {
                                 asked = None;
                             }
-                            if tokio::time::Instant::now() >= deadline {
+                            if let Some(after) = stall
+                                && asked.is_none()
+                                && started.elapsed() >= after
+                            {
+                                tailnet.close();
+                                return Err(Stalled { name: opts.name.clone(), after }.into());
+                            }
+                            if let Some(limit) = limit
+                                && started.elapsed() >= limit
+                            {
                                 bail!("joining tailnet {}: no answer in {} s; this machine may be offline or the tailnet unreachable", opts.name, limit.as_secs());
                             }
                         }
@@ -277,9 +312,18 @@ fn waits_for_a_person(sd: &ffi::Server) -> Option<&'static str> {
     }
 }
 
+impl Tailnet {
+    /// Closes the instance, once.
+    fn close(&self) {
+        if !self.closed.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            self.sd.close();
+        }
+    }
+}
+
 impl Drop for Tailnet {
     fn drop(&mut self) {
-        self.sd.close();
+        self.close();
     }
 }
 
@@ -440,6 +484,7 @@ mod tests {
             authkey: None,
             ephemeral: true,
             give_up_after: None,
+            stall_after: None,
         })
         .await
         .unwrap_err();
@@ -460,6 +505,7 @@ mod tests {
             authkey: Some(AuthKey::Value("tskey-auth-kNotARealKey-0000000000000000000000000000000000".into())),
             ephemeral: true,
             give_up_after: Some(std::time::Duration::from_secs(30)),
+            stall_after: None,
         })
         .await
         .err()

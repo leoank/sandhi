@@ -94,9 +94,16 @@ done ones. The project page's *Progress* lists this phase on one line.
   its ssh banner by name, in two sessions; runxi names unaffected; the file listed only
   after more than 60 s at the helper's start. Not yet shown: that a lookup with no sandhi
   fails fast (one took 7.8 s). The launchd plist is 2.9's.
-- [ ] 2.10 A watchdog for a backend whose join makes no progress: close it and start it
+- [x] 2.10 A watchdog for a backend whose join makes no progress: close it and start it
   again on the same state, with backoff and a ceiling past which the process exits
-  ([[EXP-20261207-rpp57b]], [[EXP-20261207-rc4pn4]]); proposed, the owner to agree
+  ([[EXP-20261207-rpp57b]], [[EXP-20261207-rc4pn4]]); agreed by the owner 2026-12-08
+  Done: `Options::stall_after` in `sandhi-tailnet` closes a start with no `tailscale_up` in
+  20 s that waits for no person and returns `Stalled` (a close-once guard, as the hung
+  thread still holds the instance); the tailnet backend starts again on the same state
+  after 5, 15, 60, 120 s, and past that the daemon exits (75) for launchd or systemd to
+  start it fresh. Live on rogue, 2026-12-08, a throwaway ephemeral daemon started three
+  times: one joined in ~3 s; one hung twice in a row before it was stopped at 64 s; one
+  hung once and was ready ~27 s after launch on its restart, same identity, 28 peers.
 - [ ] 2.9 neusis: the Linux TUN (IPv6, LLMNR and mDNS off on it) and its route and rule, the darwin helper, `/etc/resolver/<domain>`
   on darwin and resolved routing domains on Linux, never the system tailnet's domain
 

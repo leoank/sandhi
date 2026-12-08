@@ -17,7 +17,7 @@ use tokio::net::{TcpStream, UdpSocket, UnixListener, UnixStream};
 use tokio::sync::{mpsc, watch};
 
 use crate::addresses::Addresses;
-use crate::backend::tailnet::TailnetBackend;
+use crate::backend::tailnet::{Hung, TailnetBackend};
 use crate::backend::{Backend, BoxIo, Inbound};
 use crate::config::{Config, Forward, Kind};
 use crate::dns::{self, Lookup};
@@ -295,6 +295,12 @@ pub async fn run(config: Config) -> Result<()> {
         tokio::spawn(async move {
             match TailnetBackend::start(&joiner.name, &t, &state_dir).await {
                 Ok(b) => joiner.ready(Arc::new(b)),
+                // Each hung start left a thread blocked; a new process starts clean, and
+                // the service manager starts one (launchd KeepAlive, systemd Restart).
+                Err(e) if e.is::<Hung>() => {
+                    tracing::error!(backend = %joiner.name, error = %format!("{e:#}"), "exiting for the service manager to start sandhi again");
+                    std::process::exit(75);
+                }
                 Err(e) => joiner.failed(format!("{e:#}")),
             }
         });
