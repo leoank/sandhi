@@ -1,0 +1,88 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Mon Dec  7 22:12:01 UTC 2026
+ank
+   0.005 identity sandhi-exp-nm53504, ephemeral, on the key's tailnet
+   0.005 == round 0: a fresh join with the key
+   0.140 [ 0.131] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.115 [ 5.106] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r0_up_s=NaN r0_peers_s=none r0_inmap_s=none r0_inmap_without_peers=false r0_nonnull_s=none r0_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm53504, ephemeral, on the key's tailnet
+   0.000 == round 1: a start from saved state, no key
+   0.039 [ 0.035] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.046 [ 5.042] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r1_up_s=NaN r1_peers_s=none r1_inmap_s=none r1_inmap_without_peers=false r1_nonnull_s=none r1_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm53504, ephemeral, on the key's tailnet
+   0.000 == round 2: a start from saved state, no key
+   0.056 [ 0.039] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.053 [ 5.036] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r2_up_s=NaN r2_peers_s=none r2_inmap_s=none r2_inmap_without_peers=false r2_nonnull_s=none r2_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm53504, ephemeral, on the key's tailnet
+   0.000 == round 3: a start from saved state, no key
+   0.058 [ 0.044] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.049 [ 5.035] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r3_up_s=NaN r3_peers_s=none r3_inmap_s=none r3_inmap_without_peers=false r3_nonnull_s=none r3_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm53504, ephemeral, on the key's tailnet
+   0.000 == round 4: a start from saved state, no key
+   0.073 [ 0.051] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.032 [ 5.011] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r4_up_s=NaN r4_peers_s=none r4_inmap_s=none r4_inmap_without_peers=false r4_nonnull_s=none r4_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm53504, ephemeral, on the key's tailnet
+   0.000 == round 5: a start from saved state, no key
+   0.058 [ 0.044] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.030 [ 5.016] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r5_up_s=NaN r5_peers_s=none r5_inmap_s=none r5_inmap_without_peers=false r5_nonnull_s=none r5_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm53504, ephemeral, on the key's tailnet
+   0.000 == round 6: a start from saved state, no key
+   0.043 [ 0.034] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.066 [ 5.057] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r6_up_s=NaN r6_peers_s=none r6_inmap_s=none r6_inmap_without_peers=false r6_nonnull_s=none r6_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm53504, ephemeral, on the key's tailnet
+   0.000 == round 7: a start from saved state, no key
+   0.057 [ 0.040] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.031 [ 5.013] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r7_up_s=NaN r7_peers_s=none r7_inmap_s=none r7_inmap_without_peers=false r7_nonnull_s=none r7_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm53504, ephemeral, on the key's tailnet
+   0.000 == round 8: a start from saved state, no key
+   0.054 [ 0.040] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.100 [ 5.087] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r8_up_s=NaN r8_peers_s=none r8_inmap_s=none r8_inmap_without_peers=false r8_nonnull_s=none r8_nonnull_without_peers=false
+== tsnet's stderr, login URLs dropped
+2026/12/07 22:12:03 tsnet running state path /tmp/sandhi-netmap.cmarKn/state/id/tailscaled.state
+2026/12/07 22:12:03 tsnet starting with hostname "sandhi-exp-nm53504", varRoot "/tmp/sandhi-netmap.cmarKn/state/id"
+2026/12/07 22:12:03 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:12:25 tsnet running state path /tmp/sandhi-netmap.cmarKn/state/id/tailscaled.state
+2026/12/07 22:12:25 tsnet starting with hostname "sandhi-exp-nm53504", varRoot "/tmp/sandhi-netmap.cmarKn/state/id"
+2026/12/07 22:12:25 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:12:47 tsnet running state path /tmp/sandhi-netmap.cmarKn/state/id/tailscaled.state
+2026/12/07 22:12:47 tsnet starting with hostname "sandhi-exp-nm53504", varRoot "/tmp/sandhi-netmap.cmarKn/state/id"
+2026/12/07 22:12:47 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:13:09 tsnet running state path /tmp/sandhi-netmap.cmarKn/state/id/tailscaled.state
+2026/12/07 22:13:09 tsnet starting with hostname "sandhi-exp-nm53504", varRoot "/tmp/sandhi-netmap.cmarKn/state/id"
+2026/12/07 22:13:09 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:13:31 tsnet running state path /tmp/sandhi-netmap.cmarKn/state/id/tailscaled.state
+2026/12/07 22:13:31 tsnet starting with hostname "sandhi-exp-nm53504", varRoot "/tmp/sandhi-netmap.cmarKn/state/id"
+2026/12/07 22:13:31 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:13:53 tsnet running state path /tmp/sandhi-netmap.cmarKn/state/id/tailscaled.state
+2026/12/07 22:13:53 tsnet starting with hostname "sandhi-exp-nm53504", varRoot "/tmp/sandhi-netmap.cmarKn/state/id"
+2026/12/07 22:13:53 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:14:15 tsnet running state path /tmp/sandhi-netmap.cmarKn/state/id/tailscaled.state
+2026/12/07 22:14:15 tsnet starting with hostname "sandhi-exp-nm53504", varRoot "/tmp/sandhi-netmap.cmarKn/state/id"
+2026/12/07 22:14:15 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:14:37 tsnet running state path /tmp/sandhi-netmap.cmarKn/state/id/tailscaled.state
+2026/12/07 22:14:37 tsnet starting with hostname "sandhi-exp-nm53504", varRoot "/tmp/sandhi-netmap.cmarKn/state/id"
+2026/12/07 22:14:37 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:14:59 tsnet running state path /tmp/sandhi-netmap.cmarKn/state/id/tailscaled.state
+2026/12/07 22:14:59 tsnet starting with hostname "sandhi-exp-nm53504", varRoot "/tmp/sandhi-netmap.cmarKn/state/id"
+2026/12/07 22:14:59 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+== tsnet's log: lines about the cache or the state
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+===RESULT=== r0_up_s=NaN r0_peers_s=none r0_inmap_s=none r0_inmap_without_peers=false r0_nonnull_s=none r0_nonnull_without_peers=false r1_up_s=NaN r1_peers_s=none r1_inmap_s=none r1_inmap_without_peers=false r1_nonnull_s=none r1_nonnull_without_peers=false r2_up_s=NaN r2_peers_s=none r2_inmap_s=none r2_inmap_without_peers=false r2_nonnull_s=none r2_nonnull_without_peers=false r3_up_s=NaN r3_peers_s=none r3_inmap_s=none r3_inmap_without_peers=false r3_nonnull_s=none r3_nonnull_without_peers=false r4_up_s=NaN r4_peers_s=none r4_inmap_s=none r4_inmap_without_peers=false r4_nonnull_s=none r4_nonnull_without_peers=false r5_up_s=NaN r5_peers_s=none r5_inmap_s=none r5_inmap_without_peers=false r5_nonnull_s=none r5_nonnull_without_peers=false r6_up_s=NaN r6_peers_s=none r6_inmap_s=none r6_inmap_without_peers=false r6_nonnull_s=none r6_nonnull_without_peers=false r7_up_s=NaN r7_peers_s=none r7_inmap_s=none r7_inmap_without_peers=false r7_nonnull_s=none r7_nonnull_without_peers=false r8_up_s=NaN r8_peers_s=none r8_inmap_s=none r8_inmap_without_peers=false r8_nonnull_s=none r8_nonnull_without_peers=false 

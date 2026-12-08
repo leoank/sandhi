@@ -1,0 +1,129 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Mon Dec  7 22:17:09 UTC 2026
+ank
+   0.001 identity sandhi-exp-nm60501, ephemeral, on the key's tailnet
+   0.001 == round 0: a fresh join with the key
+   0.063 [ 0.054] BackendState="NeedsLogin" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   1.332 [ 1.322] BackendState="Starting" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=1 CurrentTailnet=true
+   1.332 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   1.332 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+   1.609 [ 1.600] BackendState="Running" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=0 CurrentTailnet=true
+   1.754 [ 1.745] tailscale_up returned ok
+ROUND r0_up_s=1.745 r0_peers_s=1.322 r0_inmap_s=1.322 r0_inmap_without_peers=false r0_nonnull_s=1.322 r0_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm60501, ephemeral, on the key's tailnet
+   0.000 == round 1: a start from saved state, no key
+   0.064 [ 0.056] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   1.379 [ 1.371] BackendState="Starting" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=1 CurrentTailnet=true
+   1.379 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   1.379 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+   1.635 [ 1.626] BackendState="Running" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=0 CurrentTailnet=true
+   1.776 [ 1.768] tailscale_up returned ok
+ROUND r1_up_s=1.768 r1_peers_s=1.371 r1_inmap_s=1.371 r1_inmap_without_peers=false r1_nonnull_s=1.371 r1_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm60501, ephemeral, on the key's tailnet
+   0.000 == round 2: a start from saved state, no key
+   0.095 [ 0.084] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.100 [ 5.089] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r2_up_s=NaN r2_peers_s=none r2_inmap_s=none r2_inmap_without_peers=false r2_nonnull_s=none r2_nonnull_without_peers=false
+   0.002 identity sandhi-exp-nm60501, ephemeral, on the key's tailnet
+   0.002 == round 3: a start from saved state, no key
+   0.230 [ 0.149] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   5.277 [ 5.196] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=0 CurrentTailnet=false
+ROUND r3_up_s=NaN r3_peers_s=none r3_inmap_s=none r3_inmap_without_peers=false r3_nonnull_s=none r3_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm60501, ephemeral, on the key's tailnet
+   0.000 == round 4: a start from saved state, no key
+   0.054 [ 0.043] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   1.415 [ 1.404] BackendState="Starting" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=1 CurrentTailnet=true
+   1.416 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   1.416 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+   1.752 [ 1.740] BackendState="Running" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=0 CurrentTailnet=true
+   1.803 [ 1.791] tailscale_up returned ok
+ROUND r4_up_s=1.791 r4_peers_s=1.404 r4_inmap_s=1.404 r4_inmap_without_peers=false r4_nonnull_s=1.404 r4_nonnull_without_peers=false
+   0.001 identity sandhi-exp-nm60501, ephemeral, on the key's tailnet
+   0.001 == round 5: a start from saved state, no key
+   0.299 [ 0.188] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   1.522 [ 1.412] BackendState="Starting" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=1 CurrentTailnet=true
+   1.522 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   1.522 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+   1.862 [ 1.751] BackendState="Running" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=0 CurrentTailnet=true
+   1.914 [ 1.803] tailscale_up returned ok
+ROUND r5_up_s=1.803 r5_peers_s=1.412 r5_inmap_s=1.412 r5_inmap_without_peers=false r5_nonnull_s=1.412 r5_nonnull_without_peers=false
+   0.002 identity sandhi-exp-nm60501, ephemeral, on the key's tailnet
+   0.002 == round 6: a start from saved state, no key
+   0.137 [ 0.085] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   1.386 [ 1.334] BackendState="Starting" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=1 CurrentTailnet=true
+   1.386 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   1.386 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+   1.743 [ 1.691] BackendState="Running" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=0 CurrentTailnet=true
+   1.795 [ 1.743] tailscale_up returned ok
+ROUND r6_up_s=1.743 r6_peers_s=1.334 r6_inmap_s=1.334 r6_inmap_without_peers=false r6_nonnull_s=1.334 r6_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm60501, ephemeral, on the key's tailnet
+   0.000 == round 7: a start from saved state, no key
+   0.057 [ 0.046] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   2.089 [ 2.077] BackendState="Starting" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=1 CurrentTailnet=true
+   2.089 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   2.089 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+   2.425 [ 2.414] BackendState="Running" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=0 CurrentTailnet=true
+   2.561 [ 2.549] tailscale_up returned ok
+ROUND r7_up_s=2.549 r7_peers_s=2.077 r7_inmap_s=2.077 r7_inmap_without_peers=false r7_nonnull_s=2.077 r7_nonnull_without_peers=false
+   0.000 identity sandhi-exp-nm60501, ephemeral, on the key's tailnet
+   0.000 == round 8: a start from saved state, no key
+   0.057 [ 0.046] BackendState="NoState" Peer=null Self.InNetworkMap=false Self.Online=false Self.DNSName="" Health=1 CurrentTailnet=false
+   1.286 [ 1.275] BackendState="Starting" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=1 CurrentTailnet=true
+   1.286 top-level keys: AuthURL,BackendState,CertDomains,ClientVersion,CurrentTailnet,ExtraRecords,HaveNodeKey,Health,MagicDNSSuffix,Peer,Self,TUN,TailscaleIPs,User,Version
+   1.287 Self keys: Active,Addrs,AllowedIPs,CapMap,Capabilities,Created,CurAddr,DNSName,ExitNode,ExitNodeOption,HostName,ID,InEngine,InMagicSock,InNetworkMap,LastHandshake,LastSeen,LastWrite,NoFileSharingReason,NodeID,OS,Online,PeerAPIURL,PeerRelay,PublicKey,Relay,RxBytes,Tags,TaildropTarget,TailscaleIPs,TxBytes,UserID
+   1.625 [ 1.614] BackendState="Running" Peer=24 Self.InNetworkMap=true Self.Online=true Self.DNSName="sandhi-exp-nm60501.tail73031.ts.net." Health=0 CurrentTailnet=true
+   1.779 [ 1.767] tailscale_up returned ok
+ROUND r8_up_s=1.767 r8_peers_s=1.275 r8_inmap_s=1.275 r8_inmap_without_peers=false r8_nonnull_s=1.275 r8_nonnull_without_peers=false
+== tsnet's stderr, login URLs dropped
+2026/12/07 22:17:10 tsnet running state path /tmp/sandhi-netmap.VIoAMB/state/id/tailscaled.state
+2026/12/07 22:17:10 tsnet starting with hostname "sandhi-exp-nm60501", varRoot "/tmp/sandhi-netmap.VIoAMB/state/id"
+2026/12/07 22:17:10 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:17:11 AuthLoop: state is Starting; done
+2026/12/07 22:17:32 tsnet running state path /tmp/sandhi-netmap.VIoAMB/state/id/tailscaled.state
+2026/12/07 22:17:32 tsnet starting with hostname "sandhi-exp-nm60501", varRoot "/tmp/sandhi-netmap.VIoAMB/state/id"
+2026/12/07 22:17:33 AuthLoop: state is Starting; done
+2026/12/07 22:17:54 tsnet running state path /tmp/sandhi-netmap.VIoAMB/state/id/tailscaled.state
+2026/12/07 22:17:54 tsnet starting with hostname "sandhi-exp-nm60501", varRoot "/tmp/sandhi-netmap.VIoAMB/state/id"
+2026/12/07 22:18:16 tsnet running state path /tmp/sandhi-netmap.VIoAMB/state/id/tailscaled.state
+2026/12/07 22:18:16 tsnet starting with hostname "sandhi-exp-nm60501", varRoot "/tmp/sandhi-netmap.VIoAMB/state/id"
+2026/12/07 22:18:38 tsnet running state path /tmp/sandhi-netmap.VIoAMB/state/id/tailscaled.state
+2026/12/07 22:18:38 tsnet starting with hostname "sandhi-exp-nm60501", varRoot "/tmp/sandhi-netmap.VIoAMB/state/id"
+2026/12/07 22:18:39 AuthLoop: state is Starting; done
+2026/12/07 22:19:00 tsnet running state path /tmp/sandhi-netmap.VIoAMB/state/id/tailscaled.state
+2026/12/07 22:19:00 tsnet starting with hostname "sandhi-exp-nm60501", varRoot "/tmp/sandhi-netmap.VIoAMB/state/id"
+2026/12/07 22:19:02 routerIP/FetchRIB: sysctl: cannot allocate memory
+2026/12/07 22:19:02 AuthLoop: state is Starting; done
+2026/12/07 22:19:22 tsnet running state path /tmp/sandhi-netmap.VIoAMB/state/id/tailscaled.state
+2026/12/07 22:19:22 tsnet starting with hostname "sandhi-exp-nm60501", varRoot "/tmp/sandhi-netmap.VIoAMB/state/id"
+2026/12/07 22:19:24 AuthLoop: state is Starting; done
+2026/12/07 22:19:44 tsnet running state path /tmp/sandhi-netmap.VIoAMB/state/id/tailscaled.state
+2026/12/07 22:19:44 tsnet starting with hostname "sandhi-exp-nm60501", varRoot "/tmp/sandhi-netmap.VIoAMB/state/id"
+2026/12/07 22:19:46 AuthLoop: state is Starting; done
+2026/12/07 22:20:06 tsnet running state path /tmp/sandhi-netmap.VIoAMB/state/id/tailscaled.state
+2026/12/07 22:20:06 tsnet starting with hostname "sandhi-exp-nm60501", varRoot "/tmp/sandhi-netmap.VIoAMB/state/id"
+2026/12/07 22:20:08 AuthLoop: state is Starting; done
+== tsnet's log: lines about the cache or the state
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+updating netmap in disk cache
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+updating netmap in disk cachemagicsock: 1 active derp conns: derp-1=cr0s,wr0s
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+===RESULT=== r0_up_s=1.745 r0_peers_s=1.322 r0_inmap_s=1.322 r0_inmap_without_peers=false r0_nonnull_s=1.322 r0_nonnull_without_peers=false r1_up_s=1.768 r1_peers_s=1.371 r1_inmap_s=1.371 r1_inmap_without_peers=false r1_nonnull_s=1.371 r1_nonnull_without_peers=false r2_up_s=NaN r2_peers_s=none r2_inmap_s=none r2_inmap_without_peers=false r2_nonnull_s=none r2_nonnull_without_peers=false r3_up_s=NaN r3_peers_s=none r3_inmap_s=none r3_inmap_without_peers=false r3_nonnull_s=none r3_nonnull_without_peers=false r4_up_s=1.791 r4_peers_s=1.404 r4_inmap_s=1.404 r4_inmap_without_peers=false r4_nonnull_s=1.404 r4_nonnull_without_peers=false r5_up_s=1.803 r5_peers_s=1.412 r5_inmap_s=1.412 r5_inmap_without_peers=false r5_nonnull_s=1.412 r5_nonnull_without_peers=false r6_up_s=1.743 r6_peers_s=1.334 r6_inmap_s=1.334 r6_inmap_without_peers=false r6_nonnull_s=1.334 r6_nonnull_without_peers=false r7_up_s=2.549 r7_peers_s=2.077 r7_inmap_s=2.077 r7_inmap_without_peers=false r7_nonnull_s=2.077 r7_nonnull_without_peers=false r8_up_s=1.767 r8_peers_s=1.275 r8_inmap_s=1.275 r8_inmap_without_peers=false r8_nonnull_s=1.275 r8_nonnull_without_peers=false 

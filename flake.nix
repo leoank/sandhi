@@ -38,6 +38,10 @@
             };
             vendorHash = "sha256-1Y21dNgCNMfVQvZN6k66GHvgdZo8lle5J8B5UES2Ryg=";
             env.CGO_ENABLED = "1";
+            # tsnet's network map cache off, as nitya builds it (the file says why).
+            postPatch = ''
+              cp ${./nix/libtailscale-no-netmap-cache.go} sandhi_no_netmap_cache.go
+            '';
             # A `package main` with cgo exports, built as a c-archive.
             buildPhase = ''
               runHook preBuild
