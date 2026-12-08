@@ -65,3 +65,19 @@ pass on rogue and ghost001 (copied there: the flake sees only committed files). 
 owner ran the live check (a scratchpad script, sudo for the stand-in helper): DNS gave
 ghost001 `198.19.36.186`, its ssh banner and host keys came through the TUN. Left on
 leoank: the ephemeral `sandhi-exp-tun*` device.
+
+2.7 committed as `0f5c875` and `893f9e8`. Then 2.8: `crates/helper` and ADR-0009. Its
+first live check (owner, sudo) worked but for the resolver file, never listed;
+[[EXP-20261207-msw2gc]]: a new file starting with a comment was not picked up. Rerun with
+plain files: listed neither way within 30 s, and sandhi's own joins slow (62 s) or stuck.
+nitya's agent sent its fix for the latter, `TS_USE_CACHED_NETMAP=false` compiled into
+libtailscale; adopted (`nix/libtailscale-no-netmap-cache.go`, the flake's `postPatch`) and
+tested: [[EXP-20261207-rc4pn4]], no start loaded the cache but 2 of 8 restarts hung in
+`NoState` (a first run, [[RUN-20261207-rc4qr1]], joined nothing: leoank's joins stalled
+that evening, the old and new library alike). The owner asked for one backend to be
+restarted rather than the process: [[EXP-20261207-rpp57b]], close returns at once but
+leaves a hung `tailscale_up` blocked, and a new instance on the same state came up in
+1.4 s (2 of 2); a watchdog is proposed as 2.10. [[EXP-20261207-rj0dy0]]: neither a HUP nor
+a flush bounds macOS's resolver lag (0.3 s to over 30 s). The owner chose design B: static
+files and a SERVFAIL stand-in on the port while no sandhi is connected. Live: peers
+resolved and reached by name through the system resolver in two sessions.

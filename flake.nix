@@ -77,6 +77,18 @@
               doCheck = false;
               meta.mainProgram = "sandhi";
             };
+            # The darwin root helper (ADR-0009): no tailnet code, so it links no libtailscale.
+            sandhi-helper = pkgs.rustPlatform.buildRustPackage {
+              pname = "sandhi-helper";
+              version = "0.1.0";
+              inherit src;
+              cargoLock.lockFile = ./Cargo.lock;
+              LIBTAILSCALE_LIB_DIR = "${libtailscale}/lib";
+              cargoBuildFlags = [ "--bin" "sandhi-helper" ];
+              doCheck = false;
+              meta.mainProgram = "sandhi-helper";
+              meta.platforms = lib.platforms.darwin;
+            };
             default = sandhi;
           };
 

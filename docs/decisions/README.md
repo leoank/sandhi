@@ -13,6 +13,7 @@ and never renumbered. A decision that changes an earlier one supersedes it; both
 | [ADR-0006](ADR-0006-a-home-manager-module-in-this-repo.md) | A home-manager module here runs `sandhi up` as a user service, its config rendered from options and installed where clients look | accepted |
 | [ADR-0007](ADR-0007-a-missing-auth-key-is-waited-for.md) | A first join waits for an auth key file not there yet, up to the join limit | accepted |
 | [ADR-0008](ADR-0008-a-tun-for-every-port-and-no-loopback-listeners.md) | A TUN on `198.19.0.0/16` for every port, made by neusis on Linux and a root helper on darwin; no loopback listeners | accepted |
+| [ADR-0009](ADR-0009-a-darwin-root-helper-owns-the-utun-and-the-resolver-files.md) | On darwin a small root helper hands each start a `utun` and owns the resolver files, within limits root sets | proposed |
 
 Each record:
 

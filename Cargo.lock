@@ -1274,6 +1274,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "sandhi-helper"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "libc",
+ "tempfile",
+]
+
+[[package]]
 name = "sandhi-tailnet"
 version = "0.1.0"
 dependencies = [

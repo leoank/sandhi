@@ -81,8 +81,22 @@ done ones. The project page's *Progress* lists this phase on one line.
   flows, and the `utun` and route went with the daemon. A flow to an address given to no
   peer is accepted and closed, not reset. Default buffers (320 KiB a direction a flow);
   memory to be measured when sandhi runs for real.
-- [ ] 2.8 The darwin root helper: creates the `utun`, its address and route, and hands the
+- [x] 2.8 The darwin root helper: creates the `utun`, its address and route, and hands the
   descriptor to the owner's daemon
+  Done, `crates/helper` (`sandhi-helper`, ADR-0009 proposed): a `utun` with `198.19.0.1` and
+  the route per caller of the configured uid, `refused` to others. Its resolver files are
+  plain (a comment kept macOS from picking a new file up, [[EXP-20261207-msw2gc]]) and, by
+  the owner's choice, static: written at its start, removed at its stop, as macOS took
+  0.3 s to over 30 s to act on a change whatever was done ([[EXP-20261207-rj0dy0]]); while
+  no sandhi is connected it answers SERVFAIL on the DNS port and hands the port over before
+  the device. Live on rogue, 2026-12-07, under sudo with a throwaway ephemeral sandhi:
+  `sandhi-ghost001.tail73031.ts.net` resolved by the system to `198.19.36.186` and `nc` read
+  its ssh banner by name, in two sessions; runxi names unaffected; the file listed only
+  after more than 60 s at the helper's start. Not yet shown: that a lookup with no sandhi
+  fails fast (one took 7.8 s). The launchd plist is 2.9's.
+- [ ] 2.10 A watchdog for a backend whose join makes no progress: close it and start it
+  again on the same state, with backoff and a ceiling past which the process exits
+  ([[EXP-20261207-rpp57b]], [[EXP-20261207-rc4pn4]]); proposed, the owner to agree
 - [ ] 2.9 neusis: the Linux TUN (IPv6, LLMNR and mDNS off on it) and its route and rule, the darwin helper, `/etc/resolver/<domain>`
   on darwin and resolved routing domains on Linux, never the system tailnet's domain
 
