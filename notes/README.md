@@ -80,3 +80,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261207-k2fgfy]] After a tsnet start from saved state, what in tailscale_status_json tells a peer list not yet known from a tailnet without the peer?
 - [[EXP-20261207-kcqt92]] Does netstack-smoltcp through tun-rs carry TCP and UDP on a utun descriptor handed over by the root helper on rogue?
 - [[EXP-20261207-rc4pn4]] With tsnet's netmap cache off (TS_USE_CACHED_NETMAP=false compiled into libtailscale), does every start from saved state get its peers within seconds?
+- [[EXP-20261207-msw2gc]] What makes macOS load an /etc/resolver file at once: does a comment line stop it, and is a dscacheutil -flushcache needed?
