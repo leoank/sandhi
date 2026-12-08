@@ -79,6 +79,7 @@ rejects a bare link here. Newest last.
 - [[EXP-20261129-32esk5]] How does sandhi learn of a tailnet's peer changes: polling tailscale_status_json, or the watch-ipn-bus stream through tailscale_loopback's LocalAPI?
 - [[EXP-20261207-k2fgfy]] After a tsnet start from saved state, what in tailscale_status_json tells a peer list not yet known from a tailnet without the peer?
 - [[EXP-20261207-kcqt92]] Does netstack-smoltcp through tun-rs carry TCP and UDP on a utun descriptor handed over by the root helper on rogue?
-- [[EXP-20261207-rc4pn4]] With tsnet's netmap cache off (TS_USE_CACHED_NETMAP=false compiled into libtailscale), does every start from saved state get its peers within seconds?
 - [[EXP-20261207-msw2gc]] What makes macOS load an /etc/resolver file at once: does a comment line stop it, and is a dscacheutil -flushcache needed?
+- [[EXP-20261207-rc4pn4]] With tsnet's netmap cache off (TS_USE_CACHED_NETMAP=false compiled into libtailscale), does every start from saved state get its peers within seconds?
 - [[EXP-20261207-rj0dy0]] Does a HUP to mDNSResponder or a cache flush from the helper make macOS take up and drop an /etc/resolver file within a few seconds?
+- [[EXP-20261207-rpp57b]] Does tailscale_close end a hung tailscale_up, so one backend can start again from the same state in the same process?

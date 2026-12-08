@@ -1,0 +1,130 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Mon Dec  7 22:30:39 UTC 2026
+ank
+   0.001 == A: a start waiting for a login, closed after 5 s
+  30.017 A joined: up None, peers none
+  30.017 A closed (an ephemeral identity is logged out) in 0.000
+  35.022 A again, after 5 s: up returned None, state "NeedsLogin" peers=0
+  65.070 A again closed in 0.000; its tailscale_up returned after the close: none
+  65.070 == B: one non-ephemeral identity restarted in this process
+  66.949 B joined: up Some((1.82178875, 0)), peers 1.453
+  68.672 B 1: up Some((1.6676294999999999, 0)), peers 1.346 (previous close 0.002)
+  83.728 B 2: HUNG after 15 s: up None, peers none, state "NoState" peers=0
+ 113.766 B 2: the hung instance closed in 0.000; its tailscale_up returned after the close: none
+ 115.599 B 2: the start after it: up Some((1.781262125, 0)), peers 1.423
+ 117.323 B 3: up Some((1.670255417, 0)), peers 1.365 (previous close 0.002)
+ 118.963 B 4: up Some((1.5878767919999999, 0)), peers 1.263 (previous close 0.003)
+ 133.981 B 5: HUNG after 15 s: up None, peers none, state "NoState" peers=0
+ 164.013 B 5: the hung instance closed in 0.000; its tailscale_up returned after the close: none
+ 165.831 B 5: the start after it: up Some((1.7623060000000002, 0)), peers 1.389
+ 165.831 B closed at the end in 0.002
+===RESULT=== a_close_s=0.000 a_up_after_close_s=none b_hang1_at=2 b_hang1_close_s=0.000 b_hang1_up_after_close_s=none b_hang1_restart_peers_s=1.423 b_hang2_at=5 b_hang2_close_s=0.000 b_hang2_up_after_close_s=none b_hang2_restart_peers_s=1.389 b_starts=5 b_hangs=2 b_peers_s_median=1.346 b_peers_s_max=1.365
+== tsnet's stderr, login URLs dropped
+2026/12/07 22:30:40 tsnet starting with hostname "sandhi-exp-closea80651", varRoot "/tmp/sandhi-close.8f8HMY/state/a"
+2026/12/07 22:30:40 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:31:10 tsnet running state path /tmp/sandhi-close.8f8HMY/state/a/tailscaled.state
+2026/12/07 22:31:10 tsnet starting with hostname "sandhi-exp-closea80651", varRoot "/tmp/sandhi-close.8f8HMY/state/a"
+2026/12/07 22:31:10 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:31:42 AuthLoop: state is Starting; done
+2026/12/07 22:31:45 tsnet running state path /tmp/sandhi-close.8f8HMY/state/b/tailscaled.state
+2026/12/07 22:31:45 tsnet starting with hostname "sandhi-exp-closeb80651", varRoot "/tmp/sandhi-close.8f8HMY/state/b"
+2026/12/07 22:31:45 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/07 22:31:46 AuthLoop: state is Starting; done
+2026/12/07 22:31:47 tsnet running state path /tmp/sandhi-close.8f8HMY/state/b/tailscaled.state
+2026/12/07 22:31:47 tsnet starting with hostname "sandhi-exp-closeb80651", varRoot "/tmp/sandhi-close.8f8HMY/state/b"
+2026/12/07 22:31:48 AuthLoop: state is Starting; done
+2026/12/07 22:31:49 tsnet running state path /tmp/sandhi-close.8f8HMY/state/b/tailscaled.state
+2026/12/07 22:31:49 tsnet starting with hostname "sandhi-exp-closeb80651", varRoot "/tmp/sandhi-close.8f8HMY/state/b"
+2026/12/07 22:32:34 tsnet running state path /tmp/sandhi-close.8f8HMY/state/b/tailscaled.state
+2026/12/07 22:32:34 tsnet starting with hostname "sandhi-exp-closeb80651", varRoot "/tmp/sandhi-close.8f8HMY/state/b"
+2026/12/07 22:32:35 AuthLoop: state is Starting; done
+2026/12/07 22:32:35 tsnet running state path /tmp/sandhi-close.8f8HMY/state/b/tailscaled.state
+2026/12/07 22:32:36 tsnet starting with hostname "sandhi-exp-closeb80651", varRoot "/tmp/sandhi-close.8f8HMY/state/b"
+2026/12/07 22:32:37 AuthLoop: state is Starting; done
+2026/12/07 22:32:37 tsnet running state path /tmp/sandhi-close.8f8HMY/state/b/tailscaled.state
+2026/12/07 22:32:37 tsnet starting with hostname "sandhi-exp-closeb80651", varRoot "/tmp/sandhi-close.8f8HMY/state/b"
+2026/12/07 22:32:38 AuthLoop: state is Starting; done
+2026/12/07 22:32:39 tsnet running state path /tmp/sandhi-close.8f8HMY/state/b/tailscaled.state
+2026/12/07 22:32:39 tsnet starting with hostname "sandhi-exp-closeb80651", varRoot "/tmp/sandhi-close.8f8HMY/state/b"
+2026/12/07 22:32:50 AuthLoop: state is Starting; done
+2026/12/07 22:33:24 tsnet running state path /tmp/sandhi-close.8f8HMY/state/b/tailscaled.state
+2026/12/07 22:33:24 tsnet starting with hostname "sandhi-exp-closeb80651", varRoot "/tmp/sandhi-close.8f8HMY/state/b"
+2026/12/07 22:33:25 AuthLoop: state is Starting; done
+== tsnet's logs: state changes and closes
+-- a.tsnet.log
+Start: updated prefs: Prefs{ra=false dns=true want=true statefulFiltering=false host="sandhi-exp-closea80651" update=check Persist=nil}, reason: [opts.UpdatePrefs]
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"860f21861d80ce724e0a5ba1c5b79fa14dbd83a9aec22d7bc8c92bedd20812ea","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closea80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Start: updated prefs: Prefs{ra=false dns=true want=true statefulFiltering=false host="sandhi-exp-closea80651" update=check Persist=nil}, reason: [opts.UpdatePrefs]
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"860f21861d80ce724e0a5ba1c5b79fa14dbd83a9aec22d7bc8c92bedd20812ea","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closea80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+netmap: self: [ppUJT] auth=machine-authorized u=sandhi-exp-closea80651.tail73031.ts.net [100.89.114.92/32 fd7a:115c:a1e0::a83a:725d/128]
+active login: sandhi-exp-closea80651.tail73031.ts.net
+Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+dns: Set: {DefaultResolvers:[https://dns.nextdns.io/dcd68f?device_id=nAyj542nFk11CNTRL&device_name=sandhi-exp-closea80651&device_model=macOS&device_ip=100.89.114.92] Routes:{tail73031.ts.net.:[] ts.net.:[199.247.155.53 2620:111:8007::53]}+65arpa SearchDomains:[tail73031.ts.net.] Hosts:0}
+dns: Resolvercfg: {Routes:{.:[https://dns.nextdns.io/dcd68f?device_id=nAyj542nFk11CNTRL&device_name=sandhi-exp-closea80651&device_model=macOS&device_ip=100.89.114.92] ts.net.:[199.247.155.53 2620:111:8007::53]} Hosts:0 LocalDomains:[tail73031.ts.net.]+65arpa}
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"860f21861d80ce724e0a5ba1c5b79fa14dbd83a9aec22d7bc8c92bedd20812ea","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closea80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi4","Port":51846},{"Proto":"peerapi6","Port":51846},{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+-- b.tsnet.log
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"81434ac8d0622312bdc3cfc24a9e7075dde39543e1c858f5752bb232a81f9139","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closeb80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+netmap: self: [hty1b] auth=machine-authorized u=sandhi-exp-closeb80651.tail73031.ts.net [100.88.87.113/32 fd7a:115c:a1e0::8f3a:5772/128]
+active login: sandhi-exp-closeb80651.tail73031.ts.net
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+dns: Set: {DefaultResolvers:[https://dns.nextdns.io/dcd68f?device_id=nL2kZR3HgH11CNTRL&device_name=sandhi-exp-closeb80651&device_model=macOS&device_ip=100.88.87.113] Routes:{tail73031.ts.net.:[] ts.net.:[199.247.155.53 2620:111:8007::53]}+65arpa SearchDomains:[tail73031.ts.net.] Hosts:0}
+dns: Resolvercfg: {Routes:{.:[https://dns.nextdns.io/dcd68f?device_id=nL2kZR3HgH11CNTRL&device_name=sandhi-exp-closeb80651&device_model=macOS&device_ip=100.88.87.113] ts.net.:[199.247.155.53 2620:111:8007::53]} Hosts:0 LocalDomains:[tail73031.ts.net.]+65arpa}
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"81434ac8d0622312bdc3cfc24a9e7075dde39543e1c858f5752bb232a81f9139","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closeb80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi4","Port":44067},{"Proto":"peerapi6","Port":44067},{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+control: client.Shutdown ...
+control: Client.Shutdown done.
+ipnext: work queue shutdown failed: execqueue shut down
+magicsock: closing connection to derp-1 (conn-close), age 0s
+[v1] warning: fakeRouter.Close: not implemented.
+wg: [v2] Device closed
+pm: using backend prefs for "profile-c64d": Prefs{ra=false dns=true want=true statefulFiltering=false host="sandhi-exp-closeb80651" update=check Persist{o=, n=[hty1b] u="sandhi-exp-closeb80651.tail73031.ts.net" ak=-}}
+Start: updated prefs: Prefs{ra=false dns=true want=true statefulFiltering=false host="sandhi-exp-closeb80651" update=check Persist{o=, n=[hty1b] u="sandhi-exp-closeb80651.tail73031.ts.net" ak=-}}, reason: [opts.UpdatePrefs]
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"81434ac8d0622312bdc3cfc24a9e7075dde39543e1c858f5752bb232a81f9139","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closeb80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+netmap: self: [hty1b] auth=machine-authorized u=sandhi-exp-closeb80651.tail73031.ts.net [100.88.87.113/32 fd7a:115c:a1e0::8f3a:5772/128]
+active login: sandhi-exp-closeb80651.tail73031.ts.net
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+dns: Set: {DefaultResolvers:[https://dns.nextdns.io/dcd68f?device_id=nL2kZR3HgH11CNTRL&device_name=sandhi-exp-closeb80651&device_model=macOS&device_ip=100.88.87.113] Routes:{tail73031.ts.net.:[] ts.net.:[199.247.155.53 2620:111:8007::53]}+65arpa SearchDomains:[tail73031.ts.net.] Hosts:0}
+dns: Resolvercfg: {Routes:{.:[https://dns.nextdns.io/dcd68f?device_id=nL2kZR3HgH11CNTRL&device_name=sandhi-exp-closeb80651&device_model=macOS&device_ip=100.88.87.113] ts.net.:[199.247.155.53 2620:111:8007::53]} Hosts:0 LocalDomains:[tail73031.ts.net.]+65arpa}
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"81434ac8d0622312bdc3cfc24a9e7075dde39543e1c858f5752bb232a81f9139","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closeb80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi4","Port":44067},{"Proto":"peerapi6","Port":44067},{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+control: client.Shutdown ...
+control: Client.Shutdown done.
+ipnext: work queue shutdown failed: execqueue shut down
+magicsock: closing connection to derp-1 (conn-close), age 0s
+[v1] warning: fakeRouter.Close: not implemented.
+wg: [v2] Device closed
+pm: using backend prefs for "profile-c64d": Prefs{ra=false dns=true want=true statefulFiltering=false host="sandhi-exp-closeb80651" update=check Persist{o=, n=[hty1b] u="sandhi-exp-closeb80651.tail73031.ts.net" ak=-}}
+Start: updated prefs: Prefs{ra=false dns=true want=true statefulFiltering=false host="sandhi-exp-closeb80651" update=check Persist{o=, n=[hty1b] u="sandhi-exp-closeb80651.tail73031.ts.net" ak=-}}, reason: [opts.UpdatePrefs]
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"81434ac8d0622312bdc3cfc24a9e7075dde39543e1c858f5752bb232a81f9139","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closeb80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+netmap: self: [hty1b] auth=machine-authorized u=sandhi-exp-closeb80651.tail73031.ts.net [100.88.87.113/32 fd7a:115c:a1e0::8f3a:5772/128]
+active login: sandhi-exp-closeb80651.tail73031.ts.net
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+dns: Set: {DefaultResolvers:[https://dns.nextdns.io/dcd68f?device_id=nL2kZR3HgH11CNTRL&device_name=sandhi-exp-closeb80651&device_model=macOS&device_ip=100.88.87.113] Routes:{tail73031.ts.net.:[] ts.net.:[199.247.155.53 2620:111:8007::53]}+65arpa SearchDomains:[tail73031.ts.net.] Hosts:0}
+dns: Resolvercfg: {Routes:{.:[https://dns.nextdns.io/dcd68f?device_id=nL2kZR3HgH11CNTRL&device_name=sandhi-exp-closeb80651&device_model=macOS&device_ip=100.88.87.113] ts.net.:[199.247.155.53 2620:111:8007::53]} Hosts:0 LocalDomains:[tail73031.ts.net.]+65arpa}
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"81434ac8d0622312bdc3cfc24a9e7075dde39543e1c858f5752bb232a81f9139","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closeb80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi4","Port":44067},{"Proto":"peerapi6","Port":44067},{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+pm: using backend prefs for "profile-c64d": Prefs{ra=false dns=true want=true statefulFiltering=false host="sandhi-exp-closeb80651" update=check Persist{o=, n=[hty1b] u="sandhi-exp-closeb80651.tail73031.ts.net" ak=-}}
+Start: updated prefs: Prefs{ra=false dns=true want=true statefulFiltering=false host="sandhi-exp-closeb80651" update=check Persist{o=, n=[hty1b] u="sandhi-exp-closeb80651.tail73031.ts.net" ak=-}}, reason: [opts.UpdatePrefs]
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"81434ac8d0622312bdc3cfc24a9e7075dde39543e1c858f5752bb232a81f9139","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closeb80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+netmap: self: [hty1b] auth=machine-authorized u=sandhi-exp-closeb80651.tail73031.ts.net [100.88.87.113/32 fd7a:115c:a1e0::8f3a:5772/128]
+active login: sandhi-exp-closeb80651.tail73031.ts.net
+Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+dns: Set: {DefaultResolvers:[https://dns.nextdns.io/dcd68f?device_id=nL2kZR3HgH11CNTRL&device_name=sandhi-exp-closeb80651&device_model=macOS&device_ip=100.88.87.113] Routes:{tail73031.ts.net.:[] ts.net.:[199.247.155.53 2620:111:8007::53]}+65arpa SearchDomains:[tail73031.ts.net.] Hosts:0}
+dns: Resolvercfg: {Routes:{.:[https://dns.nextdns.io/dcd68f?device_id=nL2kZR3HgH11CNTRL&device_name=sandhi-exp-closeb80651&device_model=macOS&device_ip=100.88.87.113] ts.net.:[199.247.155.53 2620:111:8007::53]} Hosts:0 LocalDomains:[tail73031.ts.net.]+65arpa}
+control: [v1] HostInfo: {"IPNVersion":"1.104.1-ERR-BuildInfo","BackendLogID":"81434ac8d0622312bdc3cfc24a9e7075dde39543e1c858f5752bb232a81f9139","OS":"macOS","OSVersion":"26.5.2","App":"libtailscale","Package":"tsnet","Hostname":"sandhi-exp-closeb80651","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.3","Services":[{"Proto":"peerapi4","Port":50708},{"Proto":"peerapi6","Port":50708},{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+control: client.Shutdown ...
+control: Client.Shutdown done.
+ipnext: work queue shutdown failed: execqueue shut down
+magicsock: closing connection to derp-1 (conn-close), age 0s
+[v1] warning: fakeRouter.Close: not implemented.
+wg: [v2] Device closed
