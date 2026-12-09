@@ -83,3 +83,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261207-rc4pn4]] With tsnet's netmap cache off (TS_USE_CACHED_NETMAP=false compiled into libtailscale), does every start from saved state get its peers within seconds?
 - [[EXP-20261207-rj0dy0]] Does a HUP to mDNSResponder or a cache flush from the helper make macOS take up and drop an /etc/resolver file within a few seconds?
 - [[EXP-20261207-rpp57b]] Does tailscale_close end a hung tailscale_up, so one backend can start again from the same state in the same process?
+- [[EXP-20261208-08hnzq]] With its resolver file loaded, how fast does a lookup fail on rogue when the port answers SERVFAIL, REFUSED, or nothing?
