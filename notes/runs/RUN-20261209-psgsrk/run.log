@@ -1,0 +1,107 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+ProductName:		macOS ProductVersion:		26.5.2 BuildVersion:		25F84 
+Wed Dec  9 21:29:49 UTC 2026
+      69
+key State:/Network/Service/C386A84C-7524-4C33-8BDD-C91584BE1210/DNS
+1796851792.39 [stand-in] on 127.0.0.1:53153
+== round 1, store, sandhi-exp-s1-113.ts.net
+1796851792.89 [stand-in] lb._dns-sd._udp.sandhi-exp-s1-113.ts.net type 12
+1796851792.89 [stand-in] _dns.resolver.arpa type 64
+listed after 0.21 s
+  | resolver #3
+  |   domain   : sandhi-exp-s1-113.ts.net
+  |   nameserver[0] : 127.0.0.1
+  |   port     : 53153
+  |   flags    : Supplemental, Request A records, Request AAAA records
+  |   reach    : 0x00030002 (Reachable,Local Address,Directly Reachable Address)
+  |   order    : 101600
+  | 
+  | resolver #4
+1796851793.07 [stand-in] n1953427835.sandhi-exp-s1-113.ts.net type 1
+lookup 0.06 n1953427835.sandhi-exp-s1-113.ts.net -> 198.19.0.9
+dropped after 0.22 s
+RESULT store1 listed=0.21 lookup_s=0.06 answer=198.19.0.9 dropped=0.22
+== round 1, file, sandhi-exp-f1-29949.ts.net
+listed after 0.22 s
+  | resolver #29
+  |   domain   : sandhi-exp-f1-29949.ts.net
+  |   nameserver[0] : 127.0.0.1
+  |   port     : 53153
+  |   flags    : Request A records, Request AAAA records
+  |   reach    : 0x00030002 (Reachable,Local Address,Directly Reachable Address)
+  | 
+  | resolver #30
+  |   domain   : 104.100.in-addr.arpa
+1796851793.70 [stand-in] n79158112.sandhi-exp-f1-29949.ts.net type 1
+1796851793.70 [stand-in] _dns.resolver.arpa type 64
+lookup 0.05 n79158112.sandhi-exp-f1-29949.ts.net -> 198.19.0.9
+dropped after 0.10 s
+RESULT file1 listed=0.22 lookup_s=0.05 answer=198.19.0.9 dropped=0.10
+== round 2, store, sandhi-exp-s2-23734.ts.net
+1796851794.01 [stand-in] lb._dns-sd._udp.sandhi-exp-s2-23734.ts.net type 12
+1796851794.01 [stand-in] _dns.resolver.arpa type 64
+listed after 0.19 s
+  | resolver #3
+  |   domain   : sandhi-exp-s2-23734.ts.net
+  |   nameserver[0] : 127.0.0.1
+  |   port     : 53153
+  |   flags    : Supplemental, Request A records, Request AAAA records
+  |   reach    : 0x00030002 (Reachable,Local Address,Directly Reachable Address)
+  |   order    : 101600
+  | 
+  | resolver #4
+1796851794.18 [stand-in] n2055610384.sandhi-exp-s2-23734.ts.net type 1
+lookup 0.04 n2055610384.sandhi-exp-s2-23734.ts.net -> 198.19.0.9
+dropped after 0.19 s
+RESULT store2 listed=0.19 lookup_s=0.04 answer=198.19.0.9 dropped=0.19
+== round 2, file, sandhi-exp-f2-25421.ts.net
+listed after 0.07 s
+  | resolver #40
+  |   domain   : sandhi-exp-f2-25421.ts.net
+  |   nameserver[0] : 127.0.0.1
+  |   port     : 53153
+  |   flags    : Request A records, Request AAAA records
+  |   reach    : 0x00030002 (Reachable,Local Address,Directly Reachable Address)
+  | 
+  | resolver #41
+  |   domain   : 84.100.in-addr.arpa
+1796851794.63 [stand-in] n2202332658.sandhi-exp-f2-25421.ts.net type 1
+1796851794.63 [stand-in] _dns.resolver.arpa type 64
+lookup 0.06 n2202332658.sandhi-exp-f2-25421.ts.net -> 198.19.0.9
+dropped after 0.07 s
+RESULT file2 listed=0.07 lookup_s=0.06 answer=198.19.0.9 dropped=0.07
+== round 3, store, sandhi-exp-s3-18931.ts.net
+1796851794.95 [stand-in] lb._dns-sd._udp.sandhi-exp-s3-18931.ts.net type 12
+1796851794.95 [stand-in] _dns.resolver.arpa type 64
+listed after 0.20 s
+  | resolver #3
+  |   domain   : sandhi-exp-s3-18931.ts.net
+  |   nameserver[0] : 127.0.0.1
+  |   port     : 53153
+  |   flags    : Supplemental, Request A records, Request AAAA records
+  |   reach    : 0x00030002 (Reachable,Local Address,Directly Reachable Address)
+  |   order    : 101600
+  | 
+  | resolver #4
+1796851795.12 [stand-in] n839924187.sandhi-exp-s3-18931.ts.net type 1
+lookup 0.05 n839924187.sandhi-exp-s3-18931.ts.net -> 198.19.0.9
+dropped after 0.20 s
+RESULT store3 listed=0.20 lookup_s=0.05 answer=198.19.0.9 dropped=0.20
+== round 3, file, sandhi-exp-f3-6341.ts.net
+listed after 0.08 s
+  | resolver #67
+  |   domain   : sandhi-exp-f3-6341.ts.net
+  |   nameserver[0] : 127.0.0.1
+  |   port     : 53153
+  |   flags    : Request A records, Request AAAA records
+  |   reach    : 0x00030002 (Reachable,Local Address,Directly Reachable Address)
+  | 
+  | resolver #68
+  |   domain   : 86.100.in-addr.arpa
+1796851795.58 [stand-in] n40377676.sandhi-exp-f3-6341.ts.net type 1
+1796851795.58 [stand-in] _dns.resolver.arpa type 64
+lookup 0.05 n40377676.sandhi-exp-f3-6341.ts.net -> 198.19.0.9
+dropped after 0.08 s
+RESULT file3 listed=0.08 lookup_s=0.05 answer=198.19.0.9 dropped=0.08
+===RESULT=== store1 listed=0.21 lookup_s=0.06 answer=198.19.0.9 dropped=0.22 file1 listed=0.22 lookup_s=0.05 answer=198.19.0.9 dropped=0.10 store2 listed=0.19 lookup_s=0.04 answer=198.19.0.9 dropped=0.19 file2 listed=0.07 lookup_s=0.06 answer=198.19.0.9 dropped=0.07 store3 listed=0.20 lookup_s=0.05 answer=198.19.0.9 dropped=0.20 file3 listed=0.08 lookup_s=0.05 answer=198.19.0.9 dropped=0.08 
