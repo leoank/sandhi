@@ -30,7 +30,12 @@ binds its own socket (one idle root process, only behaviour already tested).
 - The resolver files (`/etc/resolver/<domain>`: `nameserver 127.0.0.1`, `port <port>`) are
   written when the helper starts and removed when it is stopped, not with each run of
   sandhi: macOS took anything from 0.3 s to over 30 s to act on a change there, whatever
-  was done after it ([[EXP-20261207-msw2gc]], [[EXP-20261207-rj0dy0]]). While no sandhi is
+  was done after it ([[EXP-20261207-msw2gc]], [[EXP-20261207-rj0dy0]]), and once not in
+  900 s ([[EXP-20261208-08hnzq]]). Each write and removal is followed by a HUP to
+  mDNSResponder: on a fresh boot that made macOS act in under 0.25 s, three times of three,
+  where every slow result had come from a configd and mDNSResponder up for months
+  ([[EXP-20261209-psg601]]). A DNS entry in configd's dynamic store was as quick and also
+  carries the port, the way to go should the delays come back. While no sandhi is
   connected the helper holds the DNS port and answers every query SERVFAIL, so lookups fail
   at once instead of waiting on a port nothing answers; it lets go of the port before it
   hands over the device, and takes it back when sandhi hangs up. The owner chose this over

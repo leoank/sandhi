@@ -9,8 +9,11 @@
 //!
 //! The resolver files that send each configured domain to sandhi's DNS on
 //! `127.0.0.1:<port>` are written when the helper starts and removed when it is stopped,
-//! not with each sandhi: macOS takes anything from 0.3 s to over 30 s to act on a change in
-//! `/etc/resolver` ([[EXP-20261207-msw2gc]], [[EXP-20261207-rj0dy0]]). While no sandhi is
+//! not with each sandhi: macOS has taken anything from 0.3 s to never to act on a change in
+//! `/etc/resolver` ([[EXP-20261207-msw2gc]], [[EXP-20261207-rj0dy0]],
+//! [[EXP-20261208-08hnzq]]). After each write and removal the helper sends mDNSResponder a
+//! HUP, with which a change was acted on in under 0.25 s on a fresh boot
+//! ([[EXP-20261209-psg601]]). While no sandhi is
 //! connected the helper holds that port itself and answers every query SERVFAIL, so lookups
 //! fail at once instead of stalling 30 s on a port nothing answers ([[EXP-20261128-rn6jge]]);
 //! it lets go of the port before it hands sandhi the device, and takes it back when sandhi
@@ -80,10 +83,12 @@ fn run(args: Args) -> Result<()> {
         let resolvers = resolvers.clone();
         move || {
             resolvers.remove();
+            os::reload_resolvers();
             say("stopped; resolver files removed");
         }
     })?;
     let written = resolvers.write().context("writing the resolver files")?;
+    os::reload_resolvers();
     let mut stand_in = Some(StandIn::start(args.dns_port));
     if args.socket.exists() {
         fs::remove_file(&args.socket).with_context(|| format!("removing the stale {}", args.socket.display()))?;
@@ -406,6 +411,14 @@ mod os {
         Ok(Utun { fd, name })
     }
 
+    /// A HUP to mDNSResponder, so macOS acts on a change in `/etc/resolver` now rather than
+    /// whenever it next rebuilds its DNS configuration; a failure is only said.
+    pub fn reload_resolvers() {
+        if let Err(e) = run("/usr/bin/killall", &["-HUP", "mDNSResponder"]) {
+            super::say(&format!("{e:#}"));
+        }
+    }
+
     fn run(cmd: &str, args: &[&str]) -> Result<()> {
         let out = Command::new(cmd).args(args).output().with_context(|| format!("running {cmd}"))?;
         if !out.status.success() {
@@ -472,6 +485,7 @@ mod os {
     pub fn make_utun() -> Result<Utun> {
         bail!("sandhi-helper is for darwin")
     }
+    pub fn reload_resolvers() {}
     pub fn send_fd(_: &UnixStream, _: &str, _: &OwnedFd) -> io::Result<()> {
         Err(io::Error::other("sandhi-helper is for darwin"))
     }
