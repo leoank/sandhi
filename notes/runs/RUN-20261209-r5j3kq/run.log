@@ -1,0 +1,33 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+ProductName:		macOS ProductVersion:		26.5.2 BuildVersion:		25F84 
+Wed Dec  9 22:15:00 UTC 2026
+      69
+listed after 0.15 s
+== servfail
+22:15:02 [stand-in] rcode 2 on 127.0.0.1:53153
+1796854503.23 [stand-in] n3101123134.sandhi-exp-ff.ts.net type 1 -> rcode 2
+1796854503.23 [stand-in] _dns.resolver.arpa type 64 -> rcode 2
+RESULT servfail 0.06 s: n3101123134.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+1796854503.32 [stand-in] n307989790.sandhi-exp-ff.ts.net type 1 -> rcode 2
+RESULT servfail 0.05 s: n307989790.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+1796854503.42 [stand-in] n2874921032.sandhi-exp-ff.ts.net type 1 -> rcode 2
+RESULT servfail 0.06 s: n2874921032.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+1796854503.50 [stand-in] n233809076.sandhi-exp-ff.ts.net type 1 -> rcode 2
+RESULT servfail 0.05 s: n233809076.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+== refused
+22:15:03 [stand-in] rcode 5 on 127.0.0.1:53153
+1796854504.10 [stand-in] n1959631612.sandhi-exp-ff.ts.net type 1 -> rcode 5
+RESULT refused 0.06 s: n1959631612.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+1796854504.20 [stand-in] n2748521837.sandhi-exp-ff.ts.net type 1 -> rcode 5
+RESULT refused 0.05 s: n2748521837.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+1796854504.29 [stand-in] n1688414018.sandhi-exp-ff.ts.net type 1 -> rcode 5
+RESULT refused 0.05 s: n1688414018.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+1796854504.37 [stand-in] n1162925493.sandhi-exp-ff.ts.net type 1 -> rcode 5
+RESULT refused 0.04 s: n1162925493.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+== nothing
+RESULT nothing 30.06 s: n1706613965.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+RESULT nothing 30.06 s: n128448599.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+RESULT nothing 30.06 s: n425029716.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+RESULT nothing 30.07 s: n164276189.sandhi-exp-ff.ts.net -> gaierror [Errno 8] nodename nor servname provided, or not known
+===RESULT=== servfail=0.06 servfail=0.05 servfail=0.06 servfail=0.05 refused=0.06 refused=0.05 refused=0.05 refused=0.04 nothing=30.06 nothing=30.06 nothing=30.06 nothing=30.07 

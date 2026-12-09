@@ -92,8 +92,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   the device. Live on rogue, 2026-12-07, under sudo with a throwaway ephemeral sandhi:
   `sandhi-ghost001.tail73031.ts.net` resolved by the system to `198.19.36.186` and `nc` read
   its ssh banner by name, in two sessions; runxi names unaffected; the file listed only
-  after more than 60 s at the helper's start. Not yet shown: that a lookup with no sandhi
-  fails fast (one took 7.8 s). The launchd plist is 2.9's.
+  after more than 60 s at the helper's start. A lookup with no sandhi fails in 0.05 s on the
+  stand-in's SERVFAIL ([[EXP-20261208-08hnzq]]), and the helper sends mDNSResponder a HUP
+  after writing or removing its files, which made macOS act in under 0.25 s
+  ([[EXP-20261209-psg601]]). The launchd plist is 2.9's.
 - [x] 2.10 A watchdog for a backend whose join makes no progress: close it and start it
   again on the same state, with backoff and a ceiling past which the process exits
   ([[EXP-20261207-rpp57b]], [[EXP-20261207-rc4pn4]]); agreed by the owner 2026-12-08

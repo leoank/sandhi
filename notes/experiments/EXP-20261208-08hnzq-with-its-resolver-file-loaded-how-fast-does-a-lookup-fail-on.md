@@ -4,14 +4,15 @@ type: experiment
 schema_version: 1
 title: With its resolver file loaded, how fast does a lookup fail on rogue when the port answers SERVFAIL, REFUSED, or nothing?
 project: PRJ-0001
-status: paused            # planned | active | paused | concluded | abandoned
-outcome: null             # null | positive | negative | inconclusive | infra
+status: concluded         # planned | active | paused | concluded | abandoned
+outcome: positive         # null | positive | negative | inconclusive | infra
 influenced_by: []
 created: 2026-12-08
 author: agent:claude
 protocols: []
 materials: []
 tags: []
+review: pending
 ---
 
 ## Question
@@ -48,7 +49,17 @@ One line per run after its link, what was tried and what it showed; `yajna valid
 rejects a bare link here. Metric runs also land in results.tsv.
 - [[RUN-20261208-08hn90]] aborted: the file was not listed in 180 s, so nothing was measured
 - [[RUN-20261208-bvgbj4]] aborted: not listed in 900 s through 15 HUPs to mDNSResponder, while the other 68 files were listed; nothing measured
-- [[RUN-20261208-bvgbj4]] compute run, not yet described
+- [[RUN-20261209-r5j3kq]] with a HUP right after the write, listed in 0.15 s: SERVFAIL and REFUSED each failed a lookup in 0.04 to 0.06 s with one query, nothing on the port in 30.06 s
 
 ## Conclusion
-Written when status becomes `concluded`; an agent's draft waits for a human to approve it.
+Draft by agent:claude, `review: pending`.
+
+H1 holds: with the file listed, SERVFAIL failed every lookup in 0.05 to 0.06 s, after one
+query, four times of four; the program got `EAI_NONAME`, as for a name that does not
+exist. REFUSED was the same, 0.04 to 0.06 s, and was not passed on to `ts.net`'s resolver.
+With nothing on the port a lookup took 30 s, as in [[EXP-20261128-rn6jge]]. So the
+helper's stand-in does what it was for, and SERVFAIL stays: it says what is true (the
+server cannot answer now) and fails as fast as REFUSED. The 7.8 s seen at the helper's
+live check came before macOS had listed the file. The first two runs measured nothing:
+the file was not listed until a HUP right after the write, on a fresh boot
+([[EXP-20261209-psg601]]).
