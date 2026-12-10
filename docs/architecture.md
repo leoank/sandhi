@@ -59,6 +59,10 @@ flowchart LR
 - `homeModules.sandhi` (`nix/module.nix`) runs `sandhi up` as a launchd agent or systemd
   user service, with the config rendered from its options and installed at the clients'
   default path; neusis imports it on every machine (ADR-0006).
+- `nixosModules.sandhi` (`nix/nixos.nix`) and `darwinModules.sandhi` (`nix/darwin.nix`),
+  under `networking.sandhi`: what the TUN front end needs from root, `sandhi0` with its
+  route, rule and resolved DNS domains on Linux, the root helper's launchd daemon on darwin
+  (ADR-0010).
 
 How the TUN's range is routed, how to look at it and how neusis sets it up:
 [routing.md](routing.md).
@@ -68,7 +72,8 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
 - `crates/tailnet` (`sandhi-tailnet`): libtailscale's C API declared by hand; libtailscale
   `ac7ed43` built by the flake as a static archive (ADR-0002).
 - Nix flake: the dev shell, `checks.workspace` (cargo build and test), `checks.module` (the
-  home-manager module, ADR-0006), `checks.notebook`; `homeModules.sandhi`.
+  home-manager, NixOS and darwin modules, ADR-0006, ADR-0010), `checks.notebook`;
+  `homeModules.sandhi`, `nixosModules.sandhi`, `darwinModules.sandhi`.
 
 ## Phases
 - Phase 0: the tailnet crate and the design. Check: `nix flake check`.

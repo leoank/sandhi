@@ -137,10 +137,12 @@ sudo route -n delete -net 198.19.0.0/16
 
 ## How it is set up
 
-With neusis, nothing is done by hand.
+Nothing is done by hand: this repo's system modules do it (ADR-0010), and neusis imports
+them with the user, the domains and the DNS port.
 
-**Linux**, on machines using systemd-networkd, declares the device, address, route and rule
-(a sketch of phase 2's item 2.9):
+**Linux**: `nixosModules.sandhi` (`nix/nixos.nix`) has systemd-networkd make the device,
+address, route and rule, and routes each domain to sandhi's DNS through systemd-resolved,
+which must be on. In effect:
 
 ```nix
 systemd.network.netdevs."50-sandhi0" = {
@@ -152,7 +154,10 @@ systemd.network.networks."50-sandhi0" = {
   address = [ "198.19.0.1/32" ];
   routes = [ { Destination = "198.19.0.0/16"; } ];
   routingPolicyRules = [ { To = "198.19.0.0/16"; Table = "main"; Priority = 5260; } ];
+  dns = [ "127.0.0.1:53053" ];             # sandhi's DNS ...
+  domains = [ "~tail73031.ts.net" ];       # ... for each backend's domain
   networkConfig = {
+    DNSDefaultRoute = false;               # and for nothing else
     ConfigureWithoutCarrier = true;        # no carrier until sandhi opens it
     LinkLocalAddressing = "no";            # no IPv6 link-local traffic into it
     IPv6AcceptRA = false;
@@ -168,8 +173,12 @@ sandhi had the device open. Without the IPv6 and resolved settings the host send
 link-local, IGMP, mDNS and LLMNR packets into the device (seen in RUN-20261128-qgdgxn);
 sandhi drops them, but they are noise.
 
-**macOS** has nothing to declare: the `utun` exists only while sandhi holds it. neusis
-installs sandhi's root helper as a launchd daemon; each time sandhi starts, the helper
+resolved uses the link's DNS only while sandhi holds the device: with no carrier the link
+has no DNS scope, and the domains' names fail at once like unknown ones
+(EXP-20261209-t1k2k8). Where NetworkManager runs, it is told to leave `sandhi0` alone.
+
+**macOS** has nothing to declare: the `utun` exists only while sandhi holds it.
+`darwinModules.sandhi` (`nix/darwin.nix`) installs sandhi's root helper as a launchd daemon; each time sandhi starts, the helper
 makes the `utun`, sets its address and route, checks that the caller is the user it serves,
 and hands the device over. The route disappears with the device.
 

@@ -471,7 +471,7 @@ mod os {
         bail!("sandhi-helper is for darwin")
     }
     pub fn check_root() -> Result<()> {
-        bail!("sandhi-helper is for darwin; on Linux neusis makes the TUN")
+        bail!("sandhi-helper is for darwin; on Linux nixosModules.sandhi makes the TUN")
     }
     pub fn uid_of(_: &str) -> Result<u32> {
         bail!("sandhi-helper is for darwin")

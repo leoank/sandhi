@@ -108,5 +108,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   hung once and was ready ~27 s after launch on its restart, same identity, 28 peers.
 - [ ] 2.9 neusis: the Linux TUN (IPv6, LLMNR and mDNS off on it) and its route and rule, the darwin helper, `/etc/resolver/<domain>`
   on darwin and resolved routing domains on Linux, never the system tailnet's domain
+  In this repo instead, as the owner chose on 2026-12-10 (ADR-0010, proposed):
+  `nixosModules.sandhi` (networkd's `sandhi0`, route, rule 5260, resolved's `~domain` to
+  `127.0.0.1:53053`, [[EXP-20261209-t1k2k8]]) and `darwinModules.sandhi` (the helper's
+  launchd daemon), and the home module's `dns` and `tun`; `checks.module` covers them.
+  Left: neusis imports them on rogue, ghost001 and curiosity (with resolved on there).
 
 ## Notes

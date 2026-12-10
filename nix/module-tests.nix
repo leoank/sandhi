@@ -1,14 +1,17 @@
-# Tests of the home-manager module, run as `checks.module`. The module is evaluated
-# against stubs of the home-manager options it sets, so the flake needs no home-manager
-# input; both platforms are evaluated wherever the check runs. A failing evaluation test
-# fails evaluation and names itself. The rendered config is then read by the real
-# `sandhi`, so a file the daemon would refuse fails the check.
+# Tests of the modules, run as `checks.module`. The home-manager module and the darwin one
+# are evaluated against stubs of the options they set, so the flake needs neither
+# home-manager nor nix-darwin as an input; the NixOS module by NixOS itself, which renders
+# the networkd units. Every platform is evaluated wherever the check runs. A failing
+# evaluation test fails evaluation and names itself. The rendered config is then read by
+# the real `sandhi`, so a file the daemon would refuse fails the check; on darwin the real
+# `sandhi-helper` is given the daemon's arguments, so one it would refuse fails too.
 {
   pkgs,
   lib,
   nixpkgs,
   self,
   sandhi,
+  helper,
 }:
 let
   stubHm =
@@ -63,6 +66,8 @@ let
 
   full = {
     socket = "/nonexistent/sandhi.sock";
+    dns = "127.0.0.1:53054";
+    tun.device = "sandhi0";
     backends = {
       leoank = {
         domains = [ "tail1234.ts.net" ];
@@ -148,10 +153,153 @@ let
   noKind = (eval "x86_64-linux" { backends.a.domains = [ ]; }).config.assertions;
   assertionTests.test-a-backend-needs-a-kind = {
     expr = map (x: x.assertion) noKind;
+    expected = [
+      false # the backend
+      true # the tun
+    ];
+  };
+
+  bothTuns = (eval "x86_64-linux" { tun = { device = "sandhi0"; helper = "/s"; }; }).config.assertions;
+  assertionTests.test-a-tun-comes-from-one-place = {
+    expr = map (x: x.assertion) bothTuns;
     expected = [ false ];
   };
 
-  failures = lib.runTests (tests // assertionTests);
+  # The NixOS module as NixOS evaluates it: the units networkd is given.
+  nixos =
+    extra:
+    (import "${nixpkgs}/nixos/lib/eval-config.nix" {
+      system = "x86_64-linux";
+      modules = [
+        self.nixosModules.sandhi
+        {
+          networking.sandhi = {
+            enable = true;
+            user = "ank";
+            domains = [
+              "tail1234.ts.net"
+              "leoank"
+            ];
+          };
+          services.resolved.enable = true;
+          boot.isContainer = true;
+          networking.useHostResolvConf = false;
+          system.stateVersion = "26.05";
+        }
+        extra
+      ];
+    }).config;
+  failing = c: map (a: a.message) (builtins.filter (a: !a.assertion) c.assertions);
+  linux = nixos { };
+  nixosTests = {
+    test-nixos-netdev = {
+      expr = linux.systemd.network.units."50-sandhi0.netdev".text;
+      expected = ''
+        [NetDev]
+        Kind=tun
+        Name=sandhi0
+
+        [Tun]
+        User=ank
+
+      '';
+    };
+    test-nixos-network = {
+      expr = linux.systemd.network.units."50-sandhi0.network".text;
+      expected = ''
+        [Match]
+        Name=sandhi0
+
+        [Link]
+        RequiredForOnline=no
+
+        [Network]
+        ConfigureWithoutCarrier=true
+        DNSDefaultRoute=false
+        Domains=~tail1234.ts.net ~leoank
+        IPv6AcceptRA=false
+        LLMNR=false
+        LinkLocalAddressing=no
+        MulticastDNS=false
+        Address=198.19.0.1/32
+        DNS=127.0.0.1:53053
+
+        [RoutingPolicyRule]
+        Priority=5260
+        Table=main
+        To=198.19.0.0/16
+
+        [Route]
+        Destination=198.19.0.0/16
+
+      '';
+    };
+    test-nixos-asserts-nothing = {
+      expr = failing linux;
+      expected = [ ];
+    };
+    test-nixos-networkmanager-leaves-sandhi0-alone = {
+      expr = (nixos { networking.networkmanager.enable = true; }).networking.networkmanager.unmanaged;
+      expected = [ "interface-name:sandhi0" ];
+    };
+    test-nixos-needs-resolved = {
+      expr = failing (nixos { services.resolved.enable = lib.mkForce false; });
+      expected = [
+        "networking.sandhi routes its domains through systemd-resolved: set services.resolved.enable"
+      ];
+    };
+  };
+
+  # The darwin module against a stub of nix-darwin's launchd.daemons.
+  darwin =
+    (lib.evalModules {
+      modules = [
+        {
+          options.launchd.daemons = lib.mkOption {
+            type = lib.types.attrsOf lib.types.anything;
+            default = { };
+          };
+        }
+        self.darwinModules.sandhi
+        {
+          _module.args.pkgs = import nixpkgs { system = "aarch64-darwin"; };
+          networking.sandhi = {
+            enable = true;
+            package = helperStub;
+            user = "ank";
+            domains = [
+              "tail1234.ts.net"
+              "leoank"
+            ];
+          };
+        }
+      ];
+    }).config.launchd.daemons.sandhi-helper.serviceConfig;
+  helperStub = (import nixpkgs { system = "aarch64-darwin"; }).writeShellScriptBin "sandhi-helper" "exit 0";
+  darwinTests.test-darwin-helper-daemon = {
+    expr = {
+      args = builtins.tail darwin.ProgramArguments;
+      inherit (darwin) KeepAlive RunAtLoad;
+    };
+    expected = {
+      args = [
+        "--user"
+        "ank"
+        "--dns-port"
+        "53053"
+        "--socket"
+        "/var/run/sandhi-helper.sock"
+        "--domain"
+        "tail1234.ts.net"
+        "--domain"
+        "leoank"
+      ];
+      KeepAlive = true;
+      RunAtLoad = true;
+    };
+  };
+
+  failures = lib.runTests (tests // assertionTests // nixosTests // darwinTests);
   host = eval pkgs.stdenv.hostPlatform.system full;
 in
 if failures != [ ] then
@@ -159,14 +307,31 @@ if failures != [ ] then
 else
   # `status` loads the config and then reaches for its socket: an error about the socket
   # means sandhi read every field, the socket among them.
-  pkgs.runCommand "sandhi-module" { } ''
+  pkgs.runCommand "sandhi-module" { } (
+    ''
     cat ${rendered host.config}
     if msg=$(${lib.getExe sandhi} --config ${rendered host.config} status 2>&1); then
       echo "status succeeded without a daemon: $msg"; exit 1
     fi
     echo "$msg"
     case "$msg" in
-      *"reaching sandhi at /nonexistent/sandhi.sock"*) touch $out ;;
+      *"reaching sandhi at /nonexistent/sandhi.sock"*) ;;
       *) exit 1 ;;
     esac
   ''
+  # The helper parses its arguments before it checks for root: refused for not being root,
+  # it took every one.
+  + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+    if msg=$(${lib.getExe helper} ${lib.escapeShellArgs (builtins.tail darwin.ProgramArguments)} 2>&1); then
+      echo "the helper ran without root: $msg"; exit 1
+    fi
+    echo "$msg"
+    case "$msg" in
+      *"must run as root"*) ;;
+      *) exit 1 ;;
+    esac
+  ''
+  + ''
+    touch $out
+  ''
+  )

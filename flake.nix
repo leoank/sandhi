@@ -20,6 +20,16 @@
         _file = ./nix/module.nix;
         imports = [ (import ./nix/module.nix inputs.self) ];
       };
+      # What sandhi needs from root (ADR-0010): on Linux `sandhi0`, its route and rule, and
+      # DNS routing through resolved; on darwin the root helper's launchd daemon.
+      flake.nixosModules.sandhi = {
+        _file = ./nix/nixos.nix;
+        imports = [ ./nix/nixos.nix ];
+      };
+      flake.darwinModules.sandhi = {
+        _file = ./nix/darwin.nix;
+        imports = [ (import ./nix/darwin.nix inputs.self) ];
+      };
 
       perSystem = { config, pkgs, system, lib, ... }:
         let
@@ -119,6 +129,7 @@
             inherit pkgs lib;
             inherit (inputs) nixpkgs self;
             inherit (config.packages) sandhi;
+            helper = config.packages.sandhi-helper;
           };
 
           # The notebook passes yajna validate.

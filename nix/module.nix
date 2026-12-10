@@ -32,7 +32,8 @@ let
   configFile = toml.generate "sandhi.toml" (
     lib.filterAttrs (_: v: v != null) {
       state_dir = cfg.stateDir;
-      inherit (cfg) socket;
+      inherit (cfg) socket dns;
+      tun = if cfg.tun == null then null else lib.filterAttrs (_: v: v != null) cfg.tun;
       backends = lib.mapAttrs (_: backend) cfg.backends;
     }
   );
@@ -150,6 +151,43 @@ in
       '';
     };
 
+    dns = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "127.0.0.1:53053";
+      description = ''
+        Where sandhi's DNS server listens, `address:port`. Null: `127.0.0.1:53053`. The
+        system's `networking.sandhi.dnsPort` (ADR-0010) must name the same port.
+      '';
+    };
+
+    tun = lib.mkOption {
+      description = ''
+        The TUN front end (ADR-0008): every TCP port of every peer at its address in
+        `198.19.0.0/16`. Null: none. The device comes from the system's
+        `networking.sandhi` (ADR-0010).
+      '';
+      type = lib.types.nullOr (
+        lib.types.submodule {
+          options = {
+            device = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              example = "sandhi0";
+              description = "Linux: the TUN to open by name.";
+            };
+            helper = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              example = "/var/run/sandhi-helper.sock";
+              description = "darwin: the root helper's socket.";
+            };
+          };
+        }
+      );
+      default = null;
+    };
+
     logDir = lib.mkOption {
       type = lib.types.str;
       default = "/tmp";
@@ -163,10 +201,17 @@ in
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
-        assertions = lib.mapAttrsToList (name: b: {
-          assertion = b.tailnet != null;
-          message = "services.sandhi.backends.${name}: set the kind of network (tailnet)";
-        }) cfg.backends;
+        assertions =
+          lib.mapAttrsToList (name: b: {
+            assertion = b.tailnet != null;
+            message = "services.sandhi.backends.${name}: set the kind of network (tailnet)";
+          }) cfg.backends
+          ++ [
+            {
+              assertion = cfg.tun == null || (cfg.tun.device == null) != (cfg.tun.helper == null);
+              message = "services.sandhi.tun: give either device (Linux) or helper (darwin)";
+            }
+          ];
         home.packages = [ cfg.package ];
         xdg.configFile."sandhi/config.toml".source = configFile;
       }
