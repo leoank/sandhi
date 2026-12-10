@@ -19,3 +19,12 @@ author: agent:claude
 ## Task
 
 ## What happened
+ghost001 runs networkd and resolved, curiosity NetworkManager without resolved.
+[[EXP-20261209-t1k2k8]] (two invocations failed on sudo before the owner ran it in a
+terminal on ghost001) showed resolved routes a TUN link's `~domain` to `127.0.0.1:<port>`
+while the TUN is held and gives it no DNS scope otherwise, so Linux needs no stand-in. The
+owner chose the system modules here and resolved on curiosity: ADR-0010,
+`nixosModules.sandhi`, `darwinModules.sandhi`, the home module's `dns` and `tun`, with
+`checks.module` covering them. Phase 0's and 2's start commits backfilled. In neusis
+(`1ad1a8e`, its session AGS-20261210-qbtpwm) the three machines import them; the systems
+of rogue, ghost001 and curiosity build.
