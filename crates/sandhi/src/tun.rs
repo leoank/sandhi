@@ -8,15 +8,18 @@
 //! route and passes the descriptor over a unix socket, and the `utun` and its route go when
 //! sandhi lets go of it ([[EXP-20261128-qg18as]]).
 
+use std::collections::HashMap;
 use std::io;
+use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
 use std::os::fd::{FromRawFd, IntoRawFd, OwnedFd, RawFd};
 use std::os::unix::net::UnixStream;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use anyhow::{Context, Result, bail};
 use futures::{SinkExt, StreamExt};
 use netstack_smoltcp::StackBuilder;
 
+use crate::backend::BoxIo;
 use crate::config::TunConfig;
 use crate::daemon::Daemon;
 
@@ -46,6 +49,9 @@ impl Device {
     }
 }
 
+/// Connections dialled for a held SYN, by (caller, destination); None while dialling.
+type Dialled = Arc<Mutex<HashMap<(SocketAddr, SocketAddr), Option<BoxIo>>>>;
+
 /// Runs the stack on `device` until reading it fails.
 pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
     let Device { fd, _helper: helper } = device;
@@ -62,12 +68,56 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
         tokio::spawn(runner);
     }
     let (mut to_stack, mut from_stack) = stack.split();
+    // Every packet reaches the stack through one task, so a held SYN can be let in later.
+    let (inject, mut injected) = tokio::sync::mpsc::channel::<Vec<u8>>(256);
+    tokio::spawn(async move {
+        while let Some(p) = injected.recv().await {
+            if to_stack.send(p).await.is_err() {
+                return;
+            }
+        }
+    });
+    // A new connection's SYN is held while its peer is dialled: the stack then gets the SYN
+    // and the flow it accepts the dialled connection, or the caller gets a RST, as from a
+    // closed port, and not a handshake followed by a close.
+    let dialled: Dialled = Arc::default();
     let reader = dev.clone();
+    let (held, d, writer) = (dialled.clone(), daemon.clone(), dev.clone());
     let reading = tokio::spawn(async move {
         let mut buf = vec![0u8; 65536];
         loop {
             let n = reader.recv(&mut buf).await?;
-            if to_stack.send(buf[..n].to_vec()).await.is_err() {
+            let packet = buf[..n].to_vec();
+            if let Some((from, to)) = syn(&packet) {
+                let mut map = held.lock().unwrap();
+                match map.get(&(from, to)) {
+                    Some(None) => continue, // a retransmission while the peer is dialled
+                    Some(Some(_)) => {}      // dialled; the stack has it or will
+                    None => {
+                        map.insert((from, to), None);
+                        let (held, d, writer, inject) = (held.clone(), d.clone(), writer.clone(), inject.clone());
+                        tokio::spawn(async move {
+                            match d.open_addr(to).await {
+                                Ok(peer) => {
+                                    held.lock().unwrap().insert((from, to), Some(peer));
+                                    let _ = inject.send(packet).await;
+                                }
+                                Err(e) => {
+                                    held.lock().unwrap().remove(&(from, to));
+                                    tracing::info!(%from, %to, error = %format!("{e:#}"), "flow refused");
+                                    if let Some(rst) = reset(&packet)
+                                        && let Err(e) = writer.send(&rst).await
+                                    {
+                                        tracing::debug!(error = %e, "writing a RST to the TUN");
+                                    }
+                                }
+                            }
+                        });
+                        continue;
+                    }
+                }
+            }
+            if inject.send(packet).await.is_err() {
                 return Ok::<_, io::Error>(());
             }
         }
@@ -84,9 +134,14 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
     let accepting = async {
         while let Some((flow, _, _)) = flows.next().await {
             let daemon = daemon.clone();
+            let ready = dialled.lock().unwrap().remove(&(*flow.local_addr(), *flow.remote_addr())).flatten();
             tokio::spawn(async move {
                 let (from, to) = (*flow.local_addr(), *flow.remote_addr());
-                match daemon.open_addr(to).await {
+                let peer = match ready {
+                    Some(peer) => Ok(peer),
+                    None => daemon.open_addr(to).await,
+                };
+                match peer {
                     Ok(mut peer) => {
                         tracing::info!(%from, %to, "flow");
                         let mut flow = flow;
@@ -103,6 +158,63 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
     }
     drop(helper);
     bail!("the stack stopped taking packets")
+}
+
+/// The addresses of an IPv4 TCP SYN (not a SYN-ACK), from and to.
+fn syn(p: &[u8]) -> Option<(SocketAddr, SocketAddr)> {
+    let ihl = usize::from(*p.first()? & 0x0f) * 4;
+    if p[0] >> 4 != 4 || p.get(9) != Some(&6) || ihl < 20 || p.len() < ihl + 20 {
+        return None;
+    }
+    let tcp = &p[ihl..];
+    if tcp[13] & 0x12 != 0x02 {
+        return None;
+    }
+    let addr = |ip: &[u8], port: &[u8]| {
+        SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::new(ip[0], ip[1], ip[2], ip[3]), u16::from_be_bytes([port[0], port[1]])))
+    };
+    Some((addr(&p[12..16], &tcp[0..2]), addr(&p[16..20], &tcp[2..4])))
+}
+
+/// The RST|ACK a closed port sends back for an IPv4 SYN (RFC 9293 3.10.7.1): sequence 0,
+/// acknowledging the SYN.
+fn reset(p: &[u8]) -> Option<Vec<u8>> {
+    syn(p)?;
+    let ihl = usize::from(p[0] & 0x0f) * 4;
+    let tcp = &p[ihl..];
+    let seq = u32::from_be_bytes([tcp[4], tcp[5], tcp[6], tcp[7]]);
+    let mut r = vec![0u8; 40];
+    r[0] = 0x45;
+    r[2..4].copy_from_slice(&40u16.to_be_bytes());
+    r[8] = 64; // TTL
+    r[9] = 6; // TCP
+    r[12..16].copy_from_slice(&p[16..20]); // from the address it was sent to
+    r[16..20].copy_from_slice(&p[12..16]);
+    let c = checksum(&r[..20], 0);
+    r[10..12].copy_from_slice(&c.to_be_bytes());
+    r[20..22].copy_from_slice(&tcp[2..4]); // ports swapped
+    r[22..24].copy_from_slice(&tcp[0..2]);
+    r[28..32].copy_from_slice(&seq.wrapping_add(1).to_be_bytes());
+    r[32] = 5 << 4; // data offset: 20 bytes
+    r[33] = 0x14; // RST | ACK
+    // the pseudo-header: addresses, protocol, TCP length
+    let pseudo = [&r[12..20], &[0, 6], &20u16.to_be_bytes()[..]].concat();
+    let c = checksum(&r[20..], sum(&pseudo));
+    r[36..38].copy_from_slice(&c.to_be_bytes());
+    Some(r)
+}
+
+fn sum(b: &[u8]) -> u32 {
+    b.chunks(2).map(|c| u32::from(u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)]))).sum()
+}
+
+/// The Internet checksum of `b`, starting from `start`.
+fn checksum(b: &[u8], start: u32) -> u16 {
+    let mut s = start + sum(b);
+    while s > 0xffff {
+        s = (s & 0xffff) + (s >> 16);
+    }
+    !(s as u16)
 }
 
 /// Opens an existing Linux TUN by name, as its owner.
@@ -220,6 +332,47 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let e = receive(&helper(&dir, true)).err().unwrap();
         assert!(e.to_string().contains("said \"refused\""), "{e}");
+    }
+
+    /// A SYN from 198.19.0.1:50000 to 198.19.0.7:443, sequence 1000, with a TCP option.
+    fn a_syn() -> Vec<u8> {
+        let mut p = vec![0x45, 0, 0, 44, 0, 0, 0x40, 0, 64, 6, 0, 0, 198, 19, 0, 1, 198, 19, 0, 7];
+        let c = checksum(&p, 0);
+        p[10..12].copy_from_slice(&c.to_be_bytes());
+        p.extend_from_slice(&50000u16.to_be_bytes());
+        p.extend_from_slice(&443u16.to_be_bytes());
+        p.extend_from_slice(&1000u32.to_be_bytes());
+        p.extend_from_slice(&[0, 0, 0, 0, 0x60, 0x02, 0xff, 0xff, 0, 0, 0, 0, 2, 4, 5, 0xb4]);
+        p
+    }
+
+    #[test]
+    fn a_syn_is_known_by_its_flags_and_addresses() {
+        let p = a_syn();
+        assert_eq!(syn(&p), Some(("198.19.0.1:50000".parse().unwrap(), "198.19.0.7:443".parse().unwrap())));
+        let mut ack = p.clone();
+        ack[33] = 0x12; // SYN-ACK
+        assert_eq!(syn(&ack), None);
+        ack[33] = 0x10; // ACK
+        assert_eq!(syn(&ack), None);
+        assert_eq!(syn(&p[..30]), None);
+        assert_eq!(syn(&[0x60; 60]), None); // IPv6
+    }
+
+    #[test]
+    fn a_refused_syn_gets_a_reset_that_checks_out() {
+        let r = reset(&a_syn()).unwrap();
+        assert_eq!(r.len(), 40);
+        assert_eq!(checksum(&r[..20], 0), 0, "IP header checksum");
+        let pseudo = [&r[12..20], &[0, 6], &20u16.to_be_bytes()[..]].concat();
+        assert_eq!(checksum(&r[20..], sum(&pseudo)), 0, "TCP checksum");
+        assert_eq!(&r[12..16], &[198, 19, 0, 7]);
+        assert_eq!(&r[16..20], &[198, 19, 0, 1]);
+        assert_eq!(u16::from_be_bytes([r[20], r[21]]), 443);
+        assert_eq!(u16::from_be_bytes([r[22], r[23]]), 50000);
+        assert_eq!(u32::from_be_bytes([r[24], r[25], r[26], r[27]]), 0);
+        assert_eq!(u32::from_be_bytes([r[28], r[29], r[30], r[31]]), 1001);
+        assert_eq!(r[33], 0x14);
     }
 
     #[cfg(not(target_os = "linux"))]
