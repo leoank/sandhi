@@ -1,0 +1,40 @@
+== host
+Thu Dec 10 22:15:44 UTC 2026
+rev 31e076058cb4977780649c24dad86515b977f6ba, identity sandhi-exp-lgspark1-27968
+Linux lgspark1.lmb.internal 7.0.0-1019-nvidia #19~24.04.2-Ubuntu SMP PREEMPT_DYNAMIC Sun Sep  6 18:35:11 UTC 2 aarch64 aarch64 aarch64 GNU/Linux
+== build sandhi at 31e076058cb4977780649c24dad86515b977f6ba inside lgspark1's home
+built in 79.99 s: /nix/store/kv4pdxpvr1vf64x0q29dh85yn96n4cgx-sandhi-0.1.0/bin/sandhi
+RESULT build_s=80.03
+== start
+ready after 1.26 s (from the ssh that started it)
+RESULT ready_s=1.26
+  | 2026-12-10T22:17:07.050149Z  INFO sandhi::daemon: listening socket=/ssd/kumar/sandhi-exp-re6wcn/sandhi.sock
+  | 2026-12-10T22:17:07.050198Z  INFO sandhi::daemon: answering DNS dns=127.0.0.1:53153
+  | 2026/12/10 22:17:07 tsnet running state path /ssd/kumar/sandhi-exp-re6wcn/state/leoank/tailscaled.state
+  | 2026/12/10 22:17:07 tsnet starting with hostname "sandhi-exp-lgspark1-27968", varRoot "/ssd/kumar/sandhi-exp-re6wcn/state/leoank"
+  | 2026/12/10 22:17:07 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+  | 2026/12/10 22:17:07 AuthLoop: state is Starting; done
+  | 2026-12-10T22:17:07.664490Z  INFO sandhi_tailnet: on the tailnet tailnet=leoank hostname=sandhi-exp-lgspark1-27968 ips=100.118.240.15,fd7a:115c:a1e0::7c3a:f011
+  | 2026-12-10T22:17:07.665269Z  INFO sandhi::daemon: forwarding backend=leoank port=22 to=127.0.0.1:22
+  | 2026-12-10T22:17:07.665294Z  INFO sandhi::daemon: ready backend=leoank addresses=100.118.240.15,fd7a:115c:a1e0::7c3a:f011
+  status: leoank tailnet ready 100.118.240.15,fd7a:115c:a1e0::7c3a:f011 38 peers (16 online) forwards 22->127.0.0.1:22
+== from lgspark1 out: ghost001's sshd through sandhi connect
+banner: SSH-2.0-OpenSSH_10.6 (0.88 s, with the launcher)
+RESULT out_banner=yes
+== from rogue in: lgspark1's sshd by name
+rogue resolves 198.19.227.40
+banner through rogue's TUN: 
+RESULT tun_banner=no
+ssh login: lgspark1.lmb.internal (0.47 s)
+RESULT login=yes
+256 MiB through sandhi:  268435456 bytes in 96.40 s
+RESULT sandhi_MiBps=2.7
+256 MiB over the LMB network directly:  268435456 bytes in 28.09 s
+RESULT direct_MiBps=9.1
+== the DNS port and the end
+  | 2026-12-10T22:17:07.050198Z  INFO sandhi::daemon: answering DNS dns=127.0.0.1:53153
+  | 2026-12-10T22:17:19.821906Z  INFO sandhi::daemon: inbound backend=leoank port=22 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:22
+  | 2026-12-10T22:17:20.330523Z  INFO sandhi::daemon: inbound backend=leoank port=22 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:22
+  | stopped
+  ls: cannot access '/ssd/kumar/sandhi-exp-re6wcn': No such file or directory
+===RESULT=== build_s=80.03 ready_s=1.26 out_banner=yes tun_banner=no login=yes sandhi_MiBps=2.7 direct_MiBps=9.1 
