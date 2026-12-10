@@ -1,0 +1,59 @@
+== host
+Linux ghost001 6.18.56 #1-NixOS SMP PREEMPT Sun Oct 11 13:26:12 UTC 2026 aarch64 GNU/Linux
+Thu Dec 10 01:36:10 AM UTC 2026
+systemd 260 (260.5)
+== nocarrier-standin
+1796866584.27 [stand-in] on 127.0.0.1:53153
+  link: sandhiexp0       DOWN           <NO-CARRIER,POINTOPOINT,MULTICAST,NOARP,UP> 
+  | Link 10 (sandhiexp0)
+  |     Current Scopes: none
+  |          Protocols: -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+  | Current DNS Server: 127.0.0.1:53153
+  |        DNS Servers: 127.0.0.1:53153
+  |         DNS Domain: ~sandhi-exp-rd.ts.net
+  |      Default Route: no
+RESULT nocarrier-standin 0.07 s: n74988589.sandhi-exp-rd.ts.net -> gaierror [Errno -2] Name or service not known
+RESULT nocarrier-standin 0.06 s: n178219597.sandhi-exp-rd.ts.net -> gaierror [Errno -2] Name or service not known
+RESULT nocarrier-standin 0.06 s: n2365228796.sandhi-exp-rd.ts.net -> gaierror [Errno -2] Name or service not known
+== carrier-standin
+1796866585.04 [hold] holding sandhiexp0
+  link: sandhiexp0       UP             <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> 
+  | Link 10 (sandhiexp0)
+  |     Current Scopes: DNS
+  |          Protocols: -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+  | Current DNS Server: 127.0.0.1:53153
+  |        DNS Servers: 127.0.0.1:53153
+  |         DNS Domain: ~sandhi-exp-rd.ts.net
+  |      Default Route: no
+1796866587.07 [stand-in] n88817550.sandhi-exp-rd.ts.net type 1
+1796866587.07 [stand-in] n88817550.sandhi-exp-rd.ts.net type 1
+RESULT carrier-standin 0.01 s: n88817550.sandhi-exp-rd.ts.net -> 198.19.0.9
+1796866587.10 [stand-in] n2434313658.sandhi-exp-rd.ts.net type 1
+RESULT carrier-standin 0.01 s: n2434313658.sandhi-exp-rd.ts.net -> 198.19.0.9
+1796866587.13 [stand-in] n625225088.sandhi-exp-rd.ts.net type 1
+RESULT carrier-standin 0.01 s: n625225088.sandhi-exp-rd.ts.net -> 198.19.0.9
+== carrier-nothing
+  link: sandhiexp0       UP             <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> 
+  | Link 10 (sandhiexp0)
+  |     Current Scopes: DNS
+  |          Protocols: -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+  | Current DNS Server: 127.0.0.1:53153
+  |        DNS Servers: 127.0.0.1:53153
+  |         DNS Domain: ~sandhi-exp-rd.ts.net
+  |      Default Route: no
+RESULT carrier-nothing 0.01 s: n318823926.sandhi-exp-rd.ts.net -> gaierror [Errno -2] Name or service not known
+RESULT carrier-nothing 0.01 s: n2557430276.sandhi-exp-rd.ts.net -> gaierror [Errno -2] Name or service not known
+RESULT carrier-nothing 0.01 s: n1885411259.sandhi-exp-rd.ts.net -> gaierror [Errno -2] Name or service not known
+== nocarrier-nothing
+  link: sandhiexp0       DOWN           <NO-CARRIER,POINTOPOINT,MULTICAST,NOARP,UP> 
+  | Link 10 (sandhiexp0)
+  |     Current Scopes: none
+  |          Protocols: -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+  | Current DNS Server: 127.0.0.1:53153
+  |        DNS Servers: 127.0.0.1:53153
+  |         DNS Domain: ~sandhi-exp-rd.ts.net
+  |      Default Route: no
+RESULT nocarrier-nothing 0.06 s: n1493830478.sandhi-exp-rd.ts.net -> gaierror [Errno -2] Name or service not known
+RESULT nocarrier-nothing 0.06 s: n2598719874.sandhi-exp-rd.ts.net -> gaierror [Errno -2] Name or service not known
+RESULT nocarrier-nothing 0.07 s: n263315942.sandhi-exp-rd.ts.net -> gaierror [Errno -2] Name or service not known
+===RESULT=== see the RESULT lines

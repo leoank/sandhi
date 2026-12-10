@@ -85,3 +85,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261207-rpp57b]] Does tailscale_close end a hung tailscale_up, so one backend can start again from the same state in the same process?
 - [[EXP-20261208-08hnzq]] With its resolver file loaded, how fast does a lookup fail on rogue when the port answers SERVFAIL, REFUSED, or nothing?
 - [[EXP-20261209-psg601]] Does a DNS entry in configd's dynamic store route a domain to 127.0.0.1 and a port within seconds, where an /etc/resolver file with a HUP does not?
+- [[EXP-20261209-t1k2k8]] Does systemd-resolved send a domain to 127.0.0.1 and a port through sandhi0's link DNS, with and without a process holding the TUN?
