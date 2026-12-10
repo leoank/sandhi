@@ -25,7 +25,9 @@ NetworkManager, without resolved until neusis turns it on there (the owner, 2026
   at priority 5260 (ahead of tailscaled's 5270), DNS `127.0.0.1:<dnsPort>` and `~<domain>`
   for each domain; no IPv6 link-local, LLMNR or mDNS on it, configured without a carrier,
   not required for online. networkd is enabled for this link alone where the machine uses
-  something else; NetworkManager, when on, is told to leave `sandhi0` alone. resolved must
+  something else; NetworkManager, when on, is told to leave `sandhi0` alone, and networkd's
+  wait-online is turned off there (it has no link it may wait for, and failed curiosity's
+  switch after 120 s on 2026-12-10). resolved must
   be on: an assertion says so.
 - darwin: a `KeepAlive` launchd daemon runs `sandhi-helper` with `--user`, each
   `--domain`, `--dns-port` and `--socket` (default `/var/run/sandhi-helper.sock`).

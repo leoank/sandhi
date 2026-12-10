@@ -79,5 +79,12 @@ in
     networking.networkmanager.unmanaged = lib.mkIf config.networking.networkmanager.enable [
       "interface-name:${dev}"
     ];
+    # Where NetworkManager runs the real links, networkd manages sandhi0 alone, which is not
+    # required for online: its wait-online would have nothing to wait for and fail after 120 s,
+    # failing every switch (seen on curiosity, 2026-12-10). NetworkManager's own wait-online
+    # still orders network-online.target.
+    systemd.network.wait-online.enable = lib.mkIf (
+      config.networking.networkmanager.enable && !config.networking.useNetworkd
+    ) (lib.mkDefault false);
   };
 }

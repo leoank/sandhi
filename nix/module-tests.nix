@@ -239,8 +239,22 @@ let
       expected = [ ];
     };
     test-nixos-networkmanager-leaves-sandhi0-alone = {
-      expr = (nixos { networking.networkmanager.enable = true; }).networking.networkmanager.unmanaged;
-      expected = [ "interface-name:sandhi0" ];
+      expr =
+        let
+          c = nixos { networking.networkmanager.enable = true; };
+        in
+        {
+          inherit (c.networking.networkmanager) unmanaged;
+          waitOnline = c.systemd.network.wait-online.enable;
+        };
+      expected = {
+        unmanaged = [ "interface-name:sandhi0" ];
+        waitOnline = false;
+      };
+    };
+    test-nixos-networkd-machines-keep-wait-online = {
+      expr = (nixos { networking.useNetworkd = true; }).systemd.network.wait-online.enable;
+      expected = true;
     };
     test-nixos-needs-resolved = {
       expr = failing (nixos { services.resolved.enable = lib.mkForce false; });
