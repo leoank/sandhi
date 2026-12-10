@@ -4,8 +4,8 @@ type: phase
 schema_version: 1
 title: "Phase 2: DNS and a TUN for every TCP port"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
+status: active            # planned | active | done | abandoned
+since: cdd54677b132c86870eb056307eb9d5b26125b4c
 until: null               # the commit it finished at: yajna phase done
 created: 2026-11-21
 author: agent:claude
