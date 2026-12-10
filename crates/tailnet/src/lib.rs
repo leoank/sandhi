@@ -287,7 +287,7 @@ impl Tailnet {
         peer_in(&status, addr)
     }
 
-    /// The other machines on the tailnet, read from the identity's status now: 23 KB, 20 ms
+    /// The machines on the tailnet, this one too, read from its status now: 23 KB, 20 ms
     /// and 4 ms of CPU for 21 peers ([[EXP-20261129-32esk5]]). None until the control plane
     /// has sent the live netmap: a start from saved state is up before it, and may first
     /// show tsnet's cached netmap with no peers ([[EXP-20261207-k2fgfy]]).
@@ -364,15 +364,16 @@ fn peer_in(status: &serde_json::Value, addr: &str) -> Option<Peer> {
     })
 }
 
-/// The peers of a `tailscale_status_json` document that have a MagicDNS name, or None
-/// while the identity is not online: `Self.Online` turns true with the live netmap, and
-/// with the peers ([[EXP-20261207-k2fgfy]]).
+/// The nodes of a `tailscale_status_json` document that have a MagicDNS name, this identity
+/// among them (it can dial itself), or None while it is not online: `Self.Online` turns
+/// true with the live netmap, and with the peers ([[EXP-20261207-k2fgfy]]).
 fn nodes_in(status: &serde_json::Value) -> Option<Vec<Node>> {
     if status["Self"]["Online"] != serde_json::Value::Bool(true) {
         return None;
     }
     let peers = status["Peer"].as_object().into_iter().flat_map(|m| m.values());
-    peers
+    std::iter::once(&status["Self"])
+        .chain(peers)
         .filter_map(|p| {
             let name = p["DNSName"].as_str()?.trim_end_matches('.').to_ascii_lowercase();
             (!name.is_empty()).then(|| Node { name, online: p["Online"].as_bool().unwrap_or(false) })
@@ -444,7 +445,7 @@ mod tests {
     }
 
     #[test]
-    fn peers_are_listed_by_their_magicdns_names() {
+    fn nodes_are_listed_by_their_magicdns_names_self_too() {
         let status = json!({
             "Self": {"DNSName": "me.tail1234.ts.net.", "Online": true},
             "Peer": {
@@ -460,6 +461,7 @@ mod tests {
             nodes,
             [
                 Node { name: "ghost001.tail1234.ts.net".into(), online: true },
+                Node { name: "me.tail1234.ts.net".into(), online: true },
                 Node { name: "rogue.tail1234.ts.net".into(), online: false },
             ]
         );
