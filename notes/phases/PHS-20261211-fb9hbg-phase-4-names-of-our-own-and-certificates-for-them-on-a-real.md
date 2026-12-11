@@ -2,10 +2,10 @@
 id: PHS-20261211-fb9hbg
 type: phase
 schema_version: 1
-title: "Phase 4: names of our own, and certificates for them on a real domain"
+title: "Phase 4: names of our own"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
+status: active            # planned | active | done | abandoned
+since: 970274bcf6f45170c91c8a040bfeaef5328473d8       # the commit it started at: yajna phase start
 until: null               # the commit it finished at: yajna phase done
 created: 2026-12-11
 author: agent:claude
@@ -15,8 +15,8 @@ review: pending
 
 ## Goal
 Names of sandhi's own for every peer, that do not depend on which tailnet the system
-tailscaled is on, and, later, TLS certificates for them on a real domain, so HTTPS works
-under our names and not only under the MagicDNS ones.
+tailscaled is on. TLS certificates for them, so HTTPS works under our names too, moved to
+phase 5 ([[PHS-20261211-j1bdja]]) on 2026-12-11.
 
 Today sandhi answers only `<peer>.<tailnet>.ts.net` (ADR-0003). That keeps the peers' own
 Tailscale certificates valid, but the names are long and clash with the system
@@ -45,16 +45,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   today, as no machine's tailscaled is on leoank, and neusis does not say which tailnet each
   machine's tailscaled is on; when one moves, its system domains become `leoank.internal`
   alone
-- [ ] 4.4 Certificates of our own (the owner, 2026-12-11: "we'll implement a feature to
-  issue our own TLS certificates for services or machines in our sandhi mesh using a real
-  domain"; the owner has several domains to use). To design, with experiments first: names
-  under a subdomain of a real domain (`<peer>.<backend>.<sub>.<domain>`, answered by sandhi
-  and never published), certificates from a public ACME CA by the DNS-01 challenge (a TXT
-  record at the domain's DNS provider, so nothing has to be reachable from the internet),
-  per machine or per service, wildcard or not; who requests and renews them and where the
-  keys live (sandhi itself, or neusis with agenix); how a service on a peer gets its
-  certificate and key; and whether these names then replace `.internal`
-
 ## Notes
 Planned on 2026-12-11 after the question whether sandhi shadows leoank's MagicDNS
 ([[AGS-20261211-fa1512]]). Phase 3's 3.4 (ping) is still open.
+
+2026-12-11: 4.4, certificates of our own, moved to phase 5 as 5.1, by the owner's word
+([[AGS-20261211-j1bcqy]]). Started at `970274b`, the commit that planned it (set by hand,
+as the work began before `yajna phase start`).

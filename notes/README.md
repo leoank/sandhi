@@ -33,7 +33,9 @@ items with the rest.
 - [x] [[PHS-20261121-07gk4r]] Phase 1: connect and inbound, the end of tailnet switching
 - [x] [[PHS-20261121-07gkgk]] Phase 2: DNS and a TUN for every TCP port
 - [x] [[PHS-20261121-07gkvm]] Phase 3: UDP through the TUN
-- [ ] [[PHS-20261211-fb9hbg]] Phase 4: names of our own, and certificates for them on a real domain
+- [ ] [[PHS-20261211-fb9hbg]] Phase 4: names of our own
+- [ ] [[PHS-20261211-j1bdja]] Phase 5: L7 UX related features
+- [ ] [[PHS-20261211-j1bdwn]] Phase 6: the sandhi CLI, and later a TUI
 
 ## Open questions
 - How does neusis hand out auth keys for machines × tailnets without the hand-run rotation
