@@ -134,6 +134,12 @@ impl Backend for Fake {
         self.udp_listeners.lock().unwrap().insert(port, tx);
         Ok(rx)
     }
+    fn ping<'a>(&'a self, host: &'a str, _: Duration) -> BoxFuture<'a, io::Result<Option<Duration>>> {
+        Box::pin(async move {
+            self.dialled.lock().unwrap().push(format!("ping {host}"));
+            Ok(host.starts_with("ghost001.").then_some(Duration::from_millis(3)))
+        })
+    }
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async {
             Ok(Some(vec![
@@ -306,6 +312,29 @@ async fn a_udp_flow_to_a_peers_address_reaches_that_peer() {
     assert_eq!(&buf[..n], b"home:udp");
     assert_eq!(*r.home.dialled.lock().unwrap(), ["udp ghost001.tail1234.ts.net:60001"]);
     let e = r.daemon.open_addr_udp(([198, 19, 0, 9], 53).into()).await.err().unwrap();
+    assert!(e.to_string().contains("given to no peer"), "{e}");
+}
+
+#[tokio::test]
+async fn a_ping_to_a_peers_address_is_that_peers_ping_through_its_backend() {
+    let r = rig(vec![]).await;
+    let mut addrs = Vec::new();
+    for name in ["ghost001.tail1234.ts.net", "rogue.tail1234.ts.net"] {
+        for _ in 0..50 {
+            if let Lookup::Peer { addr, .. } = r.daemon.lookup(name).await {
+                addrs.push(addr);
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    }
+    assert_eq!(r.daemon.ping_addr(addrs[0]).await.unwrap(), Some(Duration::from_millis(3)));
+    assert_eq!(r.daemon.ping_addr(addrs[1]).await.unwrap(), None, "no answer");
+    assert_eq!(
+        *r.home.dialled.lock().unwrap(),
+        ["ping ghost001.tail1234.ts.net", "ping rogue.tail1234.ts.net"]
+    );
+    let e = r.daemon.ping_addr([198, 19, 0, 9].into()).await.err().unwrap();
     assert!(e.to_string().contains("given to no peer"), "{e}");
 }
 

@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 use std::io;
-use std::net::{IpAddr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
@@ -186,6 +186,15 @@ impl Daemon {
             .with_context(|| format!("dialling udp {host}:{} on {name}", addr.port()))
     }
 
+    /// Pings the peer DNS gave `ip` to, through that peer's backend: the round trip, or
+    /// None when it did not answer within [`PING_WAIT`]. An echo request the TUN front end
+    /// saw.
+    pub async fn ping_addr(&self, ip: Ipv4Addr) -> Result<Option<Duration>> {
+        let (name, host) = self.addresses.lookup(ip).ok_or_else(|| anyhow!("{ip} was given to no peer"))?;
+        let backend = self.ready(&name).await?;
+        backend.ping(&host, PING_WAIT).await.with_context(|| format!("pinging {host} on {name}"))
+    }
+
     /// What DNS should say about `name`. Only the backends' domains are answered: aliases
     /// (`<peer>.<backend>`) are not registered with the system's resolver.
     pub async fn lookup(&self, name: &str) -> Lookup {
@@ -316,6 +325,11 @@ async fn forward_udp(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound
 
 /// How long a UDP flow may go without a datagram either way before it is ended.
 pub const UDP_IDLE: Duration = Duration::from_secs(60);
+
+/// How long an echo request through the TUN waits for its peer's answer before it is let go
+/// unanswered, as a lost packet: the backend's ping would wait for an offline peer for as
+/// long as it is let ([[EXP-20261211-gns3e4]]).
+pub const PING_WAIT: Duration = Duration::from_secs(2);
 
 /// A UDP socket connected to `to`, from loopback when `to` is.
 async fn local_udp(to: &str) -> io::Result<UdpSocket> {

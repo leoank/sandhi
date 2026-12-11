@@ -53,6 +53,8 @@
               cp ${./nix/libtailscale-no-netmap-cache.go} sandhi_no_netmap_cache.go
               # udp connections keep their datagram boundaries ([[EXP-20261211-b9nsnw]])
               cp ${./nix/libtailscale-udp-datagrams.go} sandhi_udp_datagrams.go
+              # TsnetPing, tsnet's ping in process ([[EXP-20261211-gns3e4]])
+              cp ${./nix/libtailscale-ping.go} sandhi_ping.go
               substituteInPlace tailscale.go --replace-fail \
                 'func newConn(s *server, netConn net.Conn, connOut *C.int) error {' \
                 'func newConn(s *server, netConn net.Conn, connOut *C.int) error {

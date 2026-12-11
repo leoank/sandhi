@@ -9,6 +9,7 @@ pub mod tailnet;
 use std::future::Future;
 use std::io;
 use std::pin::Pin;
+use std::time::Duration;
 
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::mpsc;
@@ -64,6 +65,10 @@ pub trait Backend: Send + Sync {
 
     /// UDP from the network to this machine's `port`, one for each calling address.
     fn listen_udp(&self, port: u16) -> io::Result<mpsc::Receiver<InboundUdp>>;
+
+    /// Pings `host`, as the network names it, through the network: the round trip, or None
+    /// when no answer came within `wait`.
+    fn ping<'a>(&'a self, host: &'a str, wait: Duration) -> BoxFuture<'a, io::Result<Option<Duration>>>;
 
     /// The network's other machines, read now; None while the network has not told the
     /// dutavas yet, as after a start before the tailnet's netmap arrives.

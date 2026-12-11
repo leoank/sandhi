@@ -3,7 +3,9 @@
 //! [[EXP-20261207-kcqt92]]), and dialled through the backend of the peer DNS gave its
 //! destination address to. UDP the same way, a flow per (source, destination), each a UDP
 //! connection through the backend, ended after [`UDP_IDLE`] without a datagram either way
-//! (phase 3, [[EXP-20261211-bk7d7h]]).
+//! (phase 3, [[EXP-20261211-bk7d7h]]). An ICMP echo request to a peer's address is answered
+//! here, with an echo reply sent when the peer answers a ping through its backend, so `ping`
+//! shows the real round trip; nothing is sent when it does not (ADR-0011).
 //!
 //! The device is not sandhi's to make: on Linux neusis makes `sandhi0` owned by this user
 //! and sandhi opens it by name; on darwin a root helper makes a `utun` with its address and
@@ -100,6 +102,23 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
             // datagram), so fragments go no further: datagrams over the MTU are lost.
             if fragment(&packet) {
                 tracing::debug!(bytes = n, "dropped an IP fragment");
+                continue;
+            }
+            if let Some(to) = echo_request(&packet) {
+                let (d, writer) = (d.clone(), writer.clone());
+                tokio::spawn(async move {
+                    match d.ping_addr(to).await {
+                        Ok(Some(_)) => {
+                            if let Some(reply) = echo_reply(&packet)
+                                && let Err(e) = writer.send(&reply).await
+                            {
+                                tracing::debug!(error = %e, "writing an echo reply to the TUN");
+                            }
+                        }
+                        Ok(None) => tracing::debug!(%to, "no answer to a ping"),
+                        Err(e) => tracing::debug!(%to, error = %format!("{e:#}"), "ping refused"),
+                    }
+                });
                 continue;
             }
             if let Some((from, to)) = syn(&packet) {
@@ -281,6 +300,38 @@ async fn udp_flow(daemon: Arc<Daemon>, (from, to): FlowKey, mut rx: tokio::sync:
 /// Whether `p` is a fragment of an IPv4 packet: more fragments follow, or it is not the first.
 fn fragment(p: &[u8]) -> bool {
     p.len() >= 20 && p[0] >> 4 == 4 && u16::from_be_bytes([p[6], p[7]]) & 0x3fff != 0
+}
+
+/// The destination of an IPv4 ICMP echo request.
+fn echo_request(p: &[u8]) -> Option<Ipv4Addr> {
+    let ihl = usize::from(*p.first()? & 0x0f) * 4;
+    if p[0] >> 4 != 4 || p.get(9) != Some(&1) || ihl < 20 || p.len() < ihl + 8 || p[ihl] != 8 || p[ihl + 1] != 0 {
+        return None;
+    }
+    Some(Ipv4Addr::new(p[16], p[17], p[18], p[19]))
+}
+
+/// The echo reply to an IPv4 echo request (RFC 792): from the address it was sent to, its
+/// identifier, sequence number and data kept, the checksums made anew.
+fn echo_reply(p: &[u8]) -> Option<Vec<u8>> {
+    echo_request(p)?;
+    let ihl = usize::from(p[0] & 0x0f) * 4;
+    let len = usize::from(u16::from_be_bytes([p[2], p[3]]));
+    let mut r = p.get(..len)?.to_vec();
+    if len < ihl + 8 {
+        return None;
+    }
+    r[12..16].copy_from_slice(&p[16..20]);
+    r[16..20].copy_from_slice(&p[12..16]);
+    r[8] = 64; // TTL
+    r[10..12].fill(0);
+    let c = checksum(&r[..ihl], 0);
+    r[10..12].copy_from_slice(&c.to_be_bytes());
+    r[ihl] = 0; // echo reply
+    r[ihl + 2..ihl + 4].fill(0);
+    let c = checksum(&r[ihl..], 0);
+    r[ihl + 2..ihl + 4].copy_from_slice(&c.to_be_bytes());
+    Some(r)
 }
 
 /// The addresses of an IPv4 TCP SYN (not a SYN-ACK), from and to.
@@ -509,6 +560,46 @@ mod tests {
         assert_eq!(u32::from_be_bytes([r[24], r[25], r[26], r[27]]), 0);
         assert_eq!(u32::from_be_bytes([r[28], r[29], r[30], r[31]]), 1001);
         assert_eq!(r[33], 0x14);
+    }
+
+    /// An echo request from 198.19.0.1 to 198.19.0.7, identifier 0x1234, sequence 7, an
+    /// odd-length payload, and two bytes past its IP length (padding some links add).
+    fn an_echo_request() -> Vec<u8> {
+        let mut p = vec![0x45, 0, 0, 33, 0, 0, 0, 0, 64, 1, 0, 0, 198, 19, 0, 1, 198, 19, 0, 7];
+        let c = checksum(&p, 0);
+        p[10..12].copy_from_slice(&c.to_be_bytes());
+        let mut icmp = vec![8, 0, 0, 0, 0x12, 0x34, 0, 7, b'a', b'b', b'c', b'd', b'e'];
+        let c = checksum(&icmp, 0);
+        icmp[2..4].copy_from_slice(&c.to_be_bytes());
+        p.extend_from_slice(&icmp);
+        p.extend_from_slice(&[0, 0]);
+        p
+    }
+
+    #[test]
+    fn an_echo_request_is_known_by_its_type_and_destination() {
+        let p = an_echo_request();
+        assert_eq!(echo_request(&p), Some(Ipv4Addr::new(198, 19, 0, 7)));
+        let mut reply = p.clone();
+        reply[20] = 0; // an echo reply
+        assert_eq!(echo_request(&reply), None);
+        assert_eq!(echo_request(&a_syn()), None);
+        assert_eq!(echo_request(&p[..25]), None);
+        assert_eq!(echo_request(&[0x60; 60]), None); // IPv6
+    }
+
+    #[test]
+    fn an_echo_request_gets_a_reply_that_checks_out() {
+        let r = echo_reply(&an_echo_request()).unwrap();
+        assert_eq!(r.len(), 33, "cut to the IP length");
+        assert_eq!(checksum(&r[..20], 0), 0, "IP header checksum");
+        assert_eq!(checksum(&r[20..], 0), 0, "ICMP checksum");
+        assert_eq!(&r[12..16], &[198, 19, 0, 7]);
+        assert_eq!(&r[16..20], &[198, 19, 0, 1]);
+        assert_eq!(r[9], 1);
+        assert_eq!(r[20], 0, "echo reply");
+        assert_eq!(&r[24..], &[0x12, 0x34, 0, 7, b'a', b'b', b'c', b'd', b'e']);
+        assert_eq!(echo_reply(&a_syn()), None);
     }
 
     #[cfg(not(target_os = "linux"))]

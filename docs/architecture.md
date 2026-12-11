@@ -57,7 +57,9 @@ flowchart LR
   destination address was given to (phase 2, ADR-0008). A new TCP flow's SYN is held while
   the peer is dialled, and a refused one gets a RST. UDP (phase 3) is a flow per (source,
   destination), each a UDP connection through the backend, ended after 60 s idle; IP
-  fragments are dropped before the stack, which does not reassemble them. The device and its route are made by
+  fragments are dropped before the stack, which does not reassemble them. An ICMP echo
+  request to a peer's address is answered with an echo reply once the peer answers a ping
+  through its backend, within 2 s, and not at all otherwise (ADR-0011). The device and its route are made by
   neusis on Linux and by a root helper on darwin, which hands the descriptor over.
 - `homeModules.sandhi` (`nix/module.nix`) runs `sandhi up` as a launchd agent or systemd
   user service, with the config rendered from its options and installed at the clients'
@@ -73,7 +75,8 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
 ## Stack
 - Rust 2024, tokio (ADR-0002); hickory-proto for DNS messages.
 - `crates/tailnet` (`sandhi-tailnet`): libtailscale's C API declared by hand; libtailscale
-  `ac7ed43` built by the flake as a static archive (ADR-0002).
+  `ac7ed43` built by the flake as a static archive (ADR-0002), patched: its netmap cache
+  off, UDP on datagram socketpairs, and `TsnetPing` added (ADR-0011).
 - Nix flake: the dev shell, `checks.workspace` (cargo build and test), `checks.module` (the
   home-manager, NixOS and darwin modules, ADR-0006, ADR-0010), `checks.notebook`;
   `homeModules.sandhi`, `nixosModules.sandhi`, `darwinModules.sandhi`.
@@ -86,7 +89,8 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
   https://<peer>.<tailnet>.ts.net` with its real certificate and an arbitrary port to a peer,
   with no proxy settings.
 - Phase 3: UDP through the TUN, and UDP forwards (`protocol = "udp"`). Check: mosh to a peer
-  (`mosh -p 60001 --experimental-remote-ip=local`, the peer forwarding 60001/udp).
+  (`mosh -p 60001 --experimental-remote-ip=local`, the peer forwarding 60001/udp), and
+  `ping` to a peer's name.
 
 ## Open questions
 - Auth keys for machines × tailnets, without hand rotation.

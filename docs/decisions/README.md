@@ -15,6 +15,7 @@ and never renumbered. A decision that changes an earlier one supersedes it; both
 | [ADR-0008](ADR-0008-a-tun-for-every-port-and-no-loopback-listeners.md) | A TUN on `198.19.0.0/16` for every port, made by neusis on Linux and a root helper on darwin; no loopback listeners | accepted |
 | [ADR-0009](ADR-0009-a-darwin-root-helper-owns-the-utun-and-the-resolver-files.md) | On darwin a small root helper hands each start a `utun` and owns the resolver files, within limits root sets | proposed |
 | [ADR-0010](ADR-0010-system-modules-here-make-the-tun-route-and-dns-routing.md) | NixOS and nix-darwin modules here set up what sandhi needs from root: `sandhi0`, its route, rule and resolved domains; the helper's launchd daemon | proposed |
+| [ADR-0011](ADR-0011-ping-through-the-tun-is-answered-after-a-real-ping-in-process.md) | an ICMP echo through the TUN is answered after a real ping of the peer, tsnet's ping called in process through a function the libtailscale patch adds | proposed |
 
 Each record:
 

@@ -158,6 +158,10 @@ impl Backend for TailnetBackend {
         Ok(rx)
     }
 
+    fn ping<'a>(&'a self, host: &'a str, wait: Duration) -> BoxFuture<'a, io::Result<Option<Duration>>> {
+        Box::pin(self.tailnet.ping(host, wait))
+    }
+
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async move {
             let nodes = self.tailnet.peers().await.map_err(|e| io::Error::other(format!("{e:#}")))?;

@@ -56,6 +56,9 @@ impl Backend for Fake {
     fn listen_udp(&self, _: u16) -> io::Result<mpsc::Receiver<InboundUdp>> {
         Err(io::Error::other("no listening here"))
     }
+    fn ping<'a>(&'a self, _: &'a str, _: Duration) -> BoxFuture<'a, io::Result<Option<Duration>>> {
+        Box::pin(async { Err(io::Error::other("no pinging here")) })
+    }
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async {
             self.reads.fetch_add(1, Ordering::SeqCst);

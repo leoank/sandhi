@@ -299,6 +299,22 @@ impl Tailnet {
             .map_err(|e| io::Error::other(format!("{e:#}")))
     }
 
+    /// Pings the machine named `host` (its MagicDNS name) by ICMP through the tunnel: the
+    /// round trip, or None when no answer came within `wait`; an error when the status does
+    /// not name `host`. tsnet's ping waits for an offline peer as long as it is let
+    /// ([[EXP-20261211-gns3e4]]), so `wait` bounds it.
+    pub async fn ping(self: &Arc<Self>, host: &str, wait: std::time::Duration) -> io::Result<Option<std::time::Duration>> {
+        let me = self.clone();
+        let host = host.to_string();
+        tokio::task::spawn_blocking(move || {
+            let status = me.sd.status().map_err(|e| io::Error::other(format!("{e:#}")))?;
+            let ip = ip_of(&status, &host).ok_or_else(|| io::Error::other(format!("{host} is not on the tailnet")))?;
+            me.sd.ping(&ip, wait).map_err(|e| io::Error::other(format!("{e:#}")))
+        })
+        .await
+        .map_err(io::Error::other)?
+    }
+
     /// Who holds `addr` on this tailnet, or None when the status does not name it.
     pub async fn whois(self: &Arc<Self>, addr: &str) -> Option<Peer> {
         let me = self.clone();
@@ -433,6 +449,16 @@ fn peer_in(status: &serde_json::Value, addr: &str) -> Option<Peer> {
 /// The nodes of a `tailscale_status_json` document that have a MagicDNS name, this identity
 /// among them (it can dial itself), or None while it is not online: `Self.Online` turns
 /// true with the live netmap, and with the peers ([[EXP-20261207-k2fgfy]]).
+/// The IPv4 tailnet address of the machine named `host` (its MagicDNS name, without the
+/// final dot), this one too, as [`nodes_in`] lists it.
+fn ip_of(status: &serde_json::Value, host: &str) -> Option<String> {
+    let peers = status["Peer"].as_object().into_iter().flat_map(|m| m.values());
+    let peer = std::iter::once(&status["Self"]).chain(peers).find(|p| {
+        p["DNSName"].as_str().is_some_and(|n| n.trim_end_matches('.').eq_ignore_ascii_case(host))
+    })?;
+    peer["TailscaleIPs"].as_array()?.iter().filter_map(|i| i.as_str()).find(|i| i.contains('.')).map(str::to_string)
+}
+
 fn nodes_in(status: &serde_json::Value) -> Option<Vec<Node>> {
     if status["Self"]["Online"] != serde_json::Value::Bool(true) {
         return None;
@@ -532,6 +558,21 @@ mod tests {
             ]
         );
         assert_eq!(nodes_in(&json!({"Self": {"Online": true}, "Peer": null})), Some(vec![]));
+    }
+
+    #[test]
+    fn a_machine_is_pinged_at_its_ipv4_address_found_by_name() {
+        let status = json!({
+            "Self": {"DNSName": "me.tail1234.ts.net.", "TailscaleIPs": ["100.1.1.1", "fd7a::9"]},
+            "Peer": {
+                "nodekey:a": {"DNSName": "Ghost001.tail1234.ts.net.", "TailscaleIPs": ["fd7a::1", "100.2.2.2"]},
+                "nodekey:b": {"DNSName": "v6only.tail1234.ts.net.", "TailscaleIPs": ["fd7a::3"]}
+            }
+        });
+        assert_eq!(ip_of(&status, "ghost001.tail1234.ts.net").as_deref(), Some("100.2.2.2"));
+        assert_eq!(ip_of(&status, "me.tail1234.ts.net").as_deref(), Some("100.1.1.1"));
+        assert_eq!(ip_of(&status, "v6only.tail1234.ts.net"), None);
+        assert_eq!(ip_of(&status, "nobody.tail1234.ts.net"), None);
     }
 
     #[test]
