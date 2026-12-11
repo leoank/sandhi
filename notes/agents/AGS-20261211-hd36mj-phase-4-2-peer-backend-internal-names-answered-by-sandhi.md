@@ -8,10 +8,10 @@ harness: claude-code
 session_id: 7331c2dd-e734-4411-a648-31837e8a8ebf
 host: rogue
 started: 2026-12-11T15:50+00:00
-finished: null
+finished: 2026-12-11T16:00+00:00
 created_entities: [RUN-20261211-hdvw4g]
 edited_entities: [EXP-20261211-fa152n]
-outcome: pending          # done | failed | aborted | pending
+outcome: done             # done | failed | aborted | pending
 created: 2026-12-11
 author: agent:claude
 ---
@@ -30,4 +30,6 @@ Phase 4's 4.2: sandhi answers `<peer>.<backend>.internal` beside the tailnet's n
 - Decided without asking: the zone is `<backend>.internal` for every backend, not
   configurable; a name there is one label; the zone's routing is the system modules'
   `domains` in neusis, not the backend's.
-- Left for the owner: commit, then neusis adds `leoank.internal` to the system domains.
+- The owner said yes: committed and pushed (`116935c`, `d1d6e46`); neusis `5cfbb8b` routes
+  `leoank.internal` where the TUN is, with the input to `d1d6e46`, pushed to main and every
+  testing branch (`d14fa8b`). 4.2 ticked.
