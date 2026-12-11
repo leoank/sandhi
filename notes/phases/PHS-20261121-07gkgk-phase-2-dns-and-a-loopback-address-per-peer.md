@@ -4,9 +4,9 @@ type: phase
 schema_version: 1
 title: "Phase 2: DNS and a TUN for every TCP port"
 project: PRJ-0001
-status: active            # planned | active | done | abandoned
+status: done
 since: cdd54677b132c86870eb056307eb9d5b26125b4c
-until: null               # the commit it finished at: yajna phase done
+until: 4a2b43f84edcdc872ca42b3e174d7b7011449c25
 created: 2026-11-21
 author: agent:claude
 review: pending
@@ -117,3 +117,9 @@ done ones. The project page's *Progress* lists this phase on one line.
   tests pass and the three systems build. Not yet switched: the owner's rebuilds.
 
 ## Notes
+Closed by the owner on 2026-12-11. Shown live on 2026-12-10, after the switches of rogue and
+ghost001: names resolve both ways through sandhi's DNS, ssh and an arbitrary port (nitya's
+7300) through the TUN, a refused port refused at once, a restart on rogue given a new utun.
+Not shown: the goal's `curl https://…` with a real certificate, as no leoank peer serves
+HTTPS yet (the saarthi admin UI's HTTPS is on runxi). Seen and left open: a fresh tsnet
+start's first connection to a peer can take 10 to 21 s.

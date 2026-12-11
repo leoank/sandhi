@@ -30,8 +30,8 @@ The project's phases, one line each, ticked when the phase is done; each phase's
 its goal and its own checklist. `yajna new phase` adds one; `yajna tasks` lists the open
 items with the rest.
 - [x] [[PHS-20261121-07gk9n]] Phase 0: the tailnet crate and the design
-- [ ] [[PHS-20261121-07gk4r]] Phase 1: connect and inbound, the end of tailnet switching
-- [ ] [[PHS-20261121-07gkgk]] Phase 2: DNS and a TUN for every TCP port
+- [x] [[PHS-20261121-07gk4r]] Phase 1: connect and inbound, the end of tailnet switching
+- [x] [[PHS-20261121-07gkgk]] Phase 2: DNS and a TUN for every TCP port
 - [ ] [[PHS-20261121-07gkvm]] Phase 3: UDP through the TUN
 
 ## Open questions

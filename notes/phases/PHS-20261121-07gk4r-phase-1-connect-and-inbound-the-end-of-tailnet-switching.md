@@ -4,9 +4,9 @@ type: phase
 schema_version: 1
 title: "Phase 1: connect and inbound, the end of tailnet switching"
 project: PRJ-0001
-status: active
+status: done
 since: 72b0907b4b4d1a01cb537c1d2f575d72c46c3a54
-until: null               # the commit it finished at: yajna phase done
+until: 4a2b43f84edcdc872ca42b3e174d7b7011449c25
 created: 2026-11-21
 author: agent:claude
 tags: []
@@ -41,7 +41,11 @@ done ones. The project page's *Progress* lists this phase on one line.
   ([[EXP-20261127-hsprp3]]); curiosity's identity kept on SPARKDATA (neusis ADR-0023,
   [[EXP-20261127-j1rwdg]]); `sandhi up` exits on SIGTERM with a stuck join
   ([[EXP-20261127-jwk3y3]])
-- [ ] 1.7 curiosity keeps `sandhi-curiosity` across a reboot on an ISO built with neusis
+- [x] 1.7 curiosity keeps `sandhi-curiosity` across a reboot on an ISO built with neusis
   ADR-0023
+  Done in neusis: its curiosity phase (PHS-20261202-s78bb9) ticks the live disk whose host
+  key and sandhi identity come from SPARKDATA; curiosity was then installed on its disk
+  (neusis ADR-0024), where `/var/lib/sandhi-ank` persists, and has run `sandhi-curiosity`
+  since. No sandhi run recorded the reboot itself. Closed by the owner, 2026-12-11.
 
 ## Notes
