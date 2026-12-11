@@ -32,7 +32,7 @@ items with the rest.
 - [x] [[PHS-20261121-07gk9n]] Phase 0: the tailnet crate and the design
 - [x] [[PHS-20261121-07gk4r]] Phase 1: connect and inbound, the end of tailnet switching
 - [x] [[PHS-20261121-07gkgk]] Phase 2: DNS and a TUN for every TCP port
-- [ ] [[PHS-20261121-07gkvm]] Phase 3: UDP through the TUN
+- [x] [[PHS-20261121-07gkvm]] Phase 3: UDP through the TUN
 - [ ] [[PHS-20261211-fb9hbg]] Phase 4: names of our own, and certificates for them on a real domain
 
 ## Open questions

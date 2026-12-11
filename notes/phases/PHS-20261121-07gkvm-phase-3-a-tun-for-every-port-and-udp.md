@@ -4,9 +4,9 @@ type: phase
 schema_version: 1
 title: "Phase 3: UDP through the TUN"
 project: PRJ-0001
-status: active
+status: done
 since: 4a2b43f84edcdc872ca42b3e174d7b7011449c25
-until: null               # the commit it finished at: yajna phase done
+until: 18ea93153334cb8e1a4b781555900293d8efe4b7
 created: 2026-11-21
 author: agent:claude
 review: pending
