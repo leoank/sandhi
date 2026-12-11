@@ -61,20 +61,20 @@ impl Server {
     }
 
     /// A TCP listener on the tailnet; accept on it with [`accept`].
-    pub fn listen(self, addr: &str) -> Result<RawFd> {
+    pub fn listen(self, network: &str, addr: &str) -> Result<RawFd> {
         let mut l = -1;
         self.check(
-            unsafe { tailscale_listen(self.0, c("tcp")?.as_ptr(), c(addr)?.as_ptr(), &mut l) },
+            unsafe { tailscale_listen(self.0, c(network)?.as_ptr(), c(addr)?.as_ptr(), &mut l) },
             "listen",
         )?;
         Ok(l)
     }
 
-    /// A TCP connection to `host:port` on the tailnet. Blocks.
-    pub fn dial(self, addr: &str) -> Result<OwnedFd> {
+    /// A `network` ("tcp", "udp") connection to `host:port` on the tailnet. Blocks.
+    pub fn dial(self, network: &str, addr: &str) -> Result<OwnedFd> {
         let mut conn = -1;
         self.check(
-            unsafe { tailscale_dial(self.0, c("tcp")?.as_ptr(), c(addr)?.as_ptr(), &mut conn) },
+            unsafe { tailscale_dial(self.0, c(network)?.as_ptr(), c(addr)?.as_ptr(), &mut conn) },
             "dial",
         )?;
         Ok(unsafe { OwnedFd::from_raw_fd(conn) })

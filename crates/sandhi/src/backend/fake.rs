@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use tokio::sync::mpsc;
 
-use super::{Backend, BoxFuture, BoxIo, Inbound, Peer};
+use super::{Backend, BoxDatagrams, BoxFuture, BoxIo, Inbound, InboundUdp, Peer};
 
 /// What a read of the peers gives.
 #[derive(Clone)]
@@ -48,6 +48,12 @@ impl Backend for Fake {
         Box::pin(async { Err(io::Error::other("no dialling here")) })
     }
     fn listen(&self, _: u16) -> io::Result<mpsc::Receiver<Inbound>> {
+        Err(io::Error::other("no listening here"))
+    }
+    fn dial_udp<'a>(&'a self, _: &'a str, _: u16) -> BoxFuture<'a, io::Result<BoxDatagrams>> {
+        Box::pin(async { Err(io::Error::other("no dialling here")) })
+    }
+    fn listen_udp(&self, _: u16) -> io::Result<mpsc::Receiver<InboundUdp>> {
         Err(io::Error::other("no listening here"))
     }
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {

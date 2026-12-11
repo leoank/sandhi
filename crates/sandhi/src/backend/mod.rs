@@ -20,6 +20,22 @@ pub type BoxIo = Box<dyn Io>;
 
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
+/// UDP to or from one address on the network, a datagram per call. Dropping it ends the
+/// connection.
+pub trait Datagrams: Send + Sync {
+    fn send<'a>(&'a self, b: &'a [u8]) -> BoxFuture<'a, io::Result<usize>>;
+    /// One datagram into `b`; 0 when the other side has ended the connection.
+    fn recv<'a>(&'a self, b: &'a mut [u8]) -> BoxFuture<'a, io::Result<usize>>;
+}
+pub type BoxDatagrams = Box<dyn Datagrams>;
+
+/// UDP from a peer's address to this machine.
+pub struct InboundUdp {
+    pub io: BoxDatagrams,
+    /// Who is calling, as the network names them, for the log.
+    pub caller: String,
+}
+
 /// A connection from a peer to this machine.
 pub struct Inbound {
     pub io: BoxIo,
@@ -42,6 +58,12 @@ pub trait Backend: Send + Sync {
     /// Connections from the network to this machine's `port`, until the receiver is
     /// dropped or listening fails.
     fn listen(&self, port: u16) -> io::Result<mpsc::Receiver<Inbound>>;
+
+    /// UDP to `host:port`, `host` as the network names it.
+    fn dial_udp<'a>(&'a self, host: &'a str, port: u16) -> BoxFuture<'a, io::Result<BoxDatagrams>>;
+
+    /// UDP from the network to this machine's `port`, one for each calling address.
+    fn listen_udp(&self, port: u16) -> io::Result<mpsc::Receiver<InboundUdp>>;
 
     /// The network's other machines, read now; None while the network has not told the
     /// dutavas yet, as after a start before the tailnet's netmap arrives.

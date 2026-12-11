@@ -76,6 +76,11 @@ let
             port = 22;
             to = "127.0.0.1:22";
           }
+          {
+            port = 60001;
+            to = "127.0.0.1:60001";
+            protocol = "udp";
+          }
         ];
         tailnet = {
           hostname = "rogue";

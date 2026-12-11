@@ -6,6 +6,7 @@
 //! answers `error <why>` and closes; to `status` it writes one line per backend and closes.
 
 use std::collections::BTreeMap;
+use std::io;
 use std::net::{IpAddr, SocketAddr};
 use std::path::Path;
 use std::sync::Arc;
@@ -18,8 +19,8 @@ use tokio::sync::{mpsc, watch};
 
 use crate::addresses::Addresses;
 use crate::backend::tailnet::{Hung, TailnetBackend};
-use crate::backend::{Backend, BoxIo, Inbound};
-use crate::config::{Config, Forward, Kind};
+use crate::backend::{Backend, BoxDatagrams, BoxIo, Inbound, InboundUdp};
+use crate::config::{Config, Forward, Kind, Protocol};
 use crate::dns::{self, Lookup};
 use crate::peers::{Found, Peers};
 use crate::router::Router;
@@ -66,14 +67,19 @@ impl Joiner {
     pub fn ready(self, backend: Arc<dyn Backend>) {
         let mut problems = Vec::new();
         for f in self.forwards {
-            match backend.listen(f.port) {
-                Ok(rx) => {
-                    tracing::info!(backend = %self.name, port = f.port, to = %f.to, "forwarding");
-                    tokio::spawn(forward(self.name.clone(), f, rx));
-                }
+            let listening = match f.protocol {
+                Protocol::Tcp => backend.listen(f.port).map(|rx| {
+                    tokio::spawn(forward(self.name.clone(), f.clone(), rx));
+                }),
+                Protocol::Udp => backend.listen_udp(f.port).map(|rx| {
+                    tokio::spawn(forward_udp(self.name.clone(), f.clone(), rx));
+                }),
+            };
+            match listening {
+                Ok(()) => tracing::info!(backend = %self.name, port = f.port, protocol = %f.protocol, to = %f.to, "forwarding"),
                 Err(e) => {
-                    tracing::error!(backend = %self.name, port = f.port, error = %e, "cannot listen");
-                    problems.push(format!("port {}: {e}", f.port));
+                    tracing::error!(backend = %self.name, port = f.port, protocol = %f.protocol, error = %e, "cannot listen");
+                    problems.push(format!("{} port {}: {e}", f.protocol, f.port));
                 }
             }
         }
@@ -168,6 +174,18 @@ impl Daemon {
             .with_context(|| format!("dialling {host}:{} on {name}", addr.port()))
     }
 
+    /// UDP to the peer DNS gave `addr`'s address to, on `addr`'s port, through that peer's
+    /// backend: a flow the TUN front end saw.
+    pub async fn open_addr_udp(&self, addr: SocketAddr) -> Result<BoxDatagrams> {
+        let IpAddr::V4(ip) = addr.ip() else { bail!("{addr}: no peer has an IPv6 address here") };
+        let (name, host) = self.addresses.lookup(ip).ok_or_else(|| anyhow!("{ip} was given to no peer"))?;
+        let backend = self.ready(&name).await?;
+        backend
+            .dial_udp(&host, addr.port())
+            .await
+            .with_context(|| format!("dialling udp {host}:{} on {name}", addr.port()))
+    }
+
     /// What DNS should say about `name`. Only the backends' domains are answered: aliases
     /// (`<peer>.<backend>`) are not registered with the system's resolver.
     pub async fn lookup(&self, name: &str) -> Lookup {
@@ -227,7 +245,14 @@ impl Daemon {
                 }
                 State::Failed(why) => format!("failed: {}", why.replace('\n', " ")),
             };
-            let forwards: Vec<String> = e.forwards.iter().map(|f| format!("{}->{}", f.port, f.to)).collect();
+            let forwards: Vec<String> = e
+                .forwards
+                .iter()
+                .map(|f| match f.protocol {
+                    Protocol::Tcp => format!("{}->{}", f.port, f.to),
+                    Protocol::Udp => format!("{}/udp->{}", f.port, f.to),
+                })
+                .collect();
             out += &format!("{name} {} {state}", e.kind);
             if !forwards.is_empty() {
                 out += &format!(" forwards {}", forwards.join(","));
@@ -253,6 +278,52 @@ async fn forward(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound>) {
             }
         });
     }
+}
+
+/// Relays each UDP caller on a backend's port to the local service, from a socket of its own,
+/// until either side goes quiet for [`UDP_IDLE`] or the caller ends.
+async fn forward_udp(backend: String, f: Forward, mut rx: mpsc::Receiver<InboundUdp>) {
+    while let Some(inbound) = rx.recv().await {
+        let (backend, f) = (backend.clone(), f.clone());
+        tokio::spawn(async move {
+            let InboundUdp { io, caller } = inbound;
+            let local = match local_udp(&f.to).await {
+                Ok(s) => s,
+                Err(e) => {
+                    tracing::warn!(%backend, port = f.port, %caller, to = %f.to, error = %e, "cannot reach the local udp service");
+                    return;
+                }
+            };
+            tracing::info!(%backend, port = f.port, %caller, to = %f.to, "inbound udp");
+            let (mut a, mut b) = (vec![0u8; 65536], vec![0u8; 65536]);
+            loop {
+                tokio::select! {
+                    r = io.recv(&mut a) => match r {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => { let _ = local.send(&a[..n]).await; }
+                    },
+                    r = local.recv(&mut b) => match r {
+                        Ok(n) => { let _ = io.send(&b[..n]).await; }
+                        Err(_) => break,
+                    },
+                    _ = tokio::time::sleep(UDP_IDLE) => break,
+                }
+            }
+            tracing::debug!(%backend, port = f.port, %caller, "inbound udp ended");
+        });
+    }
+}
+
+/// How long a UDP flow may go without a datagram either way before it is ended.
+pub const UDP_IDLE: Duration = Duration::from_secs(60);
+
+/// A UDP socket connected to `to`, from loopback when `to` is.
+async fn local_udp(to: &str) -> io::Result<UdpSocket> {
+    let addr = tokio::net::lookup_host(to).await?.next().ok_or_else(|| io::Error::other(format!("{to} resolves to nothing")))?;
+    let from: SocketAddr = if addr.is_ipv4() { ([0, 0, 0, 0], 0).into() } else { (std::net::Ipv6Addr::UNSPECIFIED, 0).into() };
+    let s = UdpSocket::bind(from).await?;
+    s.connect(addr).await?;
+    Ok(s)
 }
 
 /// One `\n`-terminated line, read a byte at a time so nothing after it is consumed.

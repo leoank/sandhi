@@ -1,7 +1,9 @@
 //! The TUN front end (ADR-0008): every TCP flow to `198.19.0.0/16` is terminated by a
 //! userspace stack, netstack-smoltcp through tun-rs ([[EXP-20261128-r57nww]],
 //! [[EXP-20261207-kcqt92]]), and dialled through the backend of the peer DNS gave its
-//! destination address to. UDP follows in phase 3; until then the stack takes none.
+//! destination address to. UDP the same way, a flow per (source, destination), each a UDP
+//! connection through the backend, ended after [`UDP_IDLE`] without a datagram either way
+//! (phase 3, [[EXP-20261211-bk7d7h]]).
 //!
 //! The device is not sandhi's to make: on Linux neusis makes `sandhi0` owned by this user
 //! and sandhi opens it by name; on darwin a root helper makes a `utun` with its address and
@@ -18,10 +20,11 @@ use std::sync::{Arc, Mutex};
 use anyhow::{Context, Result, bail};
 use futures::{SinkExt, StreamExt};
 use netstack_smoltcp::StackBuilder;
+use netstack_smoltcp::udp::UdpMsg;
 
 use crate::backend::BoxIo;
 use crate::config::TunConfig;
-use crate::daemon::Daemon;
+use crate::daemon::{Daemon, UDP_IDLE};
 
 /// The devices' MTU as made: tuntap's and `utun`'s default.
 const MTU: usize = 1500;
@@ -57,9 +60,9 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
     let Device { fd, _helper: helper } = device;
     // SAFETY: `fd` is a TUN descriptor (Linux: IFF_TUN | IFF_NO_PI), owned from here on.
     let dev = Arc::new(unsafe { tun_rs::AsyncDevice::from_fd(fd.into_raw_fd()) }.context("the TUN")?);
-    let (stack, runner, _, tcp) = StackBuilder::default()
+    let (stack, runner, udp, tcp) = StackBuilder::default()
         .enable_tcp(true)
-        .enable_udp(false)
+        .enable_udp(true)
         .enable_icmp(false)
         .mtu(MTU)
         .build()
@@ -67,13 +70,17 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
     if let Some(runner) = runner {
         tokio::spawn(runner);
     }
+    if let Some(udp) = udp {
+        tokio::spawn(udp_flows(daemon.clone(), udp));
+    }
     let (mut to_stack, mut from_stack) = stack.split();
     // Every packet reaches the stack through one task, so a held SYN can be let in later.
     let (inject, mut injected) = tokio::sync::mpsc::channel::<Vec<u8>>(256);
     tokio::spawn(async move {
         while let Some(p) = injected.recv().await {
-            if to_stack.send(p).await.is_err() {
-                return;
+            // a packet the stack refuses is dropped, not taken for the stack's end
+            if let Err(e) = to_stack.send(p).await {
+                tracing::debug!(error = %e, "the stack refused a packet");
             }
         }
     });
@@ -88,6 +95,13 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
         loop {
             let n = reader.recv(&mut buf).await?;
             let packet = buf[..n].to_vec();
+            // The stack does not reassemble fragments, and a UDP datagram's first fragment
+            // ends its UDP stream for good (netstack-smoltcp 0.2.5 reads it as a truncated
+            // datagram), so fragments go no further: datagrams over the MTU are lost.
+            if fragment(&packet) {
+                tracing::debug!(bytes = n, "dropped an IP fragment");
+                continue;
+            }
             if let Some((from, to)) = syn(&packet) {
                 let mut map = held.lock().unwrap();
                 match map.get(&(from, to)) {
@@ -158,6 +172,115 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
     }
     drop(helper);
     bail!("the stack stopped taking packets")
+}
+
+type FlowKey = (SocketAddr, SocketAddr);
+
+/// The stack's UDP: each datagram goes to its (source, destination) flow, a new flow dialled
+/// through the destination's backend; replies go back into the stack from the destination.
+async fn udp_flows(daemon: Arc<Daemon>, socket: netstack_smoltcp::UdpSocket) {
+    let (mut from_stack, mut to_stack) = socket.split();
+    let (back, mut backs) = tokio::sync::mpsc::channel::<UdpMsg>(256);
+    tokio::spawn(async move {
+        while let Some(m) = backs.recv().await {
+            if to_stack.send(m).await.is_err() {
+                return;
+            }
+        }
+    });
+    // A flow that ends says so with its key and number, so a newer flow on the same key
+    // is not taken for it.
+    let (ended, mut ends) = tokio::sync::mpsc::unbounded_channel::<(FlowKey, u64)>();
+    let mut flows: HashMap<FlowKey, (u64, tokio::sync::mpsc::Sender<Vec<u8>>)> = HashMap::new();
+    let mut next = 0u64;
+    loop {
+        tokio::select! {
+            m = from_stack.next() => {
+                let Some((data, from, to)) = m else {
+                    tracing::error!("the stack's UDP stopped; no more UDP through the TUN");
+                    return;
+                };
+                let key = (from, to);
+                if let Some((_, tx)) = flows.get(&key) {
+                    match tx.try_send(data) {
+                        Ok(()) => continue,
+                        // a flow still dialling or behind drops what it cannot hold, as UDP may
+                        Err(tokio::sync::mpsc::error::TrySendError::Full(_)) => continue,
+                        Err(tokio::sync::mpsc::error::TrySendError::Closed(d)) => {
+                            flows.remove(&key);
+                            start_flow(&daemon, &mut flows, &mut next, key, d, &back, &ended);
+                        }
+                    }
+                } else {
+                    start_flow(&daemon, &mut flows, &mut next, key, data, &back, &ended);
+                }
+            }
+            Some((key, n)) = ends.recv() => {
+                if flows.get(&key).is_some_and(|(m, _)| *m == n) {
+                    flows.remove(&key);
+                }
+            }
+        }
+    }
+}
+
+fn start_flow(
+    daemon: &Arc<Daemon>,
+    flows: &mut HashMap<FlowKey, (u64, tokio::sync::mpsc::Sender<Vec<u8>>)>,
+    next: &mut u64,
+    key: FlowKey,
+    first: Vec<u8>,
+    back: &tokio::sync::mpsc::Sender<UdpMsg>,
+    ended: &tokio::sync::mpsc::UnboundedSender<(FlowKey, u64)>,
+) {
+    let (tx, rx) = tokio::sync::mpsc::channel(64);
+    let _ = tx.try_send(first);
+    *next += 1;
+    flows.insert(key, (*next, tx));
+    let (daemon, back, ended, n) = (daemon.clone(), back.clone(), ended.clone(), *next);
+    tokio::spawn(async move {
+        udp_flow(daemon, key, rx, back).await;
+        let _ = ended.send((key, n));
+    });
+}
+
+/// One UDP flow from the TUN: the destination's backend dialled, datagrams both ways until
+/// [`UDP_IDLE`] passes without one or the peer's side ends.
+async fn udp_flow(daemon: Arc<Daemon>, (from, to): FlowKey, mut rx: tokio::sync::mpsc::Receiver<Vec<u8>>, back: tokio::sync::mpsc::Sender<UdpMsg>) {
+    let peer = match daemon.open_addr_udp(to).await {
+        Ok(p) => p,
+        Err(e) => {
+            tracing::info!(%from, %to, error = %format!("{e:#}"), "udp flow refused");
+            return;
+        }
+    };
+    tracing::info!(%from, %to, "udp flow");
+    let mut buf = vec![0u8; 65536];
+    loop {
+        tokio::select! {
+            d = rx.recv() => match d {
+                Some(d) => {
+                    let _ = peer.send(&d).await;
+                }
+                None => break,
+            },
+            r = peer.recv(&mut buf) => match r {
+                Ok(0) | Err(_) => break,
+                Ok(n) => {
+                    if back.send((buf[..n].to_vec(), to, from)).await.is_err() {
+                        break;
+                    }
+                }
+            },
+            _ = tokio::time::sleep(UDP_IDLE) => break,
+        }
+    }
+    tracing::debug!(%from, %to, "udp flow ended");
+}
+
+/// Whether `p` is a fragment of an IPv4 packet: more fragments follow, or it is not the first.
+fn fragment(p: &[u8]) -> bool {
+    p.len() >= 20 && p[0] >> 4 == 4 && u16::from_be_bytes([p[6], p[7]]) & 0x3fff != 0
 }
 
 /// The addresses of an IPv4 TCP SYN (not a SYN-ACK), from and to.
@@ -357,6 +480,19 @@ mod tests {
         assert_eq!(syn(&ack), None);
         assert_eq!(syn(&p[..30]), None);
         assert_eq!(syn(&[0x60; 60]), None); // IPv6
+    }
+
+    #[test]
+    fn fragments_are_known_by_their_flag_or_offset() {
+        let mut p = a_syn();
+        assert!(!fragment(&p));
+        p[6] = 0x40; // don't fragment: a whole packet
+        assert!(!fragment(&p));
+        p[6] = 0x20; // more fragments
+        assert!(fragment(&p));
+        p[6..8].copy_from_slice(&185u16.to_be_bytes()); // a later one, offset 185 * 8
+        assert!(fragment(&p));
+        assert!(!fragment(&[0x60; 40])); // IPv6
     }
 
     #[test]

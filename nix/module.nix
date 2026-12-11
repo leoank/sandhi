@@ -69,7 +69,10 @@ in
         {
           leoank = {
             domains = [ "tail1234.ts.net" ];
-            forwards = [ { port = 22; to = "127.0.0.1:22"; } ];
+            forwards = [
+              { port = 22; to = "127.0.0.1:22"; }
+              { port = 60001; to = "127.0.0.1:60001"; protocol = "udp"; } # mosh -p 60001
+            ];
             tailnet.authKeyFile = "/run/agenix/leoankTsAuthKey";
           };
         }
@@ -94,6 +97,14 @@ in
                       type = lib.types.str;
                       example = "127.0.0.1:22";
                       description = "The local service each caller is connected to, `host:port`.";
+                    };
+                    protocol = lib.mkOption {
+                      type = lib.types.enum [
+                        "tcp"
+                        "udp"
+                      ];
+                      default = "tcp";
+                      description = "TCP, or UDP: each calling address relayed to `to` until 60 s pass without a datagram.";
                     };
                   };
                 }

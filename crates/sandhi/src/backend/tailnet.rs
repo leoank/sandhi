@@ -10,7 +10,7 @@ use sandhi_tailnet::{AuthKey, Options, Stalled, Tailnet};
 use tokio::sync::mpsc;
 use tokio_stream::StreamExt;
 
-use super::{Backend, BoxFuture, BoxIo, Inbound, Peer};
+use super::{Backend, BoxDatagrams, BoxFuture, BoxIo, Datagrams, Inbound, InboundUdp, Peer};
 use crate::config::TailnetConfig;
 
 /// A start from saved state returns before the netmap names the peers, so a dial by name
@@ -117,6 +117,47 @@ impl Backend for TailnetBackend {
         Ok(rx)
     }
 
+    fn dial_udp<'a>(&'a self, host: &'a str, port: u16) -> BoxFuture<'a, io::Result<BoxDatagrams>> {
+        Box::pin(async move {
+            let addr = format!("{host}:{port}");
+            loop {
+                match self.tailnet.dial_udp(&addr).await {
+                    Ok(d) => return Ok(Box::new(d) as BoxDatagrams),
+                    Err(e) if self.up_at.elapsed() < SETTLING => {
+                        tracing::debug!(tailnet = %self.tailnet.name(), %addr, error = %e, "udp dial failed while the tailnet settles; retrying");
+                        tokio::time::sleep(RETRY_EVERY).await;
+                    }
+                    Err(e) => return Err(e),
+                }
+            }
+        })
+    }
+
+    fn listen_udp(&self, port: u16) -> io::Result<mpsc::Receiver<InboundUdp>> {
+        let mut incoming = self.tailnet.incoming_udp(port).map_err(|e| io::Error::other(format!("{e:#}")))?;
+        let (tx, rx) = mpsc::channel(16);
+        let name = self.tailnet.name().to_string();
+        tokio::spawn(async move {
+            while let Some(conn) = incoming.next().await {
+                let conn = match conn {
+                    Ok(c) => c,
+                    Err(e) => {
+                        tracing::warn!(tailnet = %name, port, error = %e, "accepting udp failed");
+                        continue;
+                    }
+                };
+                let caller = match conn.remote().peer().await {
+                    Some(p) => format!("{p} at {}", conn.remote().addr),
+                    None => conn.remote().addr.clone(),
+                };
+                if tx.send(InboundUdp { io: Box::new(conn.io), caller }).await.is_err() {
+                    return;
+                }
+            }
+        });
+        Ok(rx)
+    }
+
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async move {
             let nodes = self.tailnet.peers().await.map_err(|e| io::Error::other(format!("{e:#}")))?;
@@ -184,6 +225,15 @@ fn this_hostname() -> Result<String> {
     let end = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
     let name = String::from_utf8_lossy(&buf[..end]);
     Ok(name.split('.').next().unwrap_or_default().to_string())
+}
+
+impl Datagrams for sandhi_tailnet::Datagrams {
+    fn send<'a>(&'a self, b: &'a [u8]) -> BoxFuture<'a, io::Result<usize>> {
+        Box::pin(sandhi_tailnet::Datagrams::send(self, b))
+    }
+    fn recv<'a>(&'a self, b: &'a mut [u8]) -> BoxFuture<'a, io::Result<usize>> {
+        Box::pin(sandhi_tailnet::Datagrams::recv(self, b))
+    }
 }
 
 #[cfg(test)]

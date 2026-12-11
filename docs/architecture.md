@@ -54,7 +54,10 @@ flowchart LR
   REFUSED (ADR-0003).
 - The TUN (`tun.rs`, the config's `[tun]`), whose userspace stack (netstack-smoltcp)
   terminates every flow to the range and dials it through the backend of the peer its
-  destination address was given to (phase 2, ADR-0008); TCP first, UDP in phase 3. The device and its route are made by
+  destination address was given to (phase 2, ADR-0008). A new TCP flow's SYN is held while
+  the peer is dialled, and a refused one gets a RST. UDP (phase 3) is a flow per (source,
+  destination), each a UDP connection through the backend, ended after 60 s idle; IP
+  fragments are dropped before the stack, which does not reassemble them. The device and its route are made by
   neusis on Linux and by a root helper on darwin, which hands the descriptor over.
 - `homeModules.sandhi` (`nix/module.nix`) runs `sandhi up` as a launchd agent or systemd
   user service, with the config rendered from its options and installed at the clients'
@@ -82,7 +85,8 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
 - Phase 2: DNS and a TUN for every TCP port (ADR-0008). Check: `curl
   https://<peer>.<tailnet>.ts.net` with its real certificate and an arbitrary port to a peer,
   with no proxy settings.
-- Phase 3: UDP through the TUN. Check: mosh to a peer.
+- Phase 3: UDP through the TUN, and UDP forwards (`protocol = "udp"`). Check: mosh to a peer
+  (`mosh -p 60001 --experimental-remote-ip=local`, the peer forwarding 60001/udp).
 
 ## Open questions
 - Auth keys for machines × tailnets, without hand rotation.

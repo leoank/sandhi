@@ -4,7 +4,7 @@
 //! ```toml
 //! [backends.leoank]
 //! domains = ["tail1234.ts.net"]
-//! forwards = [{ port = 22, to = "127.0.0.1:22" }]
+//! forwards = [{ port = 22, to = "127.0.0.1:22" }, { port = 60001, to = "127.0.0.1:60001", protocol = "udp" }]
 //!
 //! [backends.leoank.tailnet]
 //! hostname = "rogue"
@@ -81,6 +81,26 @@ pub struct Forward {
     pub port: u16,
     /// `host:port`, usually on loopback.
     pub to: String,
+    /// TCP unless said otherwise.
+    #[serde(default)]
+    pub protocol: Protocol,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Protocol {
+    #[default]
+    Tcp,
+    Udp,
+}
+
+impl std::fmt::Display for Protocol {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Protocol::Tcp => "tcp",
+            Protocol::Udp => "udp",
+        })
+    }
 }
 
 /// The kind of a backend, with its settings.
@@ -138,8 +158,8 @@ impl Config {
             }
             let mut ports = HashSet::new();
             for f in &b.forwards {
-                if !ports.insert(f.port) {
-                    bail!("backend {name}: port {} is forwarded twice", f.port);
+                if !ports.insert((f.port, f.protocol)) {
+                    bail!("backend {name}: {} port {} is forwarded twice", f.protocol, f.port);
                 }
                 if f.to.rsplit_once(':').and_then(|(_, p)| p.parse::<u16>().ok()).is_none() {
                     bail!("backend {name}: forward to {:?} has no port", f.to);
@@ -204,7 +224,7 @@ mod tests {
     fn a_config_names_backends_their_domains_and_forwards() {
         let c = Config::parse(EXAMPLE).unwrap();
         let leoank = &c.backends["leoank"];
-        assert_eq!(leoank.forwards, vec![Forward { port: 22, to: "127.0.0.1:22".into() }]);
+        assert_eq!(leoank.forwards, vec![Forward { port: 22, to: "127.0.0.1:22".into(), protocol: Protocol::Tcp }]);
         assert!(matches!(leoank.kind().unwrap(), Kind::Tailnet(t) if t.hostname.as_deref() == Some("rogue")));
         assert!(c.backends["runxi"].domains.is_empty());
     }
@@ -242,8 +262,21 @@ mod tests {
             err("[backends.a]\nforwards = [{ port = 22, to = \"a:1\" }, { port = 22, to = \"a:2\" }]\n[backends.a.tailnet]")
                 .contains("forwarded twice")
         );
+        assert!(err("[backends.a]\nforwards = [{ port = 22, to = \"a:1\", protocol = \"sctp\" }]\n[backends.a.tailnet]").contains("unknown variant"));
         assert!(err("[backends.A.tailnet]").contains("lowercase"));
         assert!(err("[backends.a.tailnet]\nauthkey = \"x\"").contains("unknown field"));
+    }
+
+    #[test]
+    fn a_port_is_forwarded_once_for_each_protocol() {
+        let c = Config::parse(
+            "[backends.a]\nforwards = [{ port = 60001, to = \"127.0.0.1:60001\" }, { port = 60001, to = \"127.0.0.1:60001\", protocol = \"udp\" }]\n[backends.a.tailnet]",
+        )
+        .unwrap();
+        let p: Vec<Protocol> = c.backends["a"].forwards.iter().map(|f| f.protocol).collect();
+        assert_eq!(p, [Protocol::Tcp, Protocol::Udp]);
+        let e = err("[backends.a]\nforwards = [{ port = 1, to = \"a:1\", protocol = \"udp\" }, { port = 1, to = \"a:2\", protocol = \"udp\" }]\n[backends.a.tailnet]");
+        assert!(e.contains("udp port 1 is forwarded twice"), "{e}");
     }
 
     #[test]

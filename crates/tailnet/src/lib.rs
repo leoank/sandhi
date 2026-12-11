@@ -1,7 +1,7 @@
 //! One tailnet identity inside this process, a tailnet backend's dutavas (ADR-0001),
 //! through libtailscale's C API declared by hand: connections accepted on the tailnet,
-//! connections dialled through it, and the peer behind an address named from the
-//! identity's own status.
+//! connections dialled through it, TCP and UDP, and the peer behind an address named from
+//! the identity's own status.
 //!
 //! Copied from saarthi's `saarthi-tailnet` at saarthi `954bc23` (saarthi ADR-0015,
 //! ADR-0048, ADR-0049; [[saarthi/EXP-20261112-rq8kgc]]) and trimmed of what only saarthi
@@ -18,7 +18,7 @@ use std::task::{Context, Poll};
 
 use anyhow::{Context as _, Result, bail};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
-use tokio::net::UnixStream;
+use tokio::net::{UnixDatagram, UnixStream};
 use tokio::sync::mpsc;
 use tokio_stream::wrappers::ReceiverStream;
 
@@ -240,7 +240,21 @@ impl Tailnet {
 
     /// Connections accepted on `port`. The stream ends when accepting fails.
     pub fn incoming(self: &Arc<Self>, port: u16) -> Result<ReceiverStream<io::Result<Conn>>> {
-        let listener = self.sd.listen(&format!(":{port}"))?;
+        self.accepting("tcp", port, |fd, remote| stream(fd).map(|io| Conn { io, remote }))
+    }
+
+    /// UDP connections accepted on `port`, one for each calling address and port.
+    pub fn incoming_udp(self: &Arc<Self>, port: u16) -> Result<ReceiverStream<io::Result<UdpConn>>> {
+        self.accepting("udp", port, |fd, remote| datagrams(fd).map(|io| UdpConn { io, remote }))
+    }
+
+    fn accepting<T: Send + 'static>(
+        self: &Arc<Self>,
+        network: &'static str,
+        port: u16,
+        wrap: impl Fn(OwnedFd, Remote) -> io::Result<T> + Send + 'static,
+    ) -> Result<ReceiverStream<io::Result<T>>> {
+        let listener = self.sd.listen(network, &format!(":{port}"))?;
         let (tx, rx) = mpsc::channel(16);
         let me = self.clone();
         let rt = tokio::runtime::Handle::current();
@@ -251,12 +265,9 @@ impl Tailnet {
                 let _rt = rt.enter();
                 loop {
                     let conn = match ffi::accept(listener) {
-                        Ok((fd, addr)) => stream(fd).map(|io| Conn {
-                            io,
-                            remote: Remote { tailnet: me.clone(), addr },
-                        }),
+                        Ok((fd, addr)) => wrap(fd, Remote { tailnet: me.clone(), addr }),
                         Err(e) => {
-                            tracing::warn!(tailnet = %me.name, error = %format!("{e:#}"), "accepting stopped");
+                            tracing::warn!(tailnet = %me.name, network, error = %format!("{e:#}"), "accepting stopped");
                             return;
                         }
                     };
@@ -271,13 +282,21 @@ impl Tailnet {
     /// A TCP connection to `host:port` on the tailnet. Right after a start from saved
     /// state the name may not resolve yet; the caller retries as for any failed connect.
     pub async fn dial(self: &Arc<Self>, addr: &str) -> io::Result<UnixStream> {
+        stream(self.dialled("tcp", addr).await?)
+    }
+
+    /// A UDP connection to `host:port` on the tailnet: datagrams to and from that address.
+    pub async fn dial_udp(self: &Arc<Self>, addr: &str) -> io::Result<Datagrams> {
+        datagrams(self.dialled("udp", addr).await?)
+    }
+
+    async fn dialled(self: &Arc<Self>, network: &'static str, addr: &str) -> io::Result<OwnedFd> {
         let me = self.clone();
         let addr = addr.to_string();
-        let fd = tokio::task::spawn_blocking(move || me.sd.dial(&addr))
+        tokio::task::spawn_blocking(move || me.sd.dial(network, &addr))
             .await
             .map_err(io::Error::other)?
-            .map_err(|e| io::Error::other(format!("{e:#}")))?;
-        stream(fd)
+            .map_err(|e| io::Error::other(format!("{e:#}")))
     }
 
     /// Who holds `addr` on this tailnet, or None when the status does not name it.
@@ -339,6 +358,53 @@ fn stream(fd: OwnedFd) -> io::Result<UnixStream> {
     let s = std::os::unix::net::UnixStream::from(fd);
     s.set_nonblocking(true)?;
     UnixStream::from_std(s)
+}
+
+/// A UDP connection is a socket that keeps datagram boundaries, as sandhi's flake patches
+/// libtailscale to hand over ([[EXP-20261211-bk7d7h]]).
+fn datagrams(fd: OwnedFd) -> io::Result<Datagrams> {
+    let s = std::os::unix::net::UnixDatagram::from(fd);
+    s.set_nonblocking(true)?;
+    Ok(Datagrams(UnixDatagram::from_std(s)?))
+}
+
+/// UDP to and from one address on the tailnet, a datagram per call. Dropping it ends the
+/// connection: it first sends an empty datagram, which libtailscale takes as the end where
+/// the socket carries no close of its own (darwin), so zero-length datagrams are not
+/// carried.
+pub struct Datagrams(UnixDatagram);
+
+impl Datagrams {
+    pub async fn send(&self, b: &[u8]) -> io::Result<usize> {
+        if b.is_empty() {
+            return Ok(0);
+        }
+        self.0.send(b).await
+    }
+
+    /// One datagram into `b`; 0 when the other side has ended the connection.
+    pub async fn recv(&self, b: &mut [u8]) -> io::Result<usize> {
+        self.0.recv(b).await
+    }
+}
+
+impl Drop for Datagrams {
+    fn drop(&mut self) {
+        let _ = self.0.try_send(&[]);
+    }
+}
+
+/// A UDP connection accepted on a tailnet.
+pub struct UdpConn {
+    pub io: Datagrams,
+    remote: Remote,
+}
+
+impl UdpConn {
+    /// Who is calling.
+    pub fn remote(&self) -> &Remote {
+        &self.remote
+    }
 }
 
 /// Finds `addr` among the peers of a `tailscale_status_json` document.
