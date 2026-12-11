@@ -236,6 +236,26 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_peers_own_name_under_internal_gets_the_same_address() {
+        let r = rig();
+        let real = addrs(&ask(&r, "ghost001.tail1234.ts.net.", RecordType::A).await);
+        let m = ask(&r, "ghost001.home.internal.", RecordType::A).await;
+        assert_eq!(m.metadata.response_code, ResponseCode::NoError);
+        assert_eq!(addrs(&m), real);
+        assert_eq!(addrs(&ask(&r, "GHOST001.Home.Internal.", RecordType::A).await), real);
+        let m = ask(&r, "ghost001.home.internal.", RecordType::AAAA).await;
+        assert!(m.answers.is_empty());
+        assert_eq!(soa_zone(&m), "home.internal.");
+        for name in ["missing.home.internal.", "a.ghost001.home.internal."] {
+            let m = ask(&r, name, RecordType::A).await;
+            assert_eq!(m.metadata.response_code, ResponseCode::NXDomain, "{name}");
+            assert_eq!(soa_zone(&m), "home.internal.");
+        }
+        assert_eq!(ask(&r, "home.internal.", RecordType::A).await.metadata.response_code, ResponseCode::Refused);
+        assert_eq!(ask(&r, "ghost001.slow.internal.", RecordType::A).await.metadata.response_code, ResponseCode::ServFail);
+    }
+
+    #[tokio::test]
     async fn names_not_ours_are_refused_and_a_joining_backend_fails() {
         let r = rig();
         for name in ["example.com.", "ghost001.tail27b080.ts.net.", "ghost001.home.", "tail1234.ts.net."] {

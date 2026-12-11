@@ -30,10 +30,15 @@ in
     domains = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
-      example = [ "tail1234.ts.net" ];
+      example = [
+        "tail1234.ts.net"
+        "leoank.internal"
+      ];
       description = ''
         Domains sent to sandhi's DNS, one `/etc/resolver` file each: the backends' domains,
-        as the user's `services.sandhi` has them. Never the system tailnet's.
+        as the user's `services.sandhi` has them, and `<backend>.internal` for each backend
+        whose peers are to be reached by sandhi's own names (ADR-0012). Never the system
+        tailnet's.
       '';
     };
     dnsPort = lib.mkOption {

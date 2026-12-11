@@ -16,6 +16,8 @@ per file in `decisions/`; this document says how the pieces fit and links them.
 ## Data model
 - **Backend**: one network this machine is a member of, by name (`leoank`, `runxi`). Owns
   one or more DNS domains (`tail27b080.ts.net`); a domain is owned by one backend only.
+  It also owns `<backend>.internal`, sandhi's own names for its peers: `<peer>.leoank.internal`
+  is the peer whose name on the network starts with that label (ADR-0012).
 - **Dutavas** (दूतावास, an embassy): the machine's identity on one backend, which dials
   out for it and receives callers on its behalf (ADR-0001). For a tailnet it is a tsnet
   identity; its state (the node key) lives in its own directory and is the only thing
@@ -51,7 +53,8 @@ flowchart LR
 - The DNS server (`dns.rs`, UDP on `127.0.0.1:53053` by default, the config's `dns`): a
   peer's name gets its address in the range, other types an empty answer, a name not on
   the list NXDOMAIN, SERVFAIL while the list is not known yet, names no backend owns
-  REFUSED (ADR-0003).
+  REFUSED (ADR-0003). Names under `<backend>.internal` the same, with the same address as
+  the peer's network name (ADR-0012).
 - The TUN (`tun.rs`, the config's `[tun]`), whose userspace stack (netstack-smoltcp)
   terminates every flow to the range and dials it through the backend of the peer its
   destination address was given to (phase 2, ADR-0008). A new TCP flow's SYN is held while

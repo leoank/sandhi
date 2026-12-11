@@ -147,8 +147,10 @@ impl Config {
                 bail!("backend {name:?}: a name is lowercase letters, digits and dashes");
             }
             b.kind().with_context(|| format!("backend {name}"))?;
-            // The backend's name is a one-label suffix of its own.
-            for suffix in std::iter::once(name.clone()).chain(b.domains.iter().map(|d| normalise(d))) {
+            // The backend's name is a one-label suffix of its own, and `<name>.internal` its
+            // zone of sandhi's own names.
+            let own = [name.clone(), names_zone(name)];
+            for suffix in own.into_iter().chain(b.domains.iter().map(|d| normalise(d))) {
                 if suffix.is_empty() {
                     bail!("backend {name}: an empty domain");
                 }
@@ -198,6 +200,13 @@ fn xdg(var: &str, fallback: &str) -> PathBuf {
         Some(d) if !d.is_empty() => PathBuf::from(d),
         _ => PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(fallback),
     }
+}
+
+/// The zone of sandhi's own names for a backend's peers: `<peer>.<backend>.internal`, a peer
+/// by the first label of its name on the network (ADR-0012). `.internal` is reserved for
+/// private use, so it never collides with a public name.
+pub fn names_zone(backend: &str) -> String {
+    format!("{backend}.internal")
 }
 
 /// A DNS name as the router compares it: lowercase, without leading or trailing dots.
@@ -252,6 +261,14 @@ mod tests {
             [backends.b.tailnet]
         "#);
         assert!(e.contains("owned by both"), "{e}");
+        // and its zone of sandhi's own names
+        let e = err(r#"
+            [backends.a]
+            domains = ["b.internal"]
+            [backends.a.tailnet]
+            [backends.b.tailnet]
+        "#);
+        assert!(e.contains("b.internal is owned by both"), "{e}");
     }
 
     #[test]

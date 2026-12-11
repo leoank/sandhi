@@ -155,7 +155,7 @@ systemd.network.networks."50-sandhi0" = {
   routes = [ { Destination = "198.19.0.0/16"; } ];
   routingPolicyRules = [ { To = "198.19.0.0/16"; Table = "main"; Priority = 5260; } ];
   dns = [ "127.0.0.1:53053" ];             # sandhi's DNS ...
-  domains = [ "~tail73031.ts.net" ];       # ... for each backend's domain
+  domains = [ "~tail73031.ts.net" "~leoank.internal" ];  # ... for each backend's domain and .internal zone
   networkConfig = {
     DNSDefaultRoute = false;               # and for nothing else
     ConfigureWithoutCarrier = true;        # no carrier until sandhi opens it

@@ -195,21 +195,34 @@ impl Daemon {
         backend.ping(&host, PING_WAIT).await.with_context(|| format!("pinging {host} on {name}"))
     }
 
-    /// What DNS should say about `name`. Only the backends' domains are answered: aliases
-    /// (`<peer>.<backend>`) are not registered with the system's resolver.
+    /// What DNS should say about `name`: names under the backends' domains, and under their
+    /// zones of sandhi's own names (`<peer>.<backend>.internal`, ADR-0012), which give the
+    /// same peer the same address. The one-label aliases (`<peer>.<backend>`) are for
+    /// `connect` alone and not answered.
     pub async fn lookup(&self, name: &str) -> Lookup {
         let Some(route) = self.router.route(name).filter(|r| r.zone != r.backend) else {
             return Lookup::NotOurs;
         };
-        let zone = route.zone;
+        let zone = route.zone.clone();
         let peers = match &*self.backends[&route.backend].state.borrow() {
             State::Ready { peers, .. } => peers.clone(),
             _ => return Lookup::Unavailable { zone },
         };
-        let peer = match peers.find(&route.host).await {
-            Found::Peer(p) => p,
-            Found::NoSuchPeer => return Lookup::NoSuchName { zone },
-            Found::NotKnown => return Lookup::Unavailable { zone },
+        let (mut peer, mut known) = (None, true);
+        for full in self.router.full_names(&route) {
+            match peers.find(&full).await {
+                Found::Peer(p) => {
+                    peer = Some(p);
+                    break;
+                }
+                Found::NoSuchPeer => {}
+                Found::NotKnown => known = false,
+            }
+        }
+        let peer = match peer {
+            Some(p) => p,
+            None if known => return Lookup::NoSuchName { zone },
+            None => return Lookup::Unavailable { zone },
         };
         match self.addresses.assign(&route.backend, &peer.name) {
             Ok(addr) => Lookup::Peer { zone, addr },
