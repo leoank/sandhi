@@ -87,3 +87,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261209-psg601]] Does a DNS entry in configd's dynamic store route a domain to 127.0.0.1 and a port within seconds, where an /etc/resolver file with a HUP does not?
 - [[EXP-20261209-t1k2k8]] Does systemd-resolved send a domain to 127.0.0.1 and a port through sandhi0's link DNS, with and without a process holding the TUN?
 - [[EXP-20261210-re6vgt]] Does sandhi run in a spark's proot home: join leoank, publish the spark's sshd, reach peers out, and at what cost?
+- [[EXP-20261211-b9nsnw]] Does tsnet's udp, dialled and listened through libtailscale's C API, keep datagram boundaries both ways between two dutavas?

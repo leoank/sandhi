@@ -4,8 +4,8 @@ type: phase
 schema_version: 1
 title: "Phase 3: UDP through the TUN"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
+status: active
+since: 4a2b43f84edcdc872ca42b3e174d7b7011449c25
 until: null               # the commit it finished at: yajna phase done
 created: 2026-11-21
 author: agent:claude
@@ -20,9 +20,15 @@ the router, and UDP forwards published inward (ADR-0008). Done when mosh reaches
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] 3.1 The TUN and the stack were chosen in phase 2 (its 2.1 and 2.2, 2026-11-28)
-- [ ] 3.2 An experiment: UDP through a dutavas, tsnet's `udp` dial and listen through
-  libtailscale's C API
+- [x] 3.1 The TUN and the stack were chosen in phase 2 (its 2.1 and 2.2, 2026-11-28)
+- [x] 3.2 An experiment: UDP through a dutavas, tsnet's `udp` dial and listen through
+  libtailscale's C API: they work, but datagram boundaries are lost both ways through its
+  stream socketpairs ([[EXP-20261211-b9nsnw]], 2026-12-11)
+- [ ] 3.2a libtailscale with a datagram socketpair for `udp`, patched at build like the
+  netmap cache; an experiment that boundaries then hold, with round-trip times
 - [ ] 3.3 UDP flows from the TUN, and UDP forwards inward
+- [ ] 3.4 `ping` to a peer's name: ICMP echo from the TUN answered for a peer that is
+  reachable (how to tell, and whether tsnet can be asked, to be settled), or a
+  `sandhi ping <host>` command
 
 ## Notes

@@ -1,0 +1,64 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Fri Dec 11 10:18:21 UTC 2026
+ank
+   0.011 up: 0
+   1.875 up: 0
+   1.928 both online: true true; A is 100.99.95.46
+   1.961 A listen udp :7000 -> 0 
+   1.961 B dial udp 100.99.95.46:7000 -> 0 
+   1.961 B wrote 10 -> 10
+   1.961 B wrote 100 -> 100
+   1.961 B wrote 500 -> 500
+   1.961 B wrote 1000 -> 1000
+   1.961 B wrote 1200 -> 1200
+   1.961 B wrote 1400 -> 1400
+   1.961 B wrote 2000 -> 2000
+   1.961 B wrote 8000 -> 8000
+   7.091 A accept -> 0 conn 31
+   9.109 A read 6210 bytes, fills "abcdefg"
+   9.109 A read 8000 bytes, fills "h"
+   9.109 A wrote 300 -> 300
+   9.109 A wrote 300 -> 300
+  11.129 B read 600 bytes, fills "xy"
+  51.521 round trips (ms): ["2019.9", "2021.2", "2019.4", "2019.6", "2021.6", "2020.1", "2017.9", "2020.3", "2020.3", "2019.9", "2019.6", "2020.2", "2019.1", "2019.5", "2016.9", "2019.0", "2019.1", "2015.9", "2021.4", "2020.1"]
+  53.540 B dial udp 100.99.95.46:7001 (no listener) -> 0; write -> 5; reads in 2 s: 0
+===RESULT=== listen=0 dial=0 accept=0 in_sent=8 in_reads=2 in_bytes=14210 in_merged=true out_reads=1 out_merged=true rtt_ok=20 rtt_median_ms=2019.9 closed_dial=0
+== tsnet's stderr, login URLs dropped
+2026/12/11 10:18:22 tsnet running state path /tmp/sandhi-udp.6szk9I/state/sandhi-exp-udpb74506/tailscaled.state
+2026/12/11 10:18:22 tsnet running state path /tmp/sandhi-udp.6szk9I/state/sandhi-exp-udpa74506/tailscaled.state
+2026/12/11 10:18:22 tsnet starting with hostname "sandhi-exp-udpb74506", varRoot "/tmp/sandhi-udp.6szk9I/state/sandhi-exp-udpb74506"
+2026/12/11 10:18:22 tsnet starting with hostname "sandhi-exp-udpa74506", varRoot "/tmp/sandhi-udp.6szk9I/state/sandhi-exp-udpa74506"
+2026/12/11 10:18:22 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/11 10:18:22 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/11 10:18:23 AuthLoop: state is Starting; done
+2026/12/11 10:18:23 AuthLoop: state is Starting; done
+== tsnet's logs: state changes and closes
+-- sandhi-exp-udpa74506.tsnet.log
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+EditPrefs: MaskedPrefs{WantRunning=false LoggedOut=true}
+Switching ipn state Running -> Stopped (WantRunning=false, nm=true)
+logged out ephemeral node on shutdown
+[v1] authReconfig: skipping because in shutdown
+control: client.Shutdown ...
+control: Client.Shutdown done.
+ipnext: work queue shutdown failed: execqueue shut down
+[v1] warning: fakeRouter.Close: not implemented.
+wg: [v2] Device closed
+-- sandhi-exp-udpb74506.tsnet.log
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+updating netmap in disk cache
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+EditPrefs: MaskedPrefs{WantRunning=false LoggedOut=true}
+Switching ipn state Running -> Stopped (WantRunning=false, nm=true)
+logged out ephemeral node on shutdown
+[v1] authReconfig: skipping because in shutdown
+control: client.Shutdown ...
+control: Client.Shutdown done.
+ipnext: work queue shutdown failed: execqueue shut down
+[v1] warning: fakeRouter.Close: not implemented.
+wg: [v2] Device closed
