@@ -51,6 +51,14 @@
             # tsnet's network map cache off, as nitya builds it (the file says why).
             postPatch = ''
               cp ${./nix/libtailscale-no-netmap-cache.go} sandhi_no_netmap_cache.go
+              # udp connections keep their datagram boundaries ([[EXP-20261211-b9nsnw]])
+              cp ${./nix/libtailscale-udp-datagrams.go} sandhi_udp_datagrams.go
+              substituteInPlace tailscale.go --replace-fail \
+                'func newConn(s *server, netConn net.Conn, connOut *C.int) error {' \
+                'func newConn(s *server, netConn net.Conn, connOut *C.int) error {
+              	if isDatagram(netConn) {
+              		return newDatagramConn(s, netConn, connOut)
+              	}'
             '';
             # A `package main` with cgo exports, built as a c-archive.
             buildPhase = ''
