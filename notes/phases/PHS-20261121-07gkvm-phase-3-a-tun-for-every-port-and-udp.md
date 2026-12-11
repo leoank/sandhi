@@ -24,8 +24,11 @@ done ones. The project page's *Progress* lists this phase on one line.
 - [x] 3.2 An experiment: UDP through a dutavas, tsnet's `udp` dial and listen through
   libtailscale's C API: they work, but datagram boundaries are lost both ways through its
   stream socketpairs ([[EXP-20261211-b9nsnw]], 2026-12-11)
-- [ ] 3.2a libtailscale with a datagram socketpair for `udp`, patched at build like the
-  netmap cache; an experiment that boundaries then hold, with round-trip times
+- [x] 3.2a libtailscale with a datagram socketpair for `udp`, patched at build like the
+  netmap cache; an experiment that boundaries then hold, with round-trip times: exact both
+  ways on darwin and Linux, 0.4 ms; a close is noticed on Linux only ([[EXP-20261211-bk7d7h]])
+- [x] 3.2b darwin: an empty datagram before closing ends the Go side's connection
+  ([[RUN-20261211-bzh9ed]])
 - [ ] 3.3 UDP flows from the TUN, and UDP forwards inward
 - [ ] 3.4 `ping` to a peer's name: ICMP echo from the TUN answered for a peer that is
   reachable (how to tell, and whether tsnet can be asked, to be settled), or a

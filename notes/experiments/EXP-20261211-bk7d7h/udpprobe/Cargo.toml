@@ -1,0 +1,12 @@
+[package]
+name = "udpprobe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Its own workspace: not a member of sandhi's.
+[workspace]
+
+[dependencies]
+serde_json = "1"
+libc = "0.2"

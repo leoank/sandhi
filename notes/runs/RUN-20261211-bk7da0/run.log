@@ -1,0 +1,80 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Fri Dec 11 10:34:47 UTC 2026
+ank
+   0.011 up: 0
+   0.683 up: 0
+   0.733 both online: true true; A is 100.90.236.66
+   0.769 A listen udp :7000 -> 0 
+   0.769 B dial udp 100.90.236.66:7000 -> 0 
+   0.769 B wrote 10 -> 10
+   0.769 B wrote 100 -> 100
+   0.769 B wrote 500 -> 500
+   0.769 B wrote 1000 -> 1000
+   0.769 B wrote 1200 -> 1200
+   0.769 B wrote 1400 -> 1400
+   0.769 B wrote 2000 -> 2000
+   0.769 B wrote 8000 -> 8000
+   0.769 B wrote 30000 -> 30000
+   0.769 B wrote 60000 -> 60000
+   0.789 A accept -> 0 conn 29
+   2.811 A read 10 bytes, fills "a"
+   2.811 A read 100 bytes, fills "b"
+   2.811 A read 500 bytes, fills "c"
+   2.811 A read 1000 bytes, fills "d"
+   2.811 A read 1200 bytes, fills "e"
+   2.811 A read 1400 bytes, fills "f"
+   2.811 A read 2000 bytes, fills "g"
+   2.811 A read 8000 bytes, fills "h"
+   2.811 A read 30000 bytes, fills "i"
+   2.811 A read 60000 bytes, fills "j"
+   2.811 A wrote 300 -> 300
+   2.811 A wrote 300 -> 300
+   2.811 A wrote 9000 -> 9000
+   4.831 B read 300 bytes, fills "x"
+   4.831 B read 300 bytes, fills "y"
+   4.831 B read 9000 bytes, fills "z"
+   4.841 round trips (ms): ["1.5", "0.8", "0.5", "0.5", "0.5", "0.4", "0.4", "0.4", "0.4", "0.4", "0.4", "0.4", "0.4", "0.4", "0.4", "0.4", "0.4", "0.4", "0.4", "0.4"]
+   6.860 B dial udp 100.90.236.66:7001 (no listener) -> 0; write -> 5; reads in 2 s: 0
+   9.865 B closed its end; B's log has 0 new cleanup line(s): None
+  12.869 A closed its end; A's log has 0 new cleanup line(s): None
+===RESULT=== listen=0 dial=0 accept=0 in_sent=10 in_reads=10 in_bytes=104210 in_merged=false in_exact=true out_reads=3 out_merged=false out_exact=true rtt_ok=20 rtt_median_ms=0.4 closed_dial=0 b_close_seen=false a_close_seen=false
+== tsnet's stderr, login URLs dropped
+2026/12/11 10:34:48 tsnet running state path /tmp/sandhi-udp.fQ80Md/state/sandhi-exp-udpa95265/tailscaled.state
+2026/12/11 10:34:48 tsnet running state path /tmp/sandhi-udp.fQ80Md/state/sandhi-exp-udpb95265/tailscaled.state
+2026/12/11 10:34:48 tsnet starting with hostname "sandhi-exp-udpa95265", varRoot "/tmp/sandhi-udp.fQ80Md/state/sandhi-exp-udpa95265"
+2026/12/11 10:34:48 tsnet starting with hostname "sandhi-exp-udpb95265", varRoot "/tmp/sandhi-udp.fQ80Md/state/sandhi-exp-udpb95265"
+2026/12/11 10:34:48 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/11 10:34:48 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/11 10:34:48 AuthLoop: state is Starting; done
+2026/12/11 10:34:48 AuthLoop: state is Starting; done
+== tsnet's logs: state changes and closes
+-- sandhi-exp-udpa95265.tsnet.log
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+libtailscale.udp: closed (dgram, <nil>)
+EditPrefs: MaskedPrefs{WantRunning=false LoggedOut=true}
+Switching ipn state Running -> Stopped (WantRunning=false, nm=true)
+logged out ephemeral node on shutdown
+control: client.Shutdown ...
+[v1] authReconfig: skipping because in shutdown
+control: Client.Shutdown done.
+ipnext: work queue shutdown failed: execqueue shut down
+[v1] warning: fakeRouter.Close: not implemented.
+wg: [v2] Device closed
+-- sandhi-exp-udpb95265.tsnet.log
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+libtailscale.udp: closed (dgram, <nil>)
+libtailscale.udp: closed (dgram, <nil>)
+EditPrefs: MaskedPrefs{WantRunning=false LoggedOut=true}
+Switching ipn state Running -> Stopped (WantRunning=false, nm=true)
+logged out ephemeral node on shutdown
+[v1] authReconfig: skipping because in shutdown
+control: client.Shutdown ...
+control: Client.Shutdown done.
+ipnext: work queue shutdown failed: execqueue shut down
+[v1] warning: fakeRouter.Close: not implemented.
+wg: [v2] Device closed

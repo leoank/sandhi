@@ -1,0 +1,62 @@
+== host
+Linux oppy 6.18.57 #1-NixOS SMP PREEMPT_DYNAMIC Thu Oct 15 09:58:20 UTC 2026 x86_64 GNU/Linux
+Fri Dec 11 10:48:55 AM UTC 2026
+ank
+building '/nix/store/8kpr10ajvqaqbcij2n987fqzrs0zqch0-libtailscale-0-unstable-2026-10-30.drv'...
+building '/nix/store/80njhnp6y2mh3rlngls7p4r48fn84d3r-nix-shell-env.drv'...
+this path will be fetched (0.0 KiB download, 107.4 KiB unpacked):
+  /nix/store/fvmqqdaz8fsccyvjfma0s76aivfpm9sq-bash-interactive-5.3p20-man
+copying path '/nix/store/fvmqqdaz8fsccyvjfma0s76aivfpm9sq-bash-interactive-5.3p20-man' from 'https://cache.numtide.com'...
+   0.036 up: 0
+   4.922 up: 0
+   4.929 both online: true true; A is 100.73.186.84
+   4.936 A listen udp :7000 -> 0 
+   4.936 B dial udp 100.73.186.84:7000 -> 0 
+   4.936 B wrote 10 -> 10
+   4.936 B wrote 100 -> 100
+   4.936 B wrote 500 -> 500
+   4.936 B wrote 1000 -> 1000
+   4.936 B wrote 1200 -> 1200
+   4.936 B wrote 1400 -> 1400
+   4.936 B wrote 2000 -> 2000
+   4.936 B wrote 8000 -> 8000
+   4.936 B wrote 30000 -> 30000
+   4.936 B wrote 60000 -> 60000
+  10.181 A accept -> 0 conn 24
+  12.206 A read 10 bytes, fills "a"
+  12.206 A read 100 bytes, fills "b"
+  12.206 A read 500 bytes, fills "c"
+  12.206 A read 1000 bytes, fills "d"
+  12.206 A read 1200 bytes, fills "e"
+  12.206 A read 1400 bytes, fills "f"
+  12.206 A read 2000 bytes, fills "g"
+  12.206 A read 8000 bytes, fills "h"
+  12.206 A read 30000 bytes, fills "i"
+  12.206 A read 60000 bytes, fills "j"
+  12.206 A wrote 300 -> 300
+  12.206 A wrote 300 -> 300
+  12.206 A wrote 9000 -> 9000
+  14.211 B read 300 bytes, fills "x"
+  14.211 B read 300 bytes, fills "y"
+  14.211 B read 9000 bytes, fills "z"
+  14.220 round trips (ms): ["1.1", "0.9", "0.4", "0.4", "0.3", "0.5", "0.6", "0.5", "0.4", "0.3", "0.4", "0.3", "0.3", "0.2", "0.3", "0.2", "0.2", "0.2", "0.6", "0.5"]
+  16.223 B dial udp 100.73.186.84:7001 (no listener) -> 0; write -> 5; reads in 2 s: 0
+  19.223 B closed its end; B's log has 1 new cleanup line(s): Some("libtailscale.udp: closed (seqpacket, <nil>)")
+  22.224 A closed its end; A's log has 1 new cleanup line(s): Some("libtailscale.udp: closed (seqpacket, <nil>)")
+===RESULT=== listen=0 dial=0 accept=0 in_sent=10 in_reads=10 in_bytes=104210 in_merged=false in_exact=true out_reads=3 out_merged=false out_exact=true rtt_ok=20 rtt_median_ms=0.4 closed_dial=0 b_close_seen=true a_close_seen=true
+== tsnet logs: the patch and state changes
+-- sandhi-exp-udpa1887497.tsnet.log
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+libtailscale.udp: closed (seqpacket, <nil>)
+EditPrefs: MaskedPrefs{WantRunning=false LoggedOut=true}
+Switching ipn state Running -> Stopped (WantRunning=false, nm=true)
+-- sandhi-exp-udpb1887497.tsnet.log
+Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+libtailscale.udp: closed (seqpacket, <nil>)
+libtailscale.udp: closed (seqpacket, <nil>)
+EditPrefs: MaskedPrefs{WantRunning=false LoggedOut=true}
+Switching ipn state Running -> Stopped (WantRunning=false, nm=true)

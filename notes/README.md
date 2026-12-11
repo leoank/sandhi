@@ -88,3 +88,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261209-t1k2k8]] Does systemd-resolved send a domain to 127.0.0.1 and a port through sandhi0's link DNS, with and without a process holding the TUN?
 - [[EXP-20261210-re6vgt]] Does sandhi run in a spark's proot home: join leoank, publish the spark's sshd, reach peers out, and at what cost?
 - [[EXP-20261211-b9nsnw]] Does tsnet's udp, dialled and listened through libtailscale's C API, keep datagram boundaries both ways between two dutavas?
+- [[EXP-20261211-bk7d7h]] With a datagram socketpair patched into libtailscale for udp, are datagram boundaries kept both ways, and is a closed connection noticed, on darwin and Linux?
