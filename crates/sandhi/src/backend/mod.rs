@@ -11,6 +11,7 @@ use std::io;
 use std::pin::Pin;
 use std::time::Duration;
 
+use serde::Serialize;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::mpsc;
 
@@ -52,6 +53,46 @@ pub struct Peer {
     pub online: bool,
 }
 
+/// How traffic to a peer goes, as far as the network knows (ADR-0013).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum PeerPath {
+    /// Nothing has been sent to it yet, so there is no path.
+    None,
+    /// Straight to the peer, at `via`.
+    Direct { via: String },
+    /// Through a relay, `via` naming it.
+    Relay { via: String },
+}
+
+/// A machine on the network as `sandhi peers` shows it, in one shape for every kind of
+/// network: what the kind does not know is left empty.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PeerInfo {
+    /// Its full name, as `Peer::name`.
+    pub name: String,
+    pub online: bool,
+    /// This machine's own dutavas.
+    #[serde(rename = "self")]
+    pub this: bool,
+    pub os: String,
+    /// Its addresses on the network.
+    pub addresses: Vec<String>,
+    pub path: PeerPath,
+    pub rx_bytes: u64,
+    pub tx_bytes: u64,
+    /// RFC 3339; None before any.
+    pub last_handshake: Option<String>,
+}
+
+/// One path probe's outcome (`sandhi ping`): its latency and the way it went, or why not.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Probe {
+    pub latency_ms: Option<f64>,
+    pub path: PeerPath,
+    pub error: Option<String>,
+}
+
 pub trait Backend: Send + Sync {
     /// A connection to `host:port`, `host` as the network names it.
     fn dial<'a>(&'a self, host: &'a str, port: u16) -> BoxFuture<'a, io::Result<BoxIo>>;
@@ -69,6 +110,12 @@ pub trait Backend: Send + Sync {
     /// Pings `host`, as the network names it, through the network: the round trip, or None
     /// when no answer came within `wait`.
     fn ping<'a>(&'a self, host: &'a str, wait: Duration) -> BoxFuture<'a, io::Result<Option<Duration>>>;
+
+    /// Every machine on the network, this one's dutavas too, with its path and traffic.
+    fn peer_info(&self) -> BoxFuture<'_, io::Result<Vec<PeerInfo>>>;
+
+    /// One probe of the path to `host`, as the network names it, waiting up to `wait`.
+    fn probe<'a>(&'a self, host: &'a str, wait: Duration) -> BoxFuture<'a, io::Result<Probe>>;
 
     /// This machine's own name on the network outside sandhi, if it has one: a peer holding
     /// one of this machine's interface addresses, as when the system's own client is on the

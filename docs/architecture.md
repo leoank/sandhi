@@ -50,13 +50,19 @@ flowchart LR
   front ends. One per user on shared machines (ADR-0001).
 - `sandhi connect <host> <port>` speaks to the daemon over a unix socket and splices
   stdio, for ssh's `ProxyCommand` and `git` over ssh (phase 1).
+- The other commands ask the daemon over the same socket and print its JSON as tables, or
+  as it came with `--json` (phase 6, ADR-0013): `sandhi status` (a line per backend and
+  front end), `backends`, `peers [--backend b]` (every machine across backends with its
+  status, path, traffic and TUN address), `peer <name>`, `ping <name>` (disco probes until
+  direct, each saying the way it went) and `frontends` (each front end's state, detail and
+  counters since start, `frontend.rs`).
 - The DNS server (`dns.rs`, UDP on `127.0.0.1:53053` by default, the config's `dns`): a
   peer's name gets its address in the range, other types an empty answer, a name not on
   the list NXDOMAIN, SERVFAIL while the list is not known yet, names no backend owns
   REFUSED (ADR-0003). Names under `<backend>.internal` the same, with the same address as
   the peer's network name (ADR-0012). When the machine is on a backend's network outside
   sandhi too (a peer holds one of its interface addresses: the system tailscaled on that
-  tailnet), sandhi logs it at ready and `sandhi status` says to route only the backend's
+  tailnet), sandhi logs it at ready and `sandhi backends` says to route only the backend's
   `.internal` zone to sandhi there, as that client answers the network's domains.
 - The TUN (`tun.rs`, the config's `[tun]`), whose userspace stack (netstack-smoltcp)
   terminates every flow to the range and dials it through the backend of the peer its

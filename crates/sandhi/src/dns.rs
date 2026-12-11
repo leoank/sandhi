@@ -57,8 +57,20 @@ pub async fn serve(daemon: Arc<Daemon>, socket: UdpSocket) {
         };
         let (daemon, socket, query) = (daemon.clone(), socket.clone(), buf[..n].to_vec());
         tokio::spawn(async move {
-            if let Some(out) = reply(&daemon, &query).await {
-                let _ = socket.send_to(&out, from).await;
+            let report = daemon.frontends.get("dns");
+            report.count("queries");
+            match reply(&daemon, &query).await {
+                Some(out) => {
+                    report.count(match out.get(3).map(|b| b & 0x0f) {
+                        Some(0) => "noerror",
+                        Some(2) => "servfail",
+                        Some(3) => "nxdomain",
+                        Some(5) => "refused",
+                        _ => "other",
+                    });
+                    let _ = socket.send_to(&out, from).await;
+                }
+                None => report.count("dropped"),
             }
         });
     }

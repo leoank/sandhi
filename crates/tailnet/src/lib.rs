@@ -323,6 +323,27 @@ impl Tailnet {
         Ok(holders_in(&status, &addrs))
     }
 
+    /// tsnet's ping of `kind` ("disco", "TSMP", "ICMP") to the machine named `host`, its
+    /// whole result as tailscale gives it (`ipnstate.PingResult`), or None when no answer
+    /// came within `wait`.
+    pub async fn ping_result(self: &Arc<Self>, host: &str, kind: &str, wait: std::time::Duration) -> io::Result<Option<serde_json::Value>> {
+        let me = self.clone();
+        let (host, kind) = (host.to_string(), kind.to_string());
+        tokio::task::spawn_blocking(move || {
+            let status = me.sd.status().map_err(|e| io::Error::other(format!("{e:#}")))?;
+            let ip = ip_of(&status, &host).ok_or_else(|| io::Error::other(format!("{host} is not on the tailnet")))?;
+            me.sd.ping_result(&ip, &kind, wait).map_err(|e| io::Error::other(format!("{e:#}")))
+        })
+        .await
+        .map_err(io::Error::other)?
+    }
+
+    /// tsnet's status as it gives it: tailscale's `ipnstate.Status`.
+    pub async fn status(self: &Arc<Self>) -> Result<serde_json::Value> {
+        let me = self.clone();
+        tokio::task::spawn_blocking(move || me.sd.status()).await?
+    }
+
     /// Who holds `addr` on this tailnet, or None when the status does not name it.
     pub async fn whois(self: &Arc<Self>, addr: &str) -> Option<Peer> {
         let me = self.clone();

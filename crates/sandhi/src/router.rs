@@ -50,6 +50,11 @@ impl Router {
         Router { suffixes, domains }
     }
 
+    /// A backend's domains, in the config's order.
+    pub fn domains(&self, backend: &str) -> &[String] {
+        self.domains.get(backend).map(Vec::as_slice).unwrap_or_default()
+    }
+
     /// The full names a route's peer may have on its backend: the name itself, or for an
     /// alias of one label, that label under each of the backend's domains. An alias of more
     /// labels names no peer.

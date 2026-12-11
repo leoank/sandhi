@@ -1264,6 +1264,7 @@ dependencies = [
  "netstack-smoltcp",
  "sandhi-tailnet",
  "serde",
+ "serde_json",
  "tempfile",
  "tokio",
  "tokio-stream",

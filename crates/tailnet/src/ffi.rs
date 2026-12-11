@@ -1,5 +1,6 @@
 //! libtailscale's C API (`tailscale.h` at `ac7ed43`), declared by hand, and a thin safe layer.
-//! `TsnetPing` is not in it: sandhi's flake adds it (`nix/libtailscale-ping.go`).
+//! `TsnetPing` and `TsnetPingJSON` are not in it: sandhi's flake adds them
+//! (`nix/libtailscale-ping.go`).
 //! Every call that can block (`up`, `dial`, `accept`) is made off the async runtime.
 
 use std::ffi::{CStr, CString, c_char, c_int};
@@ -24,6 +25,7 @@ unsafe extern "C" {
     fn tailscale_status_json(sd: c_int, out: *mut *mut c_char) -> c_int;
     fn tailscale_errmsg(sd: c_int, buf: *mut c_char, buflen: usize) -> c_int;
     fn TsnetPing(sd: c_int, ip: *const c_char, timeout_ms: c_int, latency_ns: *mut i64) -> c_int;
+    fn TsnetPingJSON(sd: c_int, ip: *const c_char, kind: *const c_char, timeout_ms: c_int, out: *mut *mut c_char) -> c_int;
 }
 
 fn c(s: &str) -> Result<CString> {
@@ -99,6 +101,22 @@ impl Server {
         match unsafe { TsnetPing(self.0, c(ip)?.as_ptr(), ms, &mut ns) } {
             0 => Ok(Some(std::time::Duration::from_nanos(ns.max(0) as u64))),
             libc::ETIMEDOUT | libc::EHOSTUNREACH => Ok(None),
+            rc => bail!("tailscale ping {ip}: {}", std::io::Error::from_raw_os_error(rc)),
+        }
+    }
+
+    /// tsnet's ping of `kind` ("disco", "TSMP", "ICMP") to `ip`, its whole result (an
+    /// `ipnstate.PingResult`), or None when no answer came within `wait`. Blocks up to `wait`.
+    pub fn ping_result(self, ip: &str, kind: &str, wait: std::time::Duration) -> Result<Option<serde_json::Value>> {
+        let mut out: *mut c_char = std::ptr::null_mut();
+        let ms = c_int::try_from(wait.as_millis()).unwrap_or(c_int::MAX);
+        match unsafe { TsnetPingJSON(self.0, c(ip)?.as_ptr(), c(kind)?.as_ptr(), ms, &mut out) } {
+            0 => {
+                let json = unsafe { CStr::from_ptr(out) }.to_string_lossy().into_owned();
+                unsafe { libc::free(out.cast()) };
+                Ok(Some(serde_json::from_str(&json)?))
+            }
+            libc::ETIMEDOUT => Ok(None),
             rc => bail!("tailscale ping {ip}: {}", std::io::Error::from_raw_os_error(rc)),
         }
     }

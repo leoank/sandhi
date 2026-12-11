@@ -35,6 +35,8 @@ const MTU: usize = 1500;
 pub struct Device {
     fd: OwnedFd,
     _helper: Option<UnixStream>,
+    /// The device's name, as it was opened or as the helper said.
+    pub name: String,
 }
 
 impl Device {
@@ -42,12 +44,12 @@ impl Device {
         match (&config.device, &config.helper) {
             (Some(name), _) => {
                 let fd = attach(name).with_context(|| format!("opening the TUN {name}"))?;
-                Ok(Device { fd, _helper: None })
+                Ok(Device { fd, _helper: None, name: name.clone() })
             }
             (None, Some(path)) => {
                 let (fd, what, helper) = receive(path).with_context(|| format!("the TUN from the helper at {}", path.display()))?;
                 tracing::info!(device = %what, "received the TUN from the helper");
-                Ok(Device { fd, _helper: Some(helper) })
+                Ok(Device { fd, _helper: Some(helper), name: what })
             }
             (None, None) => bail!("[tun] names no device"),
         }
@@ -59,7 +61,8 @@ type Dialled = Arc<Mutex<HashMap<(SocketAddr, SocketAddr), Option<BoxIo>>>>;
 
 /// Runs the stack on `device` until reading it fails.
 pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
-    let Device { fd, _helper: helper } = device;
+    let Device { fd, _helper: helper, name } = device;
+    let report = daemon.frontends.get("tun");
     // SAFETY: `fd` is a TUN descriptor (Linux: IFF_TUN | IFF_NO_PI), owned from here on.
     let dev = Arc::new(unsafe { tun_rs::AsyncDevice::from_fd(fd.into_raw_fd()) }.context("the TUN")?);
     let (stack, runner, udp, tcp) = StackBuilder::default()
@@ -102,12 +105,16 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
             // datagram), so fragments go no further: datagrams over the MTU are lost.
             if fragment(&packet) {
                 tracing::debug!(bytes = n, "dropped an IP fragment");
+                d.frontends.get("tun").count("fragments_dropped");
                 continue;
             }
             if let Some(to) = echo_request(&packet) {
                 let (d, writer) = (d.clone(), writer.clone());
                 tokio::spawn(async move {
-                    match d.ping_addr(to).await {
+                    let report = d.frontends.get("tun");
+                    let pinged = d.ping_addr(to).await;
+                    report.count(if matches!(pinged, Ok(Some(_))) { "pings_answered" } else { "pings_unanswered" });
+                    match pinged {
                         Ok(Some(_)) => {
                             if let Some(reply) = echo_reply(&packet)
                                 && let Err(e) = writer.send(&reply).await
@@ -137,6 +144,7 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
                                 }
                                 Err(e) => {
                                     held.lock().unwrap().remove(&(from, to));
+                                    d.frontends.get("tun").count("tcp_refused");
                                     tracing::info!(%from, %to, error = %format!("{e:#}"), "flow refused");
                                     if let Some(rst) = reset(&packet)
                                         && let Err(e) = writer.send(&rst).await
@@ -164,6 +172,7 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
     });
     let mut flows = tcp.context("the stack's TCP")?;
     tracing::info!("the TUN front end is up");
+    report.set(crate::frontend::State::Running, format!("{name}, 198.19.0.0/16"));
     let accepting = async {
         while let Some((flow, _, _)) = flows.next().await {
             let daemon = daemon.clone();
@@ -174,13 +183,23 @@ pub async fn serve(daemon: Arc<Daemon>, device: Device) -> Result<()> {
                     Some(peer) => Ok(peer),
                     None => daemon.open_addr(to).await,
                 };
+                let report = daemon.frontends.get("tun");
                 match peer {
                     Ok(mut peer) => {
                         tracing::info!(%from, %to, "flow");
+                        report.count("tcp_flows");
+                        report.count("tcp_open");
                         let mut flow = flow;
-                        let _ = tokio::io::copy_bidirectional(&mut flow, &mut peer).await;
+                        if let Ok((out, back)) = tokio::io::copy_bidirectional(&mut flow, &mut peer).await {
+                            report.add("bytes_out", out);
+                            report.add("bytes_in", back);
+                        }
+                        report.drop_one("tcp_open");
                     }
-                    Err(e) => tracing::info!(%from, %to, error = %format!("{e:#}"), "flow refused"),
+                    Err(e) => {
+                        report.count("tcp_refused");
+                        tracing::info!(%from, %to, error = %format!("{e:#}"), "flow refused")
+                    }
                 }
             });
         }
@@ -266,19 +285,25 @@ fn start_flow(
 /// One UDP flow from the TUN: the destination's backend dialled, datagrams both ways until
 /// [`UDP_IDLE`] passes without one or the peer's side ends.
 async fn udp_flow(daemon: Arc<Daemon>, (from, to): FlowKey, mut rx: tokio::sync::mpsc::Receiver<Vec<u8>>, back: tokio::sync::mpsc::Sender<UdpMsg>) {
+    let report = daemon.frontends.get("tun");
     let peer = match daemon.open_addr_udp(to).await {
         Ok(p) => p,
         Err(e) => {
+            report.count("udp_refused");
             tracing::info!(%from, %to, error = %format!("{e:#}"), "udp flow refused");
             return;
         }
     };
     tracing::info!(%from, %to, "udp flow");
+    report.count("udp_flows");
+    report.count("udp_open");
     let mut buf = vec![0u8; 65536];
+    let (mut out, mut back_bytes) = (0u64, 0u64);
     loop {
         tokio::select! {
             d = rx.recv() => match d {
                 Some(d) => {
+                    out += d.len() as u64;
                     let _ = peer.send(&d).await;
                 }
                 None => break,
@@ -286,6 +311,7 @@ async fn udp_flow(daemon: Arc<Daemon>, (from, to): FlowKey, mut rx: tokio::sync:
             r = peer.recv(&mut buf) => match r {
                 Ok(0) | Err(_) => break,
                 Ok(n) => {
+                    back_bytes += n as u64;
                     if back.send((buf[..n].to_vec(), to, from)).await.is_err() {
                         break;
                     }
@@ -294,6 +320,9 @@ async fn udp_flow(daemon: Arc<Daemon>, (from, to): FlowKey, mut rx: tokio::sync:
             _ = tokio::time::sleep(UDP_IDLE) => break,
         }
     }
+    report.add("bytes_out", out);
+    report.add("bytes_in", back_bytes);
+    report.drop_one("udp_open");
     tracing::debug!(%from, %to, "udp flow ended");
 }
 

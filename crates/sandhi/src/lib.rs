@@ -8,6 +8,8 @@ pub mod client;
 pub mod config;
 pub mod daemon;
 pub mod dns;
+pub mod frontend;
 pub mod peers;
 pub mod router;
+pub mod show;
 pub mod tun;

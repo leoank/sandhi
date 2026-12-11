@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use sandhi::addresses::Addresses;
-use sandhi::backend::{Backend, BoxDatagrams, BoxFuture, BoxIo, Datagrams, Inbound, InboundUdp, Peer};
+use sandhi::backend::{Backend, BoxDatagrams, BoxFuture, BoxIo, Datagrams, Inbound, InboundUdp, Peer, PeerInfo, PeerPath, Probe};
 use sandhi::config::{Config, Forward, Protocol};
 use sandhi::daemon::{Daemon, bind};
 use sandhi::dns::Lookup;
@@ -145,6 +145,36 @@ impl Backend for Fake {
     fn this_machine(&self) -> BoxFuture<'_, io::Result<Option<String>>> {
         Box::pin(async { Ok(self.this_machine.clone()) })
     }
+    fn peer_info(&self) -> BoxFuture<'_, io::Result<Vec<PeerInfo>>> {
+        let info = |name: &str, online: bool, this: bool, path: PeerPath| PeerInfo {
+            name: name.into(),
+            online,
+            this,
+            os: "linux".into(),
+            addresses: vec!["100.64.0.9".into()],
+            path,
+            rx_bytes: 620,
+            tx_bytes: 780,
+            last_handshake: None,
+        };
+        Box::pin(async move {
+            Ok(vec![
+                info("me.tail1234.ts.net", true, true, PeerPath::None),
+                info("ghost001.tail1234.ts.net", true, false, PeerPath::Direct { via: "1.2.3.4:41641".into() }),
+                info("rogue.tail1234.ts.net", false, false, PeerPath::None),
+            ])
+        })
+    }
+    fn probe<'a>(&'a self, host: &'a str, _: Duration) -> BoxFuture<'a, io::Result<Probe>> {
+        Box::pin(async move {
+            self.dialled.lock().unwrap().push(format!("probe {host}"));
+            Ok(if host.starts_with("ghost001.") {
+                Probe { latency_ms: Some(3.0), path: PeerPath::Direct { via: "1.2.3.4:41641".into() }, error: None }
+            } else {
+                Probe { latency_ms: None, path: PeerPath::None, error: Some("no answer".into()) }
+            })
+        })
+    }
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async {
             Ok(Some(vec![
@@ -234,21 +264,21 @@ async fn a_machine_on_the_network_outside_sandhi_is_told_to_route_only_internal(
     let mut r = rig(vec![]).await;
     let slow = Arc::new(Fake { peer: echo("slow:").await, this_machine: Some("rogue.tail5555.ts.net".into()), ..Default::default() });
     r.slow.take().unwrap().ready(slow);
-    let mut line = String::new();
+    let backend = |all: &serde_json::Value, name: &str| all.as_array().unwrap().iter().find(|b| b["name"] == name).unwrap().clone();
+    let mut slow = serde_json::Value::Null;
     for _ in 0..50 {
-        let status = sandhi::client::status(&r.socket).await.unwrap();
-        line = status.lines().find(|l| l.starts_with("slow ")).unwrap().to_string();
-        if line.contains("outside sandhi") {
+        slow = backend(&sandhi::client::request(&r.socket, "backends").await.unwrap(), "slow");
+        if slow["problems"].as_array().is_some_and(|p| !p.is_empty()) {
             break;
         }
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
-    assert!(
-        line.contains("(this machine is also rogue.tail5555.ts.net on slow, outside sandhi: leave slow's domains to that client and route only slow.internal to sandhi)"),
-        "{line}"
+    assert_eq!(
+        slow["problems"],
+        serde_json::json!(["this machine is also rogue.tail5555.ts.net on slow, outside sandhi: leave slow's domains to that client and route only slow.internal to sandhi"])
     );
-    let home = sandhi::client::status(&r.socket).await.unwrap();
-    assert!(!home.lines().find(|l| l.starts_with("home ")).unwrap().contains("outside sandhi"), "{home}");
+    let home = backend(&sandhi::client::request(&r.socket, "backends").await.unwrap(), "home");
+    assert_eq!(home["problems"], serde_json::json!([]));
 }
 
 #[tokio::test]
@@ -265,23 +295,43 @@ async fn a_caller_on_a_forwarded_port_reaches_the_local_service() {
     assert_eq!(round_trip(&mut caller, "ssh").await, "local:ssh");
 
     // the peer list is read once the backend is ready
-    let mut status = String::new();
+    let mut all = serde_json::Value::Null;
     for _ in 0..50 {
-        status = sandhi::client::status(&r.socket).await.unwrap();
-        if status.contains("peers") {
+        all = sandhi::client::request(&r.socket, "backends").await.unwrap();
+        if !all[1]["peers"].is_null() {
             break;
         }
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
-    let lines: Vec<&str> = status.lines().collect();
-    assert_eq!(lines.len(), 3, "{status}");
-    assert_eq!(lines[0], "broken fake failed: the auth key was refused");
-    assert!(
-        lines[1].starts_with("home fake ready 100.64.0.1 2 peers (1 online) (cannot forward tcp port 9: port 9 is taken) forwards 22->127.0.0.1:"),
-        "{status}"
-    );
-    assert!(lines[1].ends_with(",9->127.0.0.1:9"), "{status}");
-    assert_eq!(lines[2], "slow fake joining");
+    let all = all.as_array().unwrap().clone();
+    assert_eq!(all.len(), 3, "{all:?}");
+    assert_eq!((&all[0]["name"], &all[0]["state"], &all[0]["why"]), (&"broken".into(), &"failed".into(), &"the auth key was refused".into()));
+    let home = &all[1];
+    assert_eq!((&home["name"], &home["kind"], &home["state"]), (&"home".into(), &"fake".into(), &"ready".into()));
+    assert_eq!(home["addresses"], serde_json::json!(["100.64.0.1"]));
+    assert_eq!(home["peers"], serde_json::json!({"total": 2, "online": 1}));
+    assert_eq!(home["domains"], serde_json::json!(["tail1234.ts.net"]));
+    assert_eq!(home["zone"], "home.internal");
+    assert_eq!(home["problems"], serde_json::json!(["cannot forward tcp port 9: port 9 is taken"]));
+    assert_eq!(home["forwards"][1], serde_json::json!({"port": 9, "protocol": "tcp", "to": "127.0.0.1:9"}));
+    assert_eq!((&all[2]["name"], &all[2]["state"]), (&"slow".into(), &"joining".into()));
+
+    // the forwards front end counted the caller and its bytes once the caller left
+    drop(caller);
+    let mut forwards = serde_json::Value::Null;
+    for _ in 0..50 {
+        let fes = sandhi::client::request(&r.socket, "frontends").await.unwrap();
+        forwards = fes.as_array().unwrap().iter().find(|f| f["name"] == "forwards").unwrap().clone();
+        if forwards["counters"]["bytes_in"].as_u64().is_some() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(forwards["state"], "running");
+    assert_eq!(forwards["counters"]["tcp_callers"], 1);
+    assert_eq!(forwards["counters"]["listening"], 1);
+    assert_eq!(forwards["counters"]["bytes_in"], 3);
+    assert_eq!(forwards["counters"]["bytes_out"], 9);
 }
 
 #[tokio::test]
@@ -317,8 +367,8 @@ async fn a_udp_caller_on_a_forwarded_port_reaches_the_local_service() {
         let n = tokio::time::timeout(Duration::from_secs(5), caller.recv(&mut buf)).await.unwrap().unwrap();
         assert_eq!(&buf[..n], format!("local:{msg}").as_bytes());
     }
-    let status = sandhi::client::status(&r.socket).await.unwrap();
-    assert!(status.contains(&format!("forwards 60001/udp->{local}")), "{status}");
+    let all = sandhi::client::request(&r.socket, "backends").await.unwrap();
+    assert_eq!(all[1]["forwards"][0], serde_json::json!({"port": 60001, "protocol": "udp", "to": local}));
 }
 
 #[tokio::test]
@@ -363,6 +413,61 @@ async fn a_ping_to_a_peers_address_is_that_peers_ping_through_its_backend() {
     );
     let e = r.daemon.ping_addr([198, 19, 0, 9].into()).await.err().unwrap();
     assert!(e.to_string().contains("given to no peer"), "{e}");
+}
+
+#[tokio::test]
+async fn peers_are_listed_across_backends_with_their_path_and_tun_address() {
+    let r = rig(vec![]).await;
+    // DNS gives ghost001 its address in the TUN's range
+    for _ in 0..50 {
+        if matches!(r.daemon.lookup("ghost001.tail1234.ts.net").await, Lookup::Peer { .. }) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let v = sandhi::client::request(&r.socket, "peers").await.unwrap();
+    let peers = v["peers"].as_array().unwrap();
+    assert_eq!(peers.len(), 3, "{v}");
+    let ghost = peers.iter().find(|p| p["name"] == "ghost001.tail1234.ts.net").unwrap();
+    assert_eq!(ghost["backend"], "home");
+    assert_eq!(ghost["path"], serde_json::json!({"kind": "direct", "via": "1.2.3.4:41641"}));
+    assert_eq!(ghost["names"], serde_json::json!(["ghost001.tail1234.ts.net", "ghost001.home.internal"]));
+    assert!(ghost["address"].as_str().unwrap().starts_with("198.19."), "{ghost}");
+    assert!(peers.iter().any(|p| p["self"] == true && p["address"].is_null()));
+    let why: Vec<&str> = v["unavailable"].as_array().unwrap().iter().map(|u| u["backend"].as_str().unwrap()).collect();
+    assert_eq!(why, ["broken", "slow"]);
+    let e = sandhi::client::request(&r.socket, "peers nowhere").await.unwrap_err();
+    assert_eq!(e.to_string(), "no backend nowhere");
+}
+
+#[tokio::test]
+async fn a_peer_is_found_by_any_of_its_names_or_its_label() {
+    let r = rig(vec![]).await;
+    for name in ["ghost001.tail1234.ts.net", "ghost001.home.internal", "ghost001.home", "GHOST001"] {
+        let v = sandhi::client::request(&r.socket, &format!("peer {name}")).await.unwrap();
+        let found: Vec<&str> = v["peers"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap()).collect();
+        assert_eq!(found, ["ghost001.tail1234.ts.net"], "{name}");
+    }
+    let e = sandhi::client::request(&r.socket, "peer nobody").await.unwrap_err();
+    assert_eq!(e.to_string(), "no peer nobody");
+}
+
+#[tokio::test]
+async fn a_ping_probes_until_the_path_is_direct_and_sums_up() {
+    let r = rig(vec![]).await;
+    let mut lines = Vec::new();
+    sandhi::client::ping(&r.socket, "ghost001", 5, |v| lines.push(v.clone())).await.unwrap();
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert_eq!(lines[0]["latency_ms"], 3.0);
+    assert_eq!(lines[0]["path"]["kind"], "direct");
+    assert_eq!(lines[1], serde_json::json!({"done": true, "peer": "ghost001.tail1234.ts.net", "backend": "home", "answered": 1, "direct": true}));
+    let mut lines = Vec::new();
+    sandhi::client::ping(&r.socket, "rogue.home.internal", 2, |v| lines.push(v.clone())).await.unwrap();
+    assert_eq!(lines.len(), 3, "{lines:?}");
+    assert_eq!(lines[2]["answered"], 0);
+    assert_eq!(*r.home.dialled.lock().unwrap(), ["probe ghost001.tail1234.ts.net", "probe rogue.tail1234.ts.net", "probe rogue.tail1234.ts.net"]);
+    let e = sandhi::client::ping(&r.socket, "nobody", 1, |_| {}).await.unwrap_err();
+    assert_eq!(e.to_string(), "no peer nobody");
 }
 
 #[tokio::test]

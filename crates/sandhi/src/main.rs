@@ -23,8 +23,64 @@ enum Command {
     /// Connect stdin and stdout to <host>:<port> through the backend that owns <host>; for
     /// ssh's ProxyCommand: `ProxyCommand sandhi connect %h %p`.
     Connect { host: String, port: u16 },
-    /// The backends, their state, addresses and forwards.
-    Status,
+    /// The backends and the front ends, a line each.
+    Status {
+        #[command(flatten)]
+        out: Out,
+    },
+    /// Each backend in full: state, addresses, peers, domains, own names, forwards, problems.
+    Backends {
+        #[command(flatten)]
+        out: Out,
+    },
+    /// The machines on every backend (or one), with status, path and traffic.
+    Peers {
+        /// Only this backend's.
+        #[arg(long, short)]
+        backend: Option<String>,
+        #[command(flatten)]
+        out: Out,
+    },
+    /// One machine in full: a name a backend owns (`ghost001.tail1234.ts.net`,
+    /// `ghost001.leoank.internal`) or a bare label, looked for on every backend.
+    Peer {
+        name: String,
+        #[command(flatten)]
+        out: Out,
+    },
+    /// Probes the path to a machine, once a second until it goes direct or <count> probes,
+    /// each saying which way it went: straight to the peer, or through a relay.
+    Ping {
+        name: String,
+        #[arg(long, short, default_value_t = 10)]
+        count: u32,
+        #[command(flatten)]
+        out: Out,
+    },
+    /// The front ends (control socket, DNS, the TUN, inbound forwards): state, detail and
+    /// counters since start.
+    Frontends {
+        #[command(flatten)]
+        out: Out,
+    },
+}
+
+#[derive(clap::Args)]
+struct Out {
+    /// Print the daemon's JSON as it came.
+    #[arg(long)]
+    json: bool,
+}
+
+/// Asks the daemon `line` and prints its answer, as JSON or through `show`.
+async fn print(socket: &std::path::Path, line: &str, out: Out, show: fn(&serde_json::Value) -> String) -> Result<()> {
+    let v = sandhi::client::request(socket, line).await?;
+    if out.json {
+        println!("{v}");
+    } else {
+        print!("{}", show(&v));
+    }
+    Ok(())
 }
 
 /// How long the way out waits for the runtime's blocking threads.
@@ -60,8 +116,33 @@ async fn cli() -> Result<()> {
             // Tokio's stdin reader may still be blocked in a read; leave without waiting.
             std::process::exit(0)
         }
-        Command::Status => {
-            print!("{}", sandhi::client::status(&config.socket()).await?);
+        Command::Status { out } => print(&config.socket(), "status", out, sandhi::show::status).await,
+        Command::Backends { out } => print(&config.socket(), "backends", out, sandhi::show::backends).await,
+        Command::Peers { backend, out } => {
+            let line = match backend {
+                Some(b) => format!("peers {b}"),
+                None => "peers".into(),
+            };
+            print(&config.socket(), &line, out, sandhi::show::peers).await
+        }
+        Command::Peer { name, out } => print(&config.socket(), &format!("peer {name}"), out, sandhi::show::peer).await,
+        Command::Frontends { out } => print(&config.socket(), "frontends", out, sandhi::show::frontends).await,
+        Command::Ping { name, count, out } => {
+            let mut answered = false;
+            sandhi::client::ping(&config.socket(), &name, count, |v| {
+                if out.json {
+                    println!("{v}");
+                } else {
+                    println!("{}", sandhi::show::ping_line(v));
+                }
+                if v["done"] == true {
+                    answered = v["answered"].as_u64().unwrap_or(0) > 0;
+                }
+            })
+            .await?;
+            if !answered {
+                std::process::exit(1);
+            }
             Ok(())
         }
     }

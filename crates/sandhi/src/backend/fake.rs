@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use tokio::sync::mpsc;
 
-use super::{Backend, BoxDatagrams, BoxFuture, BoxIo, Inbound, InboundUdp, Peer};
+use super::{Backend, BoxDatagrams, BoxFuture, BoxIo, Inbound, InboundUdp, Peer, PeerInfo, Probe};
 
 /// What a read of the peers gives.
 #[derive(Clone)]
@@ -58,6 +58,12 @@ impl Backend for Fake {
     }
     fn ping<'a>(&'a self, _: &'a str, _: Duration) -> BoxFuture<'a, io::Result<Option<Duration>>> {
         Box::pin(async { Err(io::Error::other("no pinging here")) })
+    }
+    fn peer_info(&self) -> BoxFuture<'_, io::Result<Vec<PeerInfo>>> {
+        Box::pin(async { Err(io::Error::other("no peer details here")) })
+    }
+    fn probe<'a>(&'a self, _: &'a str, _: Duration) -> BoxFuture<'a, io::Result<Probe>> {
+        Box::pin(async { Err(io::Error::other("no probing here")) })
     }
     fn this_machine(&self) -> BoxFuture<'_, io::Result<Option<String>>> {
         Box::pin(async { Ok(None) })

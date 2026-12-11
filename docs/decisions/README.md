@@ -17,6 +17,7 @@ and never renumbered. A decision that changes an earlier one supersedes it; both
 | [ADR-0010](ADR-0010-system-modules-here-make-the-tun-route-and-dns-routing.md) | NixOS and nix-darwin modules here set up what sandhi needs from root: `sandhi0`, its route, rule and resolved domains; the helper's launchd daemon | proposed |
 | [ADR-0011](ADR-0011-ping-through-the-tun-is-answered-after-a-real-ping-in-process.md) | an ICMP echo through the TUN is answered after a real ping of the peer, tsnet's ping called in process through a function the libtailscale patch adds | proposed |
 | [ADR-0012](ADR-0012-names-of-our-own-under-backend-internal.md) | every backend's peers also have names of sandhi's own, `<peer>.<backend>.internal`, with the same address as their network names | proposed |
+| [ADR-0013](ADR-0013-the-cli-reads-backends-peers-paths-and-front-ends-as-json.md) | the CLI shows backends, peers across backends with paths and traffic, a ping that finds the path, and the front ends with counters, from JSON the control socket answers | proposed |
 
 Each record:
 

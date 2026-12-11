@@ -72,6 +72,11 @@ impl Addresses {
         Ok(addr)
     }
 
+    /// The address given to `peer` on `backend`, without giving one.
+    pub fn get(&self, backend: &str, peer: &str) -> Option<Ipv4Addr> {
+        self.table.lock().unwrap().by_pair.get(&(backend.to_string(), normalise(peer))).copied()
+    }
+
     /// The (backend, peer) an address was given to.
     pub fn lookup(&self, addr: Ipv4Addr) -> Option<(String, String)> {
         self.table.lock().unwrap().by_addr.get(&addr).cloned()

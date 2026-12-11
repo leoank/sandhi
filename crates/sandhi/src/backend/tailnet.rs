@@ -10,7 +10,7 @@ use sandhi_tailnet::{AuthKey, Options, Stalled, Tailnet};
 use tokio::sync::mpsc;
 use tokio_stream::StreamExt;
 
-use super::{Backend, BoxDatagrams, BoxFuture, BoxIo, Datagrams, Inbound, InboundUdp, Peer};
+use super::{Backend, BoxDatagrams, BoxFuture, BoxIo, Datagrams, Inbound, InboundUdp, Peer, PeerInfo, PeerPath, Probe};
 use crate::config::TailnetConfig;
 
 /// A start from saved state returns before the netmap names the peers, so a dial by name
@@ -162,6 +162,22 @@ impl Backend for TailnetBackend {
         Box::pin(self.tailnet.ping(host, wait))
     }
 
+    fn peer_info(&self) -> BoxFuture<'_, io::Result<Vec<PeerInfo>>> {
+        Box::pin(async move {
+            let status = self.tailnet.status().await.map_err(|e| io::Error::other(format!("{e:#}")))?;
+            Ok(peer_info(&status))
+        })
+    }
+
+    fn probe<'a>(&'a self, host: &'a str, wait: Duration) -> BoxFuture<'a, io::Result<Probe>> {
+        Box::pin(async move {
+            Ok(match self.tailnet.ping_result(host, "disco", wait).await? {
+                Some(r) => probe(&r),
+                None => Probe { latency_ms: None, path: PeerPath::None, error: Some(format!("no answer in {wait:?}")) },
+            })
+        })
+    }
+
     fn this_machine(&self) -> BoxFuture<'_, io::Result<Option<String>>> {
         Box::pin(async move {
             let ours = local_addresses()?;
@@ -239,6 +255,60 @@ fn this_hostname() -> Result<String> {
     Ok(name.split('.').next().unwrap_or_default().to_string())
 }
 
+/// Each machine in tsnet's status (`ipnstate.Status`), this identity first. The path is
+/// `CurAddr` when set (direct), else the home DERP region in `Relay` once the peer is in the
+/// engine (traffic has flowed), else none: `Relay` alone is where the peer's relay is, not
+/// a path ([[EXP-20261211-jcg5xs]]).
+fn peer_info(status: &serde_json::Value) -> Vec<PeerInfo> {
+    let peers = status["Peer"].as_object().into_iter().flat_map(|m| m.values());
+    std::iter::once((&status["Self"], true))
+        .chain(peers.map(|p| (p, false)))
+        .filter_map(|(p, this)| {
+            let name = p["DNSName"].as_str()?.trim_end_matches('.').to_ascii_lowercase();
+            if name.is_empty() {
+                return None;
+            }
+            let text = |k: &str| p[k].as_str().unwrap_or_default().to_string();
+            let path = match (text("CurAddr"), text("Relay"), p["InEngine"].as_bool().unwrap_or(false)) {
+                _ if this => PeerPath::None,
+                (a, _, _) if !a.is_empty() => PeerPath::Direct { via: a },
+                (_, r, true) if !r.is_empty() => PeerPath::Relay { via: format!("derp {r}") },
+                _ => PeerPath::None,
+            };
+            let handshake = text("LastHandshake");
+            Some(PeerInfo {
+                name,
+                online: this || p["Online"].as_bool().unwrap_or(false),
+                this,
+                os: text("OS"),
+                addresses: p["TailscaleIPs"].as_array().into_iter().flatten().filter_map(|i| i.as_str().map(str::to_string)).collect(),
+                path,
+                rx_bytes: p["RxBytes"].as_u64().unwrap_or(0),
+                tx_bytes: p["TxBytes"].as_u64().unwrap_or(0),
+                last_handshake: (!handshake.is_empty() && !handshake.starts_with("0001-")).then_some(handshake),
+            })
+        })
+        .collect()
+}
+
+/// A disco ping's result (`ipnstate.PingResult`) as a probe: direct at `Endpoint`, through a
+/// peer relay, or through the DERP region.
+fn probe(r: &serde_json::Value) -> Probe {
+    let text = |k: &str| r[k].as_str().unwrap_or_default().to_string();
+    let path = match (text("Endpoint"), text("PeerRelay"), text("DERPRegionCode")) {
+        (e, _, _) if !e.is_empty() => PeerPath::Direct { via: e },
+        (_, p, _) if !p.is_empty() => PeerPath::Relay { via: format!("peer relay {p}") },
+        (_, _, d) if !d.is_empty() => PeerPath::Relay { via: format!("derp {d}") },
+        _ => PeerPath::None,
+    };
+    let err = text("Err");
+    Probe {
+        latency_ms: r["LatencySeconds"].as_f64().filter(|_| err.is_empty()).map(|s| (s * 1e6).round() / 1e3),
+        path,
+        error: (!err.is_empty()).then_some(err),
+    }
+}
+
 /// The addresses on this machine's interfaces, as `getifaddrs` lists them: a system
 /// tailscaled's tailnet addresses among them, on its `tailscale0` or `utun`.
 fn local_addresses() -> io::Result<Vec<std::net::IpAddr>> {
@@ -290,6 +360,45 @@ mod tests {
 
     fn stalled() -> anyhow::Error {
         Stalled { name: "home".into(), after: STALL }.into()
+    }
+
+    #[test]
+    fn a_peers_path_is_its_direct_address_else_its_relay_once_in_the_engine() {
+        let status = serde_json::json!({
+            "Self": {"DNSName": "sandhi-rogue.t.ts.net.", "TailscaleIPs": ["100.1.1.1"], "Online": false, "Relay": "lhr"},
+            "Peer": {
+                "a": {"DNSName": "direct.t.ts.net.", "Online": true, "OS": "linux", "TailscaleIPs": ["100.2.2.2", "fd7a::2"],
+                      "CurAddr": "129.80.54.71:59499", "Relay": "iad", "InEngine": true, "RxBytes": 620, "TxBytes": 780,
+                      "LastHandshake": "2026-12-11T16:45:40.861269Z"},
+                "b": {"DNSName": "relayed.t.ts.net.", "Online": true, "CurAddr": "", "Relay": "lhr", "InEngine": true,
+                      "LastHandshake": "2026-12-11T16:45:41.41024Z"},
+                "c": {"DNSName": "untouched.t.ts.net.", "Online": true, "CurAddr": "", "Relay": "ord", "InEngine": false,
+                      "LastHandshake": "0001-01-01T00:00:00Z"},
+                "d": {"DNSName": ""}
+            }
+        });
+        let mut got = peer_info(&status);
+        got.sort_by(|a, b| a.name.cmp(&b.name));
+        let names: Vec<&str> = got.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["direct.t.ts.net", "relayed.t.ts.net", "sandhi-rogue.t.ts.net", "untouched.t.ts.net"]);
+        assert_eq!(got[0].path, PeerPath::Direct { via: "129.80.54.71:59499".into() });
+        assert_eq!((got[0].rx_bytes, got[0].tx_bytes, got[0].os.as_str()), (620, 780, "linux"));
+        assert_eq!(got[0].addresses, ["100.2.2.2", "fd7a::2"]);
+        assert_eq!(got[1].path, PeerPath::Relay { via: "derp lhr".into() });
+        assert!(got[2].this && got[2].online && got[2].path == PeerPath::None);
+        assert_eq!(got[3].path, PeerPath::None);
+        assert_eq!(got[3].last_handshake, None);
+        assert_eq!(got[1].last_handshake.as_deref(), Some("2026-12-11T16:45:41.41024Z"));
+    }
+
+    #[test]
+    fn a_disco_pings_result_says_the_way_it_went() {
+        let direct = serde_json::json!({"Err": "", "LatencySeconds": 0.082671, "Endpoint": "129.80.54.71:47552", "DERPRegionCode": ""});
+        assert_eq!(probe(&direct), Probe { latency_ms: Some(82.671), path: PeerPath::Direct { via: "129.80.54.71:47552".into() }, error: None });
+        let derp = serde_json::json!({"Err": "", "LatencySeconds": 0.093, "Endpoint": "", "PeerRelay": "", "DERPRegionCode": "iad"});
+        assert_eq!(probe(&derp).path, PeerPath::Relay { via: "derp iad".into() });
+        let failed = serde_json::json!({"Err": "no matching peer", "LatencySeconds": 0.0});
+        assert_eq!(probe(&failed), Probe { latency_ms: None, path: PeerPath::None, error: Some("no matching peer".into()) });
     }
 
     #[test]

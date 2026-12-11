@@ -13,14 +13,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
+use serde_json::json;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpStream, UdpSocket, UnixListener, UnixStream};
 use tokio::sync::{mpsc, watch};
 
 use crate::addresses::Addresses;
 use crate::backend::tailnet::{Hung, TailnetBackend};
-use crate::backend::{Backend, BoxDatagrams, BoxIo, Inbound, InboundUdp};
+use crate::backend::{Backend, BoxDatagrams, BoxIo, Inbound, InboundUdp, PeerInfo, PeerPath, Probe};
 use crate::config::{Config, Forward, Kind, Protocol};
+use crate::frontend::{self, Frontend, Frontends};
 use crate::dns::{self, Lookup};
 use crate::peers::{Found, Peers};
 use crate::router::Router;
@@ -53,6 +55,8 @@ pub struct Daemon {
     addresses: Addresses,
     backends: BTreeMap<String, Entry>,
     wait_for_join: Duration,
+    /// The front ends' reports (ADR-0013).
+    pub frontends: Frontends,
 }
 
 /// Settles one backend's state once its dutavas has joined, or not.
@@ -60,6 +64,8 @@ pub struct Joiner {
     pub name: String,
     forwards: Vec<Forward>,
     tx: watch::Sender<State>,
+    /// The inbound forwards' report, shared by every backend.
+    report: Arc<Frontend>,
 }
 
 impl Joiner {
@@ -69,12 +75,15 @@ impl Joiner {
         for f in self.forwards {
             let listening = match f.protocol {
                 Protocol::Tcp => backend.listen(f.port).map(|rx| {
-                    tokio::spawn(forward(self.name.clone(), f.clone(), rx));
+                    tokio::spawn(forward(self.name.clone(), f.clone(), rx, self.report.clone()));
                 }),
                 Protocol::Udp => backend.listen_udp(f.port).map(|rx| {
-                    tokio::spawn(forward_udp(self.name.clone(), f.clone(), rx));
+                    tokio::spawn(forward_udp(self.name.clone(), f.clone(), rx, self.report.clone()));
                 }),
             };
+            if listening.is_ok() {
+                self.report.count("listening");
+            }
             match listening {
                 Ok(()) => tracing::info!(backend = %self.name, port = f.port, protocol = %f.protocol, to = %f.to, "forwarding"),
                 Err(e) => {
@@ -118,7 +127,7 @@ impl Joiner {
 
 impl Daemon {
     pub fn new(router: Router, addresses: Addresses) -> Daemon {
-        Daemon { router, addresses, backends: BTreeMap::new(), wait_for_join: WAIT_FOR_JOIN }
+        Daemon { router, addresses, backends: BTreeMap::new(), wait_for_join: WAIT_FOR_JOIN, frontends: Frontends::default() }
     }
 
     /// How long a connect waits for a backend still joining; for tests.
@@ -131,7 +140,11 @@ impl Daemon {
     pub fn add(&mut self, name: &str, kind: &'static str, forwards: Vec<Forward>) -> Joiner {
         let (tx, rx) = watch::channel(State::Joining);
         self.backends.insert(name.to_string(), Entry { kind, forwards: forwards.clone(), state: rx });
-        Joiner { name: name.to_string(), forwards, tx }
+        let report = self.frontends.get("forwards");
+        if !forwards.is_empty() {
+            report.set(frontend::State::Running, "inbound, per backend: see `sandhi backends`");
+        }
+        Joiner { name: name.to_string(), forwards, tx, report }
     }
 
     /// Answers the control socket until accepting fails.
@@ -150,26 +163,54 @@ impl Daemon {
     async fn handle(&self, mut s: UnixStream) -> Result<()> {
         let line = read_line(&mut s).await?;
         let words: Vec<&str> = line.split_whitespace().collect();
-        match words.as_slice() {
-            ["connect", host, port] => {
-                let opened = match port.parse::<u16>() {
-                    Ok(port) => self.open(host, port).await,
-                    Err(_) => Err(anyhow!("{port:?} is not a port")),
-                };
-                match opened {
-                    Ok(mut peer) => {
-                        s.write_all(b"ok\n").await?;
-                        tokio::io::copy_bidirectional(&mut s, &mut peer).await?;
-                    }
-                    Err(e) => {
-                        tracing::info!(%host, %port, error = %format!("{e:#}"), "connect refused");
-                        s.write_all(format!("error {}\n", one_line(&e)).as_bytes()).await?;
-                    }
+        let report = self.frontends.get("control");
+        if let ["connect", host, port] = words.as_slice() {
+            report.count("connects");
+            let opened = match port.parse::<u16>() {
+                Ok(port) => self.open(host, port).await,
+                Err(_) => Err(anyhow!("{port:?} is not a port")),
+            };
+            match opened {
+                Ok(mut peer) => {
+                    s.write_all(b"ok\n").await?;
+                    report.count("connects_open");
+                    let copied = tokio::io::copy_bidirectional(&mut s, &mut peer).await;
+                    report.drop_one("connects_open");
+                    let (out, back) = copied?;
+                    report.add("bytes_out", out);
+                    report.add("bytes_in", back);
+                }
+                Err(e) => {
+                    report.count("connects_refused");
+                    tracing::info!(%host, %port, error = %format!("{e:#}"), "connect refused");
+                    s.write_all(format!("error {}\n", one_line(&e)).as_bytes()).await?;
                 }
             }
-            ["status"] => s.write_all(self.status().as_bytes()).await?,
-            _ => s.write_all(format!("error unknown command {line:?}\n").as_bytes()).await?,
+            return Ok(());
         }
+        report.count("requests");
+        // Every other request is answered in JSON (ADR-0013), `ping` a line per probe.
+        let answer = match words.as_slice() {
+            ["status"] => Ok(self.status_report()),
+            ["backends"] => Ok(self.backends_report()),
+            ["peers"] => self.peers_report(None).await,
+            ["peers", backend] => self.peers_report(Some(backend)).await,
+            ["peer", name] => self.peer_report(name).await,
+            ["frontends"] => Ok(self.frontends.report()),
+            ["ping", name, count] => {
+                let pinged = match count.parse::<u32>() {
+                    Ok(n) => self.ping(name, n, &mut s).await,
+                    Err(_) => Err(anyhow!("{count:?} is not a count")),
+                };
+                match pinged {
+                    Ok(()) => return Ok(()),
+                    Err(e) => Err(e),
+                }
+            }
+            _ => Err(anyhow!("unknown request {line:?}")),
+        };
+        let answer = answer.unwrap_or_else(|e| json!({"error": one_line(&e)}));
+        s.write_all(format!("{answer}\n").as_bytes()).await?;
         Ok(())
     }
 
@@ -270,54 +311,168 @@ impl Daemon {
         }
     }
 
-    /// One line per backend: name, kind, state, addresses, peers and forwards.
-    pub fn status(&self) -> String {
-        let mut out = String::new();
-        for (name, e) in &self.backends {
-            let state = match &*e.state.borrow() {
-                State::Joining => "joining".to_string(),
+    /// Every backend as `sandhi backends` shows it (ADR-0013): its kind, state, addresses,
+    /// peer count, domains, zone of sandhi's own names, forwards and problems.
+    pub fn backends_report(&self) -> serde_json::Value {
+        let list = self.backends.iter().map(|(name, e)| {
+            let forwards: Vec<_> = e.forwards.iter().map(|f| json!({"port": f.port, "protocol": f.protocol.to_string(), "to": f.to})).collect();
+            let mut b = json!({
+                "name": name,
+                "kind": e.kind,
+                "domains": self.router.domains(name),
+                "zone": crate::config::names_zone(name),
+                "forwards": forwards,
+            });
+            match &*e.state.borrow() {
+                State::Joining => b["state"] = json!("joining"),
                 State::Ready { backend, peers, problems } => {
-                    let mut s = format!("ready {}", backend.describe());
-                    if let Some((n, online)) = peers.count() {
-                        s += &format!(" {n} peers ({online} online)");
-                    }
-                    for p in problems {
-                        s += &format!(" ({p})");
-                    }
-                    s
+                    b["state"] = json!("ready");
+                    b["addresses"] = json!(backend.describe().split(',').filter(|a| !a.is_empty()).collect::<Vec<_>>());
+                    b["peers"] = match peers.count() {
+                        Some((total, online)) => json!({"total": total, "online": online}),
+                        None => serde_json::Value::Null,
+                    };
+                    b["problems"] = json!(problems);
                 }
-                State::Failed(why) => format!("failed: {}", why.replace('\n', " ")),
-            };
-            let forwards: Vec<String> = e
-                .forwards
-                .iter()
-                .map(|f| match f.protocol {
-                    Protocol::Tcp => format!("{}->{}", f.port, f.to),
-                    Protocol::Udp => format!("{}/udp->{}", f.port, f.to),
-                })
-                .collect();
-            out += &format!("{name} {} {state}", e.kind);
-            if !forwards.is_empty() {
-                out += &format!(" forwards {}", forwards.join(","));
+                State::Failed(why) => {
+                    b["state"] = json!("failed");
+                    b["why"] = json!(why.replace('\n', " "));
+                }
             }
-            out.push('\n');
+            b
+        });
+        serde_json::Value::Array(list.collect())
+    }
+
+    /// The backends and the front ends, for `sandhi status`.
+    pub fn status_report(&self) -> serde_json::Value {
+        json!({"backends": self.backends_report(), "frontends": self.frontends.report()})
+    }
+
+    /// The machines on every ready backend, or on `only`, with their status, path and
+    /// traffic, each with its backend, its names and its address in the TUN's range if DNS
+    /// gave it one; and the backends that could not say, with why.
+    pub async fn peers_report(&self, only: Option<&str>) -> Result<serde_json::Value> {
+        if let Some(b) = only
+            && !self.backends.contains_key(b)
+        {
+            bail!("no backend {b}");
         }
-        out
+        let (mut peers, mut unavailable) = (Vec::new(), Vec::new());
+        for name in self.backends.keys().filter(|n| only.is_none_or(|o| o == n.as_str())) {
+            match self.peer_infos(name).await {
+                Ok(list) => peers.extend(list.into_iter().map(|p| self.peer_json(name, p))),
+                Err(e) => unavailable.push(json!({"backend": name, "why": one_line(&e)})),
+            }
+        }
+        Ok(json!({"peers": peers, "unavailable": unavailable}))
+    }
+
+    /// The machines `name` means: a name a backend owns (its domain or its zone of
+    /// sandhi's own names), or a bare label, matched on every backend.
+    pub async fn peer_report(&self, name: &str) -> Result<serde_json::Value> {
+        let found = self.find(name).await?;
+        Ok(json!({"peers": found.into_iter().map(|(b, p)| self.peer_json(&b, p)).collect::<Vec<_>>()}))
+    }
+
+    async fn peer_infos(&self, backend: &str) -> Result<Vec<PeerInfo>> {
+        let entry = self.backends.get(backend).ok_or_else(|| anyhow!("no backend {backend}"))?;
+        let b = match &*entry.state.borrow() {
+            State::Ready { backend, .. } => backend.clone(),
+            State::Joining => bail!("{backend} is joining"),
+            State::Failed(why) => bail!("{backend} failed: {why}"),
+        };
+        Ok(b.peer_info().await?)
+    }
+
+    async fn find(&self, name: &str) -> Result<Vec<(String, PeerInfo)>> {
+        let name = crate::config::normalise(name);
+        let mut found = Vec::new();
+        if let Some(route) = self.router.route(&name) {
+            let full = self.router.full_names(&route);
+            for p in self.peer_infos(&route.backend).await? {
+                if full.contains(&p.name) {
+                    found.push((route.backend.clone(), p));
+                }
+            }
+        } else if !name.contains('.') {
+            for b in self.backends.keys() {
+                for p in self.peer_infos(b).await.unwrap_or_default() {
+                    if p.name.split('.').next() == Some(name.as_str()) {
+                        found.push((b.clone(), p));
+                    }
+                }
+            }
+        }
+        if found.is_empty() {
+            bail!("no peer {name}");
+        }
+        Ok(found)
+    }
+
+    fn peer_json(&self, backend: &str, p: PeerInfo) -> serde_json::Value {
+        let label = p.name.split('.').next().unwrap_or_default().to_string();
+        let address = self.addresses.get(backend, &p.name);
+        let mut v = serde_json::to_value(&p).unwrap_or_default();
+        v["backend"] = json!(backend);
+        v["names"] = json!([p.name, format!("{label}.{}", crate::config::names_zone(backend))]);
+        v["address"] = json!(address.map(|a| a.to_string()));
+        v
+    }
+
+    /// Probes the path to `name` up to `count` times, a second apart, writing a JSON line
+    /// for each and stopping at the first that went direct; then a line that sums them up.
+    async fn ping(&self, name: &str, count: u32, s: &mut UnixStream) -> Result<()> {
+        let found = self.find(name).await?;
+        let [(backend, peer)] = found.as_slice() else {
+            let names: Vec<&str> = found.iter().map(|(_, p)| p.name.as_str()).collect();
+            bail!("{name} is more than one peer: {}", names.join(", "));
+        };
+        let b = self.ready(backend).await?;
+        let (mut answered, mut direct) = (0, false);
+        for seq in 1..=count.max(1) {
+            let probe = match b.probe(&peer.name, PROBE_WAIT).await {
+                Ok(p) => p,
+                Err(e) => Probe { latency_ms: None, path: PeerPath::None, error: Some(e.to_string()) },
+            };
+            answered += probe.latency_ms.is_some() as u32;
+            direct = matches!(probe.path, PeerPath::Direct { .. }) && probe.latency_ms.is_some();
+            let mut line = serde_json::to_value(&probe).unwrap_or_default();
+            line["seq"] = json!(seq);
+            line["peer"] = json!(peer.name);
+            s.write_all(format!("{line}\n").as_bytes()).await?;
+            if direct || seq == count {
+                break;
+            }
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+        let sum = json!({"done": true, "peer": peer.name, "backend": backend, "answered": answered, "direct": direct});
+        s.write_all(format!("{sum}\n").as_bytes()).await?;
+        Ok(())
     }
 }
 
 /// Splices each caller on a backend's port to the local service.
-async fn forward(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound>) {
+async fn forward(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound>, report: Arc<Frontend>) {
     while let Some(inbound) = rx.recv().await {
-        let (backend, f) = (backend.clone(), f.clone());
+        let (backend, f, report) = (backend.clone(), f.clone(), report.clone());
         tokio::spawn(async move {
             let Inbound { mut io, caller } = inbound;
+            report.count("tcp_callers");
             match TcpStream::connect(&f.to).await {
                 Ok(mut local) => {
                     tracing::info!(%backend, port = f.port, %caller, to = %f.to, "inbound");
-                    let _ = tokio::io::copy_bidirectional(&mut io, &mut local).await;
+                    report.count("tcp_open");
+                    if let Ok((inward, outward)) = tokio::io::copy_bidirectional(&mut io, &mut local).await {
+                        report.add("bytes_in", inward);
+                        report.add("bytes_out", outward);
+                    }
+                    report.drop_one("tcp_open");
                 }
-                Err(e) => tracing::warn!(%backend, port = f.port, %caller, to = %f.to, error = %e, "the local service refused"),
+                Err(e) => {
+                    report.count("refused_locally");
+                    tracing::warn!(%backend, port = f.port, %caller, to = %f.to, error = %e, "the local service refused")
+                }
             }
         });
     }
@@ -325,33 +480,40 @@ async fn forward(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound>) {
 
 /// Relays each UDP caller on a backend's port to the local service, from a socket of its own,
 /// until either side goes quiet for [`UDP_IDLE`] or the caller ends.
-async fn forward_udp(backend: String, f: Forward, mut rx: mpsc::Receiver<InboundUdp>) {
+async fn forward_udp(backend: String, f: Forward, mut rx: mpsc::Receiver<InboundUdp>, report: Arc<Frontend>) {
     while let Some(inbound) = rx.recv().await {
-        let (backend, f) = (backend.clone(), f.clone());
+        let (backend, f, report) = (backend.clone(), f.clone(), report.clone());
         tokio::spawn(async move {
             let InboundUdp { io, caller } = inbound;
+            report.count("udp_callers");
             let local = match local_udp(&f.to).await {
                 Ok(s) => s,
                 Err(e) => {
+                    report.count("refused_locally");
                     tracing::warn!(%backend, port = f.port, %caller, to = %f.to, error = %e, "cannot reach the local udp service");
                     return;
                 }
             };
             tracing::info!(%backend, port = f.port, %caller, to = %f.to, "inbound udp");
+            report.count("udp_open");
             let (mut a, mut b) = (vec![0u8; 65536], vec![0u8; 65536]);
+            let (mut inward, mut outward) = (0u64, 0u64);
             loop {
                 tokio::select! {
                     r = io.recv(&mut a) => match r {
                         Ok(0) | Err(_) => break,
-                        Ok(n) => { let _ = local.send(&a[..n]).await; }
+                        Ok(n) => { inward += n as u64; let _ = local.send(&a[..n]).await; }
                     },
                     r = local.recv(&mut b) => match r {
-                        Ok(n) => { let _ = io.send(&b[..n]).await; }
+                        Ok(n) => { outward += n as u64; let _ = io.send(&b[..n]).await; }
                         Err(_) => break,
                     },
                     _ = tokio::time::sleep(UDP_IDLE) => break,
                 }
             }
+            report.add("bytes_in", inward);
+            report.add("bytes_out", outward);
+            report.drop_one("udp_open");
             tracing::debug!(%backend, port = f.port, %caller, "inbound udp ended");
         });
     }
@@ -364,6 +526,9 @@ pub const UDP_IDLE: Duration = Duration::from_secs(60);
 /// unanswered, as a lost packet: the backend's ping would wait for an offline peer for as
 /// long as it is let ([[EXP-20261211-gns3e4]]).
 pub const PING_WAIT: Duration = Duration::from_secs(2);
+
+/// How long one probe of `sandhi ping` waits for its answer.
+const PROBE_WAIT: Duration = Duration::from_secs(5);
 
 /// A UDP socket connected to `to`, from loopback when `to` is.
 async fn local_udp(to: &str) -> io::Result<UdpSocket> {
@@ -425,9 +590,11 @@ pub async fn run(config: Config) -> Result<()> {
         });
     }
     tracing::info!(socket = %socket.display(), "listening");
+    daemon.frontends.get("control").set(frontend::State::Running, socket.display().to_string());
     let daemon = Arc::new(daemon);
     // Without the TUN, `sandhi connect` and DNS still work: a device that cannot be had is
     // logged, not fatal.
+    let tun_report = daemon.frontends.get("tun");
     if let Some(t) = &config.tun {
         match tun::Device::open(t) {
             Ok(dev) => {
@@ -435,19 +602,28 @@ pub async fn run(config: Config) -> Result<()> {
                 tokio::spawn(async move {
                     if let Err(e) = tun::serve(daemon, dev).await {
                         tracing::error!(error = %format!("{e:#}"), "the TUN front end stopped");
+                        tun_report.set(frontend::State::Failed { why: one_line(&e) }, "");
                     }
                 });
             }
-            Err(e) => tracing::error!(error = %format!("{e:#}"), "no TUN front end"),
+            Err(e) => {
+                tracing::error!(error = %format!("{e:#}"), "no TUN front end");
+                tun_report.set(frontend::State::Failed { why: one_line(&e) }, "");
+            }
         }
     }
     // Without DNS, `sandhi connect` still works: a port taken is logged, not fatal.
+    let dns_report = daemon.frontends.get("dns");
     match UdpSocket::bind(config.dns()).await {
         Ok(udp) => {
             tracing::info!(dns = %config.dns(), "answering DNS");
+            dns_report.set(frontend::State::Running, config.dns().to_string());
             tokio::spawn(dns::serve(daemon.clone(), udp));
         }
-        Err(e) => tracing::error!(dns = %config.dns(), error = %e, "cannot answer DNS"),
+        Err(e) => {
+            tracing::error!(dns = %config.dns(), error = %e, "cannot answer DNS");
+            dns_report.set(frontend::State::Failed { why: e.to_string() }, config.dns().to_string());
+        }
     }
     let result = tokio::select! {
         r = daemon.serve(listener) => r,
