@@ -36,8 +36,15 @@ done ones. The project page's *Progress* lists this phase on one line.
   "short aliases may sit on top"). ADR-0012; live on rogue on sandhi's port
   ([[RUN-20261211-hdvw4g]]); neusis `5cfbb8b` routes the zone on rogue, ghost001 and
   curiosity (2026-12-11; through the system's resolver once they are switched)
-- [ ] 4.3 A warning when a backend's routed domain is the system tailscaled's MagicDNS
-  domain, and neusis drops that domain on such a machine
+- [x] 4.3 A warning when a backend's routed domain is the system tailscaled's MagicDNS
+  domain, and neusis drops that domain on such a machine. sandhi: at ready, a backend asks
+  whether one of its peers holds an address on this machine's interfaces (a system client
+  on the same network; rogue's tailscaled has its runxi address on `utun2`), and if so logs
+  a warning and `sandhi status` says to route only `<backend>.internal` there; tests, and on
+  rogue (tailscaled on runxi) no warning for leoank (2026-12-11). neusis: nothing to drop
+  today, as no machine's tailscaled is on leoank, and neusis does not say which tailnet each
+  machine's tailscaled is on; when one moves, its system domains become `leoank.internal`
+  alone
 - [ ] 4.4 Certificates of our own (the owner, 2026-12-11: "we'll implement a feature to
   issue our own TLS certificates for services or machines in our sandhi mesh using a real
   domain"; the owner has several domains to use). To design, with experiments first: names
