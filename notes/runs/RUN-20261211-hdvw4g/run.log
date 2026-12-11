@@ -1,0 +1,25 @@
+== host
+Fri Dec 11 15:52:22 UTC 2026
+rogue's config /nix/store/nvxmpvs1rmmhx86wyfp41dmhpjg7wifd-sandhi.toml
+== build
+== rogue: this tree's sandhi in place of the agent
+  rogue | 2026-12-11T15:52:30.964345Z  INFO sandhi::tun: received the TUN from the helper device=utun5
+  rogue | 2026-12-11T15:52:30.964891Z  INFO sandhi::tun: the TUN front end is up
+  rogue | 2026-12-11T15:52:31.439828Z  INFO sandhi::daemon: ready backend=leoank addresses=100.91.65.59,fd7a:115c:a1e0::4c3a:413c
+== DNS on sandhi's port
+sandhi-ghost001.tail73031.ts.net A -> 198.19.36.186
+sandhi-ghost001.leoank.internal A -> 198.19.36.186
+RESULT same_address=yes
+sandhi-ghost001.leoank.internal AAAA -> status: NOERROR, answers: 
+missing.leoank.internal A -> status: NXDOMAIN, answers: 
+a.sandhi-ghost001.leoank.internal A -> status: NXDOMAIN, answers: 
+leoank.internal A -> status: REFUSED, answers: 
+nitya.leoank.internal A -> status: NOERROR, answers: 198.19.187.143 
+== by the name, through sandhi
+connect sandhi-ghost001.leoank.internal 22: SSH-2.0-OpenSSH_10.6
+RESULT connect=yes
+ping -c 3 198.19.36.186: 3/3
+RESULT ping=3/3
+ssh banner from 198.19.36.186: SSH-2.0-OpenSSH_10.6
+RESULT ssh=yes
+===RESULT=== same_address=yes connect=yes ping=3/3 ssh=yes 

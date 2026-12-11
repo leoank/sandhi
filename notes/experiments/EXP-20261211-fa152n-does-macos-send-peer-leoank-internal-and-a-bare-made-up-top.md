@@ -62,6 +62,8 @@ H1 holds if `leoank.internal` is listed in under a second and all five tools get
 One line per run after its link, what was tried and what it showed; `yajna validate`
 rejects a bare link here. Metric runs also land in results.tsv.
 - [[RUN-20261211-fb9hqg]] leoank.internal listed in 0.20 s, leoank in 0.05 s; all five tools got the stand-in's address for both
+- [[RUN-20261211-hdvw4g]] compute run, not yet described
+- [[RUN-20261211-hdvw4g]] built (ADR-0012): this tree's sandhi on rogue answered `sandhi-ghost001.leoank.internal` with its tailnet name's address; connect, ping and ssh reached it
 
 ## Conclusion
 Draft by agent:claude, `review: pending`.
@@ -76,3 +78,7 @@ for private use and cannot later become a real top-level domain. Phase 4's 4.2 c
 sandhi answers `<peer>.leoank.internal` and the helper writes its file like any other
 domain. Not shown: browsers, and Linux, where resolved routes by domain whatever it is
 ([[EXP-20261209-t1k2k8]]); the live check after 4.2 covers ghost001.
+
+Built as ADR-0012 and checked live on rogue ([[RUN-20261211-hdvw4g]]), with DNS asked on
+sandhi's port until neusis routes the zone: `<peer>.leoank.internal` gets the address of the
+peer's tailnet name, and `connect`, ping and ssh reach the peer by it.
