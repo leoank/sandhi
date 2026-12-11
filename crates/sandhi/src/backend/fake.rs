@@ -59,6 +59,9 @@ impl Backend for Fake {
     fn ping<'a>(&'a self, _: &'a str, _: Duration) -> BoxFuture<'a, io::Result<Option<Duration>>> {
         Box::pin(async { Err(io::Error::other("no pinging here")) })
     }
+    fn this_machine(&self) -> BoxFuture<'_, io::Result<Option<String>>> {
+        Box::pin(async { Ok(None) })
+    }
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async {
             self.reads.fetch_add(1, Ordering::SeqCst);

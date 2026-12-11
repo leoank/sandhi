@@ -70,6 +70,11 @@ pub trait Backend: Send + Sync {
     /// when no answer came within `wait`.
     fn ping<'a>(&'a self, host: &'a str, wait: Duration) -> BoxFuture<'a, io::Result<Option<Duration>>>;
 
+    /// This machine's own name on the network outside sandhi, if it has one: a peer holding
+    /// one of this machine's interface addresses, as when the system's own client is on the
+    /// same network. None when there is none.
+    fn this_machine(&self) -> BoxFuture<'_, io::Result<Option<String>>>;
+
     /// The network's other machines, read now; None while the network has not told the
     /// dutavas yet, as after a start before the tailnet's netmap arrives.
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>>;

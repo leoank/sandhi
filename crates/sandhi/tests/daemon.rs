@@ -104,6 +104,8 @@ struct Fake {
     dialled: Mutex<Vec<String>>,
     listeners: Mutex<HashMap<u16, mpsc::Sender<Inbound>>>,
     udp_listeners: Mutex<HashMap<u16, mpsc::Sender<InboundUdp>>>,
+    /// What `this_machine` says.
+    this_machine: Option<String>,
 }
 
 impl Backend for Fake {
@@ -139,6 +141,9 @@ impl Backend for Fake {
             self.dialled.lock().unwrap().push(format!("ping {host}"));
             Ok(host.starts_with("ghost001.").then_some(Duration::from_millis(3)))
         })
+    }
+    fn this_machine(&self) -> BoxFuture<'_, io::Result<Option<String>>> {
+        Box::pin(async { Ok(self.this_machine.clone()) })
     }
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async {
@@ -222,6 +227,28 @@ async fn a_connect_waits_for_a_backend_still_joining() {
     r.slow.take().unwrap().ready(slow);
     let mut s = pending.await.unwrap().unwrap();
     assert_eq!(round_trip(&mut s, "hi").await, "slow:hi");
+}
+
+#[tokio::test]
+async fn a_machine_on_the_network_outside_sandhi_is_told_to_route_only_internal() {
+    let mut r = rig(vec![]).await;
+    let slow = Arc::new(Fake { peer: echo("slow:").await, this_machine: Some("rogue.tail5555.ts.net".into()), ..Default::default() });
+    r.slow.take().unwrap().ready(slow);
+    let mut line = String::new();
+    for _ in 0..50 {
+        let status = sandhi::client::status(&r.socket).await.unwrap();
+        line = status.lines().find(|l| l.starts_with("slow ")).unwrap().to_string();
+        if line.contains("outside sandhi") {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(
+        line.contains("(this machine is also rogue.tail5555.ts.net on slow, outside sandhi: leave slow's domains to that client and route only slow.internal to sandhi)"),
+        "{line}"
+    );
+    let home = sandhi::client::status(&r.socket).await.unwrap();
+    assert!(!home.lines().find(|l| l.starts_with("home ")).unwrap().contains("outside sandhi"), "{home}");
 }
 
 #[tokio::test]

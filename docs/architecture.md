@@ -54,7 +54,10 @@ flowchart LR
   peer's name gets its address in the range, other types an empty answer, a name not on
   the list NXDOMAIN, SERVFAIL while the list is not known yet, names no backend owns
   REFUSED (ADR-0003). Names under `<backend>.internal` the same, with the same address as
-  the peer's network name (ADR-0012).
+  the peer's network name (ADR-0012). When the machine is on a backend's network outside
+  sandhi too (a peer holds one of its interface addresses: the system tailscaled on that
+  tailnet), sandhi logs it at ready and `sandhi status` says to route only the backend's
+  `.internal` zone to sandhi there, as that client answers the network's domains.
 - The TUN (`tun.rs`, the config's `[tun]`), whose userspace stack (netstack-smoltcp)
   terminates every flow to the range and dials it through the backend of the peer its
   destination address was given to (phase 2, ADR-0008). A new TCP flow's SYN is held while

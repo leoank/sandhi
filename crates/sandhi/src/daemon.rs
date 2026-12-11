@@ -79,14 +79,35 @@ impl Joiner {
                 Ok(()) => tracing::info!(backend = %self.name, port = f.port, protocol = %f.protocol, to = %f.to, "forwarding"),
                 Err(e) => {
                     tracing::error!(backend = %self.name, port = f.port, protocol = %f.protocol, error = %e, "cannot listen");
-                    problems.push(format!("{} port {}: {e}", f.protocol, f.port));
+                    problems.push(format!("cannot forward {} port {}: {e}", f.protocol, f.port));
                 }
             }
         }
         tracing::info!(backend = %self.name, addresses = %backend.describe(), "ready");
         let peers = Arc::new(Peers::new(&self.name, backend.clone()));
         peers.keep_current();
-        self.tx.send_replace(State::Ready { backend, peers, problems });
+        let (name, tx) = (self.name, self.tx);
+        tx.send_replace(State::Ready { backend: backend.clone(), peers, problems });
+        // A machine on the network through its own client too has that client answering the
+        // network's domains: sandhi's answers would race it (ADR-0003, ADR-0012).
+        tokio::spawn(async move {
+            match backend.this_machine().await {
+                Ok(Some(peer)) => {
+                    let zone = crate::config::names_zone(&name);
+                    tracing::warn!(backend = %name, %peer, "this machine is on the network outside sandhi too; route only {zone} to sandhi");
+                    let why = format!(
+                        "this machine is also {peer} on {name}, outside sandhi: leave {name}'s domains to that client and route only {zone} to sandhi"
+                    );
+                    tx.send_modify(|s| {
+                        if let State::Ready { problems, .. } = s {
+                            problems.push(why);
+                        }
+                    });
+                }
+                Ok(None) => {}
+                Err(e) => tracing::debug!(backend = %name, error = %e, "could not tell whether this machine is on the network outside sandhi"),
+            }
+        });
     }
 
     pub fn failed(self, why: String) {
@@ -261,7 +282,7 @@ impl Daemon {
                         s += &format!(" {n} peers ({online} online)");
                     }
                     for p in problems {
-                        s += &format!(" (cannot forward {p})");
+                        s += &format!(" ({p})");
                     }
                     s
                 }

@@ -162,6 +162,14 @@ impl Backend for TailnetBackend {
         Box::pin(self.tailnet.ping(host, wait))
     }
 
+    fn this_machine(&self) -> BoxFuture<'_, io::Result<Option<String>>> {
+        Box::pin(async move {
+            let ours = local_addresses()?;
+            let holders = self.tailnet.holders(ours).await.map_err(|e| io::Error::other(format!("{e:#}")))?;
+            Ok(holders.into_iter().next())
+        })
+    }
+
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async move {
             let nodes = self.tailnet.peers().await.map_err(|e| io::Error::other(format!("{e:#}")))?;
@@ -231,6 +239,40 @@ fn this_hostname() -> Result<String> {
     Ok(name.split('.').next().unwrap_or_default().to_string())
 }
 
+/// The addresses on this machine's interfaces, as `getifaddrs` lists them: a system
+/// tailscaled's tailnet addresses among them, on its `tailscale0` or `utun`.
+fn local_addresses() -> io::Result<Vec<std::net::IpAddr>> {
+    let mut out = Vec::new();
+    // SAFETY: getifaddrs gives a list freed by freeifaddrs; each entry is read before that,
+    // and an address is read by its family's size.
+    unsafe {
+        let mut list: *mut libc::ifaddrs = std::ptr::null_mut();
+        if libc::getifaddrs(&mut list) != 0 {
+            return Err(io::Error::last_os_error());
+        }
+        let mut i = list;
+        while !i.is_null() {
+            let a = (*i).ifa_addr;
+            if !a.is_null() {
+                match i32::from((*a).sa_family) {
+                    libc::AF_INET => {
+                        let s = &*(a as *const libc::sockaddr_in);
+                        out.push(std::net::Ipv4Addr::from(u32::from_be(s.sin_addr.s_addr)).into());
+                    }
+                    libc::AF_INET6 => {
+                        let s = &*(a as *const libc::sockaddr_in6);
+                        out.push(std::net::Ipv6Addr::from(s.sin6_addr.s6_addr).into());
+                    }
+                    _ => {}
+                }
+            }
+            i = (*i).ifa_next;
+        }
+        libc::freeifaddrs(list);
+    }
+    Ok(out)
+}
+
 impl Datagrams for sandhi_tailnet::Datagrams {
     fn send<'a>(&'a self, b: &'a [u8]) -> BoxFuture<'a, io::Result<usize>> {
         Box::pin(sandhi_tailnet::Datagrams::send(self, b))
@@ -248,6 +290,12 @@ mod tests {
 
     fn stalled() -> anyhow::Error {
         Stalled { name: "home".into(), after: STALL }.into()
+    }
+
+    #[test]
+    fn this_machines_addresses_include_loopback() {
+        let ours = local_addresses().unwrap();
+        assert!(ours.contains(&std::net::Ipv4Addr::LOCALHOST.into()), "{ours:?}");
     }
 
     #[tokio::test(start_paused = true)]

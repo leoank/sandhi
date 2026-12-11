@@ -315,6 +315,14 @@ impl Tailnet {
         .map_err(io::Error::other)?
     }
 
+    /// The names of this tailnet's other machines holding any of `addrs`: given this
+    /// machine's own interface addresses, a system tailscaled on the same tailnet.
+    pub async fn holders(self: &Arc<Self>, addrs: Vec<std::net::IpAddr>) -> Result<Vec<String>> {
+        let me = self.clone();
+        let status = tokio::task::spawn_blocking(move || me.sd.status()).await??;
+        Ok(holders_in(&status, &addrs))
+    }
+
     /// Who holds `addr` on this tailnet, or None when the status does not name it.
     pub async fn whois(self: &Arc<Self>, addr: &str) -> Option<Peer> {
         let me = self.clone();
@@ -449,6 +457,17 @@ fn peer_in(status: &serde_json::Value, addr: &str) -> Option<Peer> {
 /// The nodes of a `tailscale_status_json` document that have a MagicDNS name, this identity
 /// among them (it can dial itself), or None while it is not online: `Self.Online` turns
 /// true with the live netmap, and with the peers ([[EXP-20261207-k2fgfy]]).
+/// The MagicDNS names of the peers (not this identity) holding any of `addrs`.
+fn holders_in(status: &serde_json::Value, addrs: &[std::net::IpAddr]) -> Vec<String> {
+    let peers = status["Peer"].as_object().into_iter().flat_map(|m| m.values());
+    peers
+        .filter(|p| {
+            p["TailscaleIPs"].as_array().into_iter().flatten().filter_map(|i| i.as_str()?.parse().ok()).any(|i| addrs.contains(&i))
+        })
+        .filter_map(|p| Some(p["DNSName"].as_str()?.trim_end_matches('.').to_ascii_lowercase()))
+        .collect()
+}
+
 /// The IPv4 tailnet address of the machine named `host` (its MagicDNS name, without the
 /// final dot), this one too, as [`nodes_in`] lists it.
 fn ip_of(status: &serde_json::Value, host: &str) -> Option<String> {
@@ -573,6 +592,21 @@ mod tests {
         assert_eq!(ip_of(&status, "me.tail1234.ts.net").as_deref(), Some("100.1.1.1"));
         assert_eq!(ip_of(&status, "v6only.tail1234.ts.net"), None);
         assert_eq!(ip_of(&status, "nobody.tail1234.ts.net"), None);
+    }
+
+    #[test]
+    fn a_peer_holding_one_of_our_addresses_is_named_and_we_are_not() {
+        let status = json!({
+            "Self": {"DNSName": "sandhi-rogue.tail1234.ts.net.", "TailscaleIPs": ["100.1.1.1"]},
+            "Peer": {
+                "nodekey:a": {"DNSName": "Rogue.tail1234.ts.net.", "TailscaleIPs": ["100.2.2.2", "fd7a::2"]},
+                "nodekey:b": {"DNSName": "ghost001.tail1234.ts.net.", "TailscaleIPs": ["100.3.3.3"]}
+            }
+        });
+        let ours = |a: &[&str]| holders_in(&status, &a.iter().map(|a| a.parse().unwrap()).collect::<Vec<_>>());
+        assert_eq!(ours(&["192.168.1.5", "fd7a::2"]), ["rogue.tail1234.ts.net"]);
+        assert!(ours(&["100.1.1.1", "192.168.1.5"]).is_empty(), "this identity is not another machine");
+        assert!(ours(&[]).is_empty());
     }
 
     #[test]
