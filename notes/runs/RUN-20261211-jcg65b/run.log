@@ -1,0 +1,110 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Fri Dec 11 16:45:37 UTC 2026
+ank
+   0.001 sandhi-exp-path7730 joining
+   0.637 up as sandhi-exp-path7730.tail73031.ts.net.
+   0.637 target nitya 100.67.132.14
+   0.637 target sandhi-ghost001 100.80.45.8
+   0.637 target sandhi-karkinos 100.74.166.65
+   0.637 target sandhi-lgspark1 100.69.5.70
+   0.662 == 1 after the join
+   0.662   nitya: {"Active":false,"CurAddr":"","InEngine":false,"LastHandshake":"0001-01-01T00:00:00Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"0001-01-01T00:00:00Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"iad","RxBytes":0,"TxBytes":0}
+   0.662   sandhi-ghost001: {"Active":false,"CurAddr":"","InEngine":false,"LastHandshake":"0001-01-01T00:00:00Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"0001-01-01T00:00:00Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"iad","RxBytes":0,"TxBytes":0}
+   0.662   sandhi-karkinos: {"Active":false,"CurAddr":"","InEngine":false,"LastHandshake":"0001-01-01T00:00:00Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"0001-01-01T00:00:00Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"ord","RxBytes":0,"TxBytes":0}
+   0.662   sandhi-lgspark1: {"Active":false,"CurAddr":"","InEngine":false,"LastHandshake":"0001-01-01T00:00:00Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"0001-01-01T00:00:00Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"lhr","RxBytes":0,"TxBytes":0}
+   0.951   nitya disco #1 whole answer: {"IP":"100.67.132.14","NodeIP":"100.67.132.14","NodeName":"nitya","Err":"","LatencySeconds":0.273894209,"Endpoint":"","PeerRelay":"","DERPRegionID":27,"DERPRegionCode":"iad"}
+   0.951   nitya disco #1: 0.289 s, latency Some(273.894) ms, endpoint "", derp "iad", peer relay "", err ""
+   1.056   nitya disco #2: 0.104 s, latency Some(92.873) ms, endpoint "", derp "iad", peer relay "", err ""
+   1.163   nitya disco #3: 0.107 s, latency Some(93.734) ms, endpoint "", derp "iad", peer relay "", err ""
+   1.269   sandhi-ghost001 disco #1 whole answer: {"IP":"100.80.45.8","NodeIP":"100.80.45.8","NodeName":"sandhi-ghost001","Err":"","LatencySeconds":0.090214875,"Endpoint":"","PeerRelay":"","DERPRegionID":27,"DERPRegionCode":"iad"}
+   1.269   sandhi-ghost001 disco #1: 0.106 s, latency Some(90.215) ms, endpoint "", derp "iad", peer relay "", err ""
+   1.381   sandhi-ghost001 disco #2: 0.113 s, latency Some(97.813) ms, endpoint "", derp "iad", peer relay "", err ""
+   1.487   sandhi-ghost001 disco #3: 0.106 s, latency Some(90.938) ms, endpoint "", derp "iad", peer relay "", err ""
+   1.827   sandhi-karkinos disco #1 whole answer: {"IP":"100.74.166.65","NodeIP":"100.74.166.65","NodeName":"sandhi-karkinos","Err":"","LatencySeconds":0.326053041,"Endpoint":"","PeerRelay":"","DERPRegionID":12,"DERPRegionCode":"ord"}
+   1.827   sandhi-karkinos disco #1: 0.340 s, latency Some(326.053) ms, endpoint "", derp "ord", peer relay "", err ""
+   1.953   sandhi-karkinos disco #2: 0.126 s, latency Some(108.99) ms, endpoint "", derp "ord", peer relay "", err ""
+   2.078   sandhi-karkinos disco #3: 0.125 s, latency Some(109.141) ms, endpoint "", derp "ord", peer relay "", err ""
+   2.103   sandhi-lgspark1 disco #1 whole answer: {"IP":"100.69.5.70","NodeIP":"100.69.5.70","NodeName":"sandhi-lgspark1","Err":"","LatencySeconds":0.014152083,"Endpoint":"","PeerRelay":"","DERPRegionID":8,"DERPRegionCode":"lhr"}
+   2.103   sandhi-lgspark1 disco #1: 0.025 s, latency Some(14.152) ms, endpoint "", derp "lhr", peer relay "", err ""
+   2.126   sandhi-lgspark1 disco #2: 0.023 s, latency Some(13.283) ms, endpoint "", derp "lhr", peer relay "", err ""
+   2.155   sandhi-lgspark1 disco #3: 0.029 s, latency Some(18.277) ms, endpoint "", derp "lhr", peer relay "", err ""
+   2.181 == 2 after disco pings
+   2.181   nitya: {"Active":true,"CurAddr":"","InEngine":false,"LastHandshake":"0001-01-01T00:00:00Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:39.466552209Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"iad","RxBytes":0,"TxBytes":0}
+   2.181   sandhi-ghost001: {"Active":true,"CurAddr":"","InEngine":false,"LastHandshake":"0001-01-01T00:00:00Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:39.793948125Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"iad","RxBytes":0,"TxBytes":0}
+   2.181   sandhi-karkinos: {"Active":true,"CurAddr":"","InEngine":false,"LastHandshake":"0001-01-01T00:00:00Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:40.366775042Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"ord","RxBytes":0,"TxBytes":0}
+   2.181   sandhi-lgspark1: {"Active":true,"CurAddr":"","InEngine":false,"LastHandshake":"0001-01-01T00:00:00Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:40.534285125Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"lhr","RxBytes":0,"TxBytes":0}
+   2.181   nitya:22 first bytes: "dial failed"
+   2.366   sandhi-ghost001:22 first bytes: "SSH-2.0-OpenSSH_10.6"
+   2.654   sandhi-karkinos:22 first bytes: "SSH-2.0-OpenSSH_10.6"
+   2.996   sandhi-lgspark1:22 first bytes: "SSH-2.0-OpenSSH_9.6p1 Ub"
+   3.088 == 3 after a TCP connection
+   3.088   nitya: {"Active":false,"CurAddr":"","InEngine":true,"LastHandshake":"2026-12-11T16:45:40.676525Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"0001-01-01T00:00:00Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"iad","RxBytes":268,"TxBytes":364}
+   3.088   sandhi-ghost001: {"Active":true,"CurAddr":"129.80.54.71:59499","InEngine":true,"LastHandshake":"2026-12-11T16:45:40.861269Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:41.1366125Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"iad","RxBytes":588,"TxBytes":780}
+   3.088   sandhi-karkinos: {"Active":true,"CurAddr":"128.10.127.250:56794","InEngine":true,"LastHandshake":"2026-12-11T16:45:41.164919Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:41.394503042Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"ord","RxBytes":396,"TxBytes":676}
+   3.088   sandhi-lgspark1: {"Active":true,"CurAddr":"","InEngine":true,"LastHandshake":"2026-12-11T16:45:41.41024Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:41.473655Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"lhr","RxBytes":604,"TxBytes":780}
+  33.126 == 4 30 s later
+  33.126   nitya: {"Active":true,"CurAddr":"129.80.54.71:47552","InEngine":true,"LastHandshake":"2026-12-11T16:45:40.676525Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:50.764653459Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"iad","RxBytes":268,"TxBytes":404}
+  33.126   sandhi-ghost001: {"Active":true,"CurAddr":"129.80.54.71:59499","InEngine":true,"LastHandshake":"2026-12-11T16:45:40.861269Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:41.1366125Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"iad","RxBytes":620,"TxBytes":780}
+  33.126   sandhi-karkinos: {"Active":true,"CurAddr":"128.10.127.250:56794","InEngine":true,"LastHandshake":"2026-12-11T16:45:41.164919Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:41.50040575Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"tor","RxBytes":620,"TxBytes":780}
+  33.126   sandhi-lgspark1: {"Active":true,"CurAddr":"","InEngine":true,"LastHandshake":"2026-12-11T16:45:41.41024Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:45:41.473655Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"lhr","RxBytes":636,"TxBytes":780}
+  33.221   nitya disco #1: 0.095 s, latency Some(82.671) ms, endpoint "129.80.54.71:47552", derp "", peer relay "", err ""
+  33.316   nitya disco #2: 0.095 s, latency Some(83.924) ms, endpoint "129.80.54.71:47552", derp "", peer relay "", err ""
+  33.410   nitya disco #3: 0.094 s, latency Some(82.725) ms, endpoint "129.80.54.71:47552", derp "", peer relay "", err ""
+  33.503   sandhi-ghost001 disco #1: 0.093 s, latency Some(81.372) ms, endpoint "129.80.54.71:59499", derp "", peer relay "", err ""
+  33.595   sandhi-ghost001 disco #2: 0.093 s, latency Some(81.514) ms, endpoint "129.80.54.71:59499", derp "", peer relay "", err ""
+  33.689   sandhi-ghost001 disco #3: 0.093 s, latency Some(81.634) ms, endpoint "129.80.54.71:59499", derp "", peer relay "", err ""
+  33.804   sandhi-karkinos disco #1: 0.116 s, latency Some(104.267) ms, endpoint "128.10.127.250:56794", derp "", peer relay "", err ""
+  33.920   sandhi-karkinos disco #2: 0.116 s, latency Some(104.084) ms, endpoint "128.10.127.250:56794", derp "", peer relay "", err ""
+  34.038   sandhi-karkinos disco #3: 0.118 s, latency Some(104.376) ms, endpoint "128.10.127.250:56794", derp "", peer relay "", err ""
+  34.065   sandhi-lgspark1 disco #1: 0.027 s, latency Some(13.745) ms, endpoint "", derp "lhr", peer relay "", err ""
+  34.088   sandhi-lgspark1 disco #2: 0.023 s, latency Some(13.592) ms, endpoint "", derp "lhr", peer relay "", err ""
+  34.113   sandhi-lgspark1 disco #3: 0.024 s, latency Some(14.212) ms, endpoint "", derp "lhr", peer relay "", err ""
+  34.138 == 5 after more pings
+  34.138   nitya: {"Active":true,"CurAddr":"129.80.54.71:47552","InEngine":true,"LastHandshake":"2026-12-11T16:45:40.676525Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:46:11.72503425Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"iad","RxBytes":268,"TxBytes":404}
+  34.138   sandhi-ghost001: {"Active":true,"CurAddr":"129.80.54.71:59499","InEngine":true,"LastHandshake":"2026-12-11T16:45:40.861269Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:46:12.004522042Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"iad","RxBytes":620,"TxBytes":780}
+  34.138   sandhi-karkinos: {"Active":true,"CurAddr":"128.10.127.250:56794","InEngine":true,"LastHandshake":"2026-12-11T16:45:41.164919Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:46:12.331132209Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"tor","RxBytes":620,"TxBytes":780}
+  34.138   sandhi-lgspark1: {"Active":true,"CurAddr":"","InEngine":true,"LastHandshake":"2026-12-11T16:45:41.41024Z","LastSeen":"0001-01-01T00:00:00Z","LastWrite":"2026-12-11T16:46:12.4962065Z","OS":"linux","Online":true,"PeerRelay":"","Relay":"lhr","RxBytes":636,"TxBytes":780}
+  34.197 logout: ""
+===RESULT=== {"snapshots":[{"CurAddr":"","LastHandshake":"0001-01-01T00:00:00Z","PeerRelay":"","Relay":"iad","RxBytes":0,"TxBytes":0,"peer":"nitya","when":"1 after the join"},{"CurAddr":"","LastHandshake":"0001-01-01T00:00:00Z","PeerRelay":"","Relay":"iad","RxBytes":0,"TxBytes":0,"peer":"sandhi-ghost001","when":"1 after the join"},{"CurAddr":"","LastHandshake":"0001-01-01T00:00:00Z","PeerRelay":"","Relay":"ord","RxBytes":0,"TxBytes":0,"peer":"sandhi-karkinos","when":"1 after the join"},{"CurAddr":"","LastHandshake":"0001-01-01T00:00:00Z","PeerRelay":"","Relay":"lhr","RxBytes":0,"TxBytes":0,"peer":"sandhi-lgspark1","when":"1 after the join"},{"CurAddr":"","LastHandshake":"0001-01-01T00:00:00Z","PeerRelay":"","Relay":"iad","RxBytes":0,"TxBytes":0,"peer":"nitya","when":"2 after disco pings"},{"CurAddr":"","LastHandshake":"0001-01-01T00:00:00Z","PeerRelay":"","Relay":"iad","RxBytes":0,"TxBytes":0,"peer":"sandhi-ghost001","when":"2 after disco pings"},{"CurAddr":"","LastHandshake":"0001-01-01T00:00:00Z","PeerRelay":"","Relay":"ord","RxBytes":0,"TxBytes":0,"peer":"sandhi-karkinos","when":"2 after disco pings"},{"CurAddr":"","LastHandshake":"0001-01-01T00:00:00Z","PeerRelay":"","Relay":"lhr","RxBytes":0,"TxBytes":0,"peer":"sandhi-lgspark1","when":"2 after disco pings"},{"CurAddr":"","LastHandshake":"2026-12-11T16:45:40.676525Z","PeerRelay":"","Relay":"iad","RxBytes":268,"TxBytes":364,"peer":"nitya","when":"3 after a TCP connection"},{"CurAddr":"129.80.54.71:59499","LastHandshake":"2026-12-11T16:45:40.861269Z","PeerRelay":"","Relay":"iad","RxBytes":588,"TxBytes":780,"peer":"sandhi-ghost001","when":"3 after a TCP connection"},{"CurAddr":"128.10.127.250:56794","LastHandshake":"2026-12-11T16:45:41.164919Z","PeerRelay":"","Relay":"ord","RxBytes":396,"TxBytes":676,"peer":"sandhi-karkinos","when":"3 after a TCP connection"},{"CurAddr":"","LastHandshake":"2026-12-11T16:45:41.41024Z","PeerRelay":"","Relay":"lhr","RxBytes":604,"TxBytes":780,"peer":"sandhi-lgspark1","when":"3 after a TCP connection"},{"CurAddr":"129.80.54.71:47552","LastHandshake":"2026-12-11T16:45:40.676525Z","PeerRelay":"","Relay":"iad","RxBytes":268,"TxBytes":404,"peer":"nitya","when":"4 30 s later"},{"CurAddr":"129.80.54.71:59499","LastHandshake":"2026-12-11T16:45:40.861269Z","PeerRelay":"","Relay":"iad","RxBytes":620,"TxBytes":780,"peer":"sandhi-ghost001","when":"4 30 s later"},{"CurAddr":"128.10.127.250:56794","LastHandshake":"2026-12-11T16:45:41.164919Z","PeerRelay":"","Relay":"tor","RxBytes":620,"TxBytes":780,"peer":"sandhi-karkinos","when":"4 30 s later"},{"CurAddr":"","LastHandshake":"2026-12-11T16:45:41.41024Z","PeerRelay":"","Relay":"lhr","RxBytes":636,"TxBytes":780,"peer":"sandhi-lgspark1","when":"4 30 s later"},{"CurAddr":"129.80.54.71:47552","LastHandshake":"2026-12-11T16:45:40.676525Z","PeerRelay":"","Relay":"iad","RxBytes":268,"TxBytes":404,"peer":"nitya","when":"5 after more pings"},{"CurAddr":"129.80.54.71:59499","LastHandshake":"2026-12-11T16:45:40.861269Z","PeerRelay":"","Relay":"iad","RxBytes":620,"TxBytes":780,"peer":"sandhi-ghost001","when":"5 after more pings"},{"CurAddr":"128.10.127.250:56794","LastHandshake":"2026-12-11T16:45:41.164919Z","PeerRelay":"","Relay":"tor","RxBytes":620,"TxBytes":780,"peer":"sandhi-karkinos","when":"5 after more pings"},{"CurAddr":"","LastHandshake":"2026-12-11T16:45:41.41024Z","PeerRelay":"","Relay":"lhr","RxBytes":636,"TxBytes":780,"peer":"sandhi-lgspark1","when":"5 after more pings"}]}
+== tsnet's log: path lines
+magicsock: adding connection to derp-8 for home-keep-alive
+magicsock: 1 active derp conns: derp-8=cr0s,wr0s
+magicsock: endpoints changed: 193.60.94.50:62802 (stun), 172.20.1.136:62802 (local), 198.19.0.1:62802 (local)
+magicsock: derp-8 connected; connGen=1
+magicsock: adding connection to derp-27 for [4bn03]
+magicsock: 2 active derp conns: derp-8=cr129ms,wr129ms derp-27=cr0s,wr0s
+[v1] magicsock: derp route for [4bn03] set to derp-27 (their home)
+magicsock: derp-27 connected; connGen=1
+[v1] magicsock: derp route for [Ny9Yr] set to derp-27 (their home)
+magicsock: adding connection to derp-12 for [qilVB]
+magicsock: 3 active derp conns: derp-8=cr952ms,wr952ms derp-12=cr0s,wr0s derp-27=cr823ms,wr104ms
+[v1] magicsock: derp route for [qilVB] set to derp-12 (their home)
+magicsock: derp-12 connected; connGen=1
+[v1] magicsock: derp route for [53zZJ] set to derp-8 (shared home)
+[v1] magicsock: received disco key update d:e9974fbab7f6d917 from nZhzYbQRVi11CNTRL
+[v1] magicsock: disco: node [4bn03] changed key from discokey:e9974fbab7f6d917f578876ece222fb0206e2cd888ca1524fff76a105dcd0a06 to discokey:e9974fbab7f6d917f578876ece222fb0206e2cd888ca1524fff76a105dcd0a06, tsmpActive=false -> true, reason=tsmpUpdate
+magicsock: updated disco key for peer [4bn03] to d:e9974fbab7f6d917
+[v1] magicsock: received disco key update d:e4b55e5c3237f239 from nJJqtYmu3C11CNTRL
+[v1] magicsock: disco: node [Ny9Yr] changed key from discokey:e4b55e5c3237f2390ca9f0fb7454508061ecbe7eda0fcc75b844fb39d79c211c to discokey:e4b55e5c3237f2390ca9f0fb7454508061ecbe7eda0fcc75b844fb39d79c211c, tsmpActive=false -> true, reason=tsmpUpdate
+magicsock: updated disco key for peer [Ny9Yr] to d:e4b55e5c3237f239
+magicsock: new contact: peer=[4bn03] usec=2604412 cached=false via=derp
+magicsock: disco: node [Ny9Yr] d:e4b55e5c3237f239 now using 129.80.54.71:59499 mtu=1360 tx=5b69d6057252
+magicsock: new contact: peer=[Ny9Yr] usec=2615536 cached=false via=direct
+magicsock: disco: node [4bn03] d:e9974fbab7f6d917 now using 129.80.54.71:47552 mtu=1360 tx=5c8523331f8b
+magicsock: new contact: peer=[4bn03] usec=2687795 cached=false via=direct
+[v1] magicsock: received disco key update d:bb429815fdf771ea from n9sE3W69Mt11CNTRL
+[v1] magicsock: disco: node [qilVB] changed key from discokey:bb429815fdf771eaea135a504adb583f99ba08fd1e6aba5ec661090225716c33 to discokey:bb429815fdf771eaea135a504adb583f99ba08fd1e6aba5ec661090225716c33, tsmpActive=false -> true, reason=tsmpUpdate
+magicsock: updated disco key for peer [qilVB] to d:bb429815fdf771ea
+magicsock: disco: node [qilVB] d:bb429815fdf771ea now using 128.10.127.250:56794 mtu=1360 tx=2c61c9d6580e
+magicsock: new contact: peer=[qilVB] usec=2962935 cached=false via=direct
+[v1] magicsock: received disco key update d:3291aaf50a42e03c from nyv9VvYWQq11CNTRL
+[v1] magicsock: disco: node [53zZJ] changed key from discokey:3291aaf50a42e03ce748a091a258ff7259f1a7742b97d81245f48c47fdc75771 to discokey:3291aaf50a42e03ce748a091a258ff7259f1a7742b97d81245f48c47fdc75771, tsmpActive=false -> true, reason=tsmpUpdate
+magicsock: updated disco key for peer [53zZJ] to d:3291aaf50a42e03c
+magicsock: new contact: peer=[53zZJ] usec=3293773 cached=false via=derp
+magicsock: new contact: peer=[53zZJ] usec=8995149 cached=false via=derp
+magicsock: disco: node [4bn03] d:e9974fbab7f6d917 now using 129.80.54.71:47552 mtu=1360 tx=d378349748b0
+magicsock: closing connection to derp-8 (zero-private-key), age 34s
+magicsock: closing connection to derp-27 (zero-private-key), age 33s
+magicsock: closing connection to derp-12 (zero-private-key), age 33s
+magicsock: 0 active derp conns

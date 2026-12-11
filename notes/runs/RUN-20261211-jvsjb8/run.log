@@ -1,0 +1,104 @@
+== host
+Fri Dec 11 17:10:42 UTC 2026
+rogue's config /nix/store/nvxmpvs1rmmhx86wyfp41dmhpjg7wifd-sandhi.toml
+== build
+== rogue: this tree's sandhi in place of the agent
+== traffic
+sandhi-ghost001.leoank.internal -> 198.19.36.186
+ping: 2/2
+ssh banner through the TUN: SSH-2.0-OpenSSH_10.6
+connect: SSH-2.0-OpenSSH_10.6
+== sandhi status
+  | BACKEND  KIND     STATE                                                              PROBLEMS
+  | leoank   tailnet  ready 100.91.65.59,fd7a:115c:a1e0::4c3a:413c 24 peers (18 online)  0
+  | 
+  | FRONTEND  STATE    DETAIL
+  | control   running  /Users/ank/.local/state/sandhi/sandhi.sock
+  | dns       running  127.0.0.1:53053
+  | forwards  running  inbound, per backend: see `sandhi backends`
+  | tun       running  utun5, 198.19.0.0/16
+  exit 0
+== sandhi backends
+  | leoank (tailnet) ready 100.91.65.59,fd7a:115c:a1e0::4c3a:413c 24 peers (18 online)
+  |   domains    tail73031.ts.net
+  |   own names  <peer>.leoank.internal
+  |   forwards   22 -> 127.0.0.1:22, 60001/udp -> 127.0.0.1:60001, 60002/udp -> 127.0.0.1:60002, 60003/udp -> 127.0.0.1:60003, 60004/udp -> 127.0.0.1:60004, 60005/udp -> 127.0.0.1:60005, 60006/udp -> 127.0.0.1:60006, 60007/udp -> 127.0.0.1:60007, 60008/udp -> 127.0.0.1:60008, 60009/udp -> 127.0.0.1:60009, 60010/udp -> 127.0.0.1:60010
+  exit 0
+== sandhi peers
+  | PEER                 BACKEND  STATUS   PATH                         RX     TX     ADDRESS
+  | sandhi-rogue         leoank   self     -                            0 B    0 B    198.19.179.142
+  | nitya                leoank   online   -                            0 B    0 B    198.19.187.143
+  | saarthi-hub          leoank   online   -                            0 B    0 B    198.19.56.131
+  | saarthi-karkinos     leoank   online   -                            0 B    0 B    -
+  | saarthi-lgspark1     leoank   online   -                            0 B    0 B    -
+  | saarthi-lgspark4     leoank   online   -                            0 B    0 B    -
+  | saarthi-lgspark5     leoank   online   -                            0 B    0 B    -
+  | saarthi-oppy         leoank   online   -                            0 B    0 B    -
+  | saarthi-rogue        leoank   online   -                            0 B    0 B    -
+  | saarthi-sm-f936w     leoank   online   -                            0 B    0 B    -
+  | saarthi-spirit       leoank   online   -                            0 B    0 B    -
+  | sandhi-ghost001      leoank   online   direct 129.80.54.71:59499    716 B  820 B  198.19.36.186
+  | sandhi-karkinos      leoank   online   direct 128.10.127.250:56794  588 B  780 B  198.19.218.225
+  | sandhi-lgspark1      leoank   online   -                            0 B    0 B    198.19.251.23
+  | sandhi-lgspark4      leoank   online   -                            0 B    0 B    198.19.56.92
+  | sandhi-lgspark5      leoank   online   -                            0 B    0 B    198.19.75.172
+  | sandhi-oppy          leoank   online   -                            0 B    0 B    198.19.95.15
+  | sandhi-spirit        leoank   online   -                            0 B    0 B    198.19.122.209
+  | nitya-node-rogue     leoank   offline  -                            0 B    0 B    -
+  | saarthi-cli-exp      leoank   offline  -                            0 B    0 B    -
+  | saarthi-cli-rogue    leoank   offline  -                            0 B    0 B    -
+  | saarthi-curiosity    leoank   offline  -                            0 B    0 B    -
+  | sandhi-curiosity     leoank   offline  -                            0 B    0 B    198.19.107.125
+  | sandhi-exp-path7730  leoank   offline  -                            0 B    0 B    -
+  exit 0
+== sandhi peer sandhi-ghost001
+  | sandhi-ghost001.tail73031.ts.net on leoank, online
+  |   names      sandhi-ghost001.tail73031.ts.net, sandhi-ghost001.leoank.internal
+  |   addresses  100.80.45.8, fd7a:115c:a1e0::173a:2d09
+  |   via TUN    198.19.36.186
+  |   os         linux
+  |   path       direct 129.80.54.71:59499
+  |   traffic    716 B in, 820 B out
+  |   handshake  2026-12-11T17:10:57.517233Z
+  exit 0
+== sandhi peer sandhi-ghost001.leoank.internal
+  | sandhi-ghost001.tail73031.ts.net on leoank, online
+  |   names      sandhi-ghost001.tail73031.ts.net, sandhi-ghost001.leoank.internal
+  |   addresses  100.80.45.8, fd7a:115c:a1e0::173a:2d09
+  |   via TUN    198.19.36.186
+  |   os         linux
+  |   path       direct 129.80.54.71:59499
+  |   traffic    716 B in, 820 B out
+  |   handshake  2026-12-11T17:10:57.517233Z
+  exit 0
+== sandhi ping sandhi-lgspark1 -c 3
+  | pong from sandhi-lgspark1 via derp lhr in 15.2 ms
+  | pong from sandhi-lgspark1 via derp lhr in 16.4 ms
+  | pong from sandhi-lgspark1 via derp lhr in 15.3 ms
+  | sandhi-lgspark1: 3 answered, not direct yet
+  exit 0
+== sandhi ping sandhi-oppy -c 5
+  | pong from sandhi-oppy via derp nyc in 243.1 ms
+  | pong from sandhi-oppy via derp nyc in 82.7 ms
+  | pong from sandhi-oppy via derp nyc in 82.8 ms
+  | pong from sandhi-oppy via derp nyc in 82.7 ms
+  | pong from sandhi-oppy via derp nyc in 82.7 ms
+  | sandhi-oppy: 5 answered, not direct yet
+  exit 0
+== sandhi frontends
+  | control running /Users/ank/.local/state/sandhi/sandhi.sock
+  |   bytes_in 22 B, bytes_out 0 B, connects 1, connects_open 0, requests 8
+  | dns running 127.0.0.1:53053
+  |   noerror 1, nxdomain 1, queries 3, refused 1
+  | forwards running inbound, per backend: see `sandhi backends`
+  |   listening 11
+  | tun running utun5, 198.19.0.0/16
+  |   bytes_in 22 B, bytes_out 0 B, pings_answered 2, tcp_flows 1, tcp_open 0
+  exit 0
+== sandhi peer nobody
+  | Error: no peer nobody
+  exit 1
+== sandhi peers --json (first 400 bytes)
+{"peers":[{"address":"198.19.179.142","addresses":["100.91.65.59","fd7a:115c:a1e0::4c3a:413c"],"backend":"leoank","last_handshake":null,"name":"sandhi-rogue.tail73031.ts.net","names":["sandhi-rogue.tail73031.ts.net","sandhi-rogue.leoank.internal"],"online":true,"os":"macOS","path":{"kind":"none"},"rx_bytes":0,"self":true,"tx_bytes":0},{"address":null,"addresses":["100.91.72.15","fd7a:115c:a1e0::27
+== sandhi frontends --json
+[{"counters":{"bytes_in":22,"bytes_out":0,"connects":1,"connects_open":0,"requests":11},"detail":"/Users/ank/.local/state/sandhi/sandhi.sock","name":"control","state":"running"},{"counters":{"noerror":1,"nxdomain":1,"queries":3,"refused":1},"detail":"127.0.0.1:53053","name":"dns","state":"running"},{"counters":{"listening":11},"detail":"inbound, per backend: see `sandhi backends`","name":"forwards","state":"running"},{"counters":{"bytes_in":22,"bytes_out":0,"pings_answered":2,"tcp_flows":1,"tcp_open":0},"detail":"utun5, 198.19.0.0/16","name":"tun","state":"running"}]

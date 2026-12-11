@@ -21,10 +21,21 @@ ProxyCommand) and `status` (one line per backend, from the daemon's control sock
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] 6.1 What the CLI should do, with the owner: the commands and output wanted (the
-  peers and their names and addresses, a name resolved, the forwards, logs), and what the
-  daemon's control socket must say for them
-- [ ] 6.2 A TUI, after the CLI: what it shows and does, and the library
+- [x] 6.1 What the CLI should do, with the owner (2026-12-11): every backend and whether
+  it is connected; the peers on each and across backends with their status; the path to a
+  peer (direct or relayed) and connection statistics; the front ends with their status and
+  details. An experiment on what a dutavas knows ([[EXP-20261211-jcg5xs]]); the owner's
+  choices (nouns, tables and `--json`, a ping like tailscale's, counters since start);
+  ADR-0013
+- [x] 6.2 The control socket answers JSON (`status`, `backends`), and `sandhi status` and
+  `sandhi backends` print it
+- [x] 6.3 Peers: a backend reports each peer's status, path and traffic; `sandhi peers`
+  across backends and `sandhi peer <name>`
+- [x] 6.4 `sandhi ping <name>`: disco pings through tsnet's ping with its whole result
+  (the libtailscale patch), until direct
+- [x] 6.5 Front ends: each registers its state, detail and counters; `sandhi frontends`.
+  6.2 to 6.5 checked live on rogue ([[RUN-20261211-jvsjb8]], 2026-12-11)
+- [ ] 6.6 A TUI, after the CLI: what it shows and does, and the library
 
 ## Notes
 Made on 2026-12-11 by the owner's word: "start a new phase to work on the sandhi cli and

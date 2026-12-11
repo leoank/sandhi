@@ -95,3 +95,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261211-c4ywwn]] Does mosh reach a peer by its tailnet name through sandhi's TUN and a UDP forward, with no proxy settings?
 - [[EXP-20261211-fa152n]] macOS routes `leoank.internal` (and a bare `leoank`) to 127.0.0.1 and a port like a ts.net domain; getaddrinfo, dscacheutil, ssh, curl and mosh all got the answer
 - [[EXP-20261211-gns3e4]] a dutavas's LocalAPI ping answers for online peers by disco, TSMP and ICMP (tsnet peers too) with the real round trip, and never returns for an offline one
+- [[EXP-20261211-jcg5xs]] What does a dutavas know about each peer's path and traffic: are CurAddr, Relay, PeerRelay, RxBytes, TxBytes and LastHandshake filled in by tsnet and kept current, and what does a disco ping say about the path?
