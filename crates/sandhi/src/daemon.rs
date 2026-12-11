@@ -391,7 +391,7 @@ impl Daemon {
         if let Some(route) = self.router.route(&name) {
             let full = self.router.full_names(&route);
             for p in self.peer_infos(&route.backend).await? {
-                if full.contains(&p.name) {
+                if full.iter().any(|f| crate::peers::names(f, &p.name)) {
                     found.push((route.backend.clone(), p));
                 }
             }

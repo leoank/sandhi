@@ -55,18 +55,15 @@ impl Router {
         self.domains.get(backend).map(Vec::as_slice).unwrap_or_default()
     }
 
-    /// The full names a route's peer may have on its backend: the name itself, or for an
-    /// alias of one label, that label under each of the backend's domains. An alias of more
-    /// labels names no peer.
+    /// The names a route's peer is looked for by on its backend: the full name, or for an
+    /// alias of one label that label, which names the peer whose name starts with it
+    /// ([`crate::peers::names`]), whether or not the backend's domains are configured. An
+    /// alias of more labels names no peer.
     pub fn full_names(&self, route: &Route) -> Vec<String> {
-        if !route.alias {
-            return vec![route.host.clone()];
-        }
-        if route.host.contains('.') {
+        if route.alias && route.host.contains('.') {
             return Vec::new();
         }
-        let domains = self.domains.get(&route.backend).map(Vec::as_slice).unwrap_or_default();
-        domains.iter().map(|d| format!("{}.{d}", route.host)).collect()
+        vec![route.host.clone()]
     }
 
     pub fn route(&self, host: &str) -> Option<Route> {
@@ -143,11 +140,11 @@ mod tests {
     }
 
     #[test]
-    fn an_alias_of_one_label_is_that_label_under_each_domain() {
+    fn an_alias_of_one_label_is_that_label() {
         let r = router();
         let names = |h: &str| r.full_names(&r.route(h).unwrap());
-        assert_eq!(names("ghost001.leoank.internal"), ["ghost001.tail1234.ts.net"]);
-        assert_eq!(names("ghost001.leoank"), ["ghost001.tail1234.ts.net"]);
+        assert_eq!(names("ghost001.leoank.internal"), ["ghost001"]);
+        assert_eq!(names("ghost001.leoank"), ["ghost001"]);
         assert_eq!(names("ghost001.tail1234.ts.net"), ["ghost001.tail1234.ts.net"]);
         assert!(names("a.ghost001.leoank.internal").is_empty());
     }

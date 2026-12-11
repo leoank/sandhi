@@ -96,8 +96,9 @@ impl Peers {
     }
 
     fn get(&self, name: &str) -> Option<Peer> {
-        let online = *self.list.lock().unwrap().by_name.get(name)?;
-        Some(Peer { name: name.to_string(), online })
+        let list = self.list.lock().unwrap();
+        let (full, &online) = list.by_name.get_key_value(name).or_else(|| list.by_name.iter().find(|(n, _)| names(name, n)))?;
+        Some(Peer { name: full.clone(), online })
     }
 
     /// With `reading` held. A failed read keeps the list it had.
@@ -116,10 +117,32 @@ impl Peers {
     }
 }
 
+/// Whether `name`, a full name or one label, names the peer whose full name is `full`: a
+/// label names the peer whose name starts with it, as names are unique on a network
+/// (ADR-0012), whatever the network's domain and whether the config names it.
+pub fn names(name: &str, full: &str) -> bool {
+    name == full || (!name.contains('.') && full.split('.').next() == Some(name))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::backend::fake::{Fake, Reply};
+
+    #[test]
+    fn a_label_names_the_peer_whose_name_starts_with_it() {
+        assert!(names("ghost001.tail1234.ts.net", "ghost001.tail1234.ts.net"));
+        assert!(names("ghost001", "ghost001.tail1234.ts.net"));
+        assert!(!names("ghost", "ghost001.tail1234.ts.net"));
+        assert!(!names("ghost001.tail1234", "ghost001.tail1234.ts.net"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_peer_is_found_by_its_label() {
+        let (_, peers) = rig();
+        assert_eq!(peers.find("ghost001").await, peer("ghost001.tail1234.ts.net", true));
+        assert_eq!(peers.find("ghost").await, Found::NoSuchPeer);
+    }
 
     fn rig() -> (Arc<Fake>, Arc<Peers>) {
         let fake = Arc::new(Fake::with(&[("ghost001.tail1234.ts.net", true), ("rogue.tail1234.ts.net", false)]));

@@ -476,3 +476,26 @@ async fn a_second_daemon_on_the_same_socket_is_refused() {
     let e = bind(&r.socket).unwrap_err();
     assert!(e.to_string().contains("already running"), "{e}");
 }
+
+#[tokio::test]
+async fn own_names_reach_a_peer_on_a_backend_with_no_domains() {
+    // as runxi on a machine whose tailscaled is on runxi: sandhi answers <peer>.runxi.internal
+    // only, and those names must not depend on the network's domain being configured
+    let mut r = rig(vec![]).await;
+    let slow = Arc::new(Fake { peer: echo("slow:").await, ..Default::default() });
+    r.slow.take().unwrap().ready(slow);
+    let mut found = None;
+    for _ in 0..50 {
+        if let Lookup::Peer { addr, zone } = r.daemon.lookup("ghost001.slow.internal").await {
+            found = Some((addr, zone));
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let (_, zone) = found.expect("ghost001.slow.internal has an address");
+    assert_eq!(zone, "slow.internal");
+    assert!(matches!(r.daemon.lookup("nobody.slow.internal").await, Lookup::NoSuchName { .. }));
+    let v = sandhi::client::request(&r.socket, "peer ghost001.slow.internal").await.unwrap();
+    let found: Vec<&str> = v["peers"].as_array().unwrap().iter().map(|p| p["backend"].as_str().unwrap()).collect();
+    assert_eq!(found, ["slow"]);
+}

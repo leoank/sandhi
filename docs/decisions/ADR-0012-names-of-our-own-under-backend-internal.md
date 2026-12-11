@@ -19,8 +19,11 @@ domain the same way ([[EXP-20261209-t1k2k8]]).
 ## Decision
 - Each backend owns `<backend>.internal` besides its domains and its name. A name there is
   one label, a peer by the first label of its name on the network:
-  `sandhi-ghost001.leoank.internal` is `sandhi-ghost001.tail73031.ts.net`. When a backend
-  has several domains, the first that has the label wins, in the config's order.
+  `sandhi-ghost001.leoank.internal` is `sandhi-ghost001.tail73031.ts.net`. The label is
+  matched against the peers' names, not put under the configured domains, so the zone works
+  for a backend with none: one on the system tailscaled's network, whose domain that client
+  answers (runxi on rogue, 2026-12-11; the first build matched under the domains only and
+  answered nothing there).
 - The DNS answers the zone like a domain (A with the peer's address, the same one its
   network name gets; other types empty; NXDOMAIN for a name not on the list, or of more
   than one label; SERVFAIL while the list is not known). The zone's apex is refused.
@@ -36,5 +39,5 @@ domain the same way ([[EXP-20261209-t1k2k8]]).
   name that does not depend on which tailnet the system tailscaled is on.
 - HTTPS by these names fails certificate checks: the certificates name the MagicDNS name.
   Certificates of sandhi's own (phase 4's 4.4) are meant to lift that.
-- Two peers whose names share a first label on different domains of one backend are not
-  told apart: the first domain's wins. A tailnet has one domain, so it does not arise there.
+- A label names one peer only where first labels are unique, as on a tailnet, whose
+  names are all under its one domain.
