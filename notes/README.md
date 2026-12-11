@@ -33,6 +33,7 @@ items with the rest.
 - [x] [[PHS-20261121-07gk4r]] Phase 1: connect and inbound, the end of tailnet switching
 - [x] [[PHS-20261121-07gkgk]] Phase 2: DNS and a TUN for every TCP port
 - [ ] [[PHS-20261121-07gkvm]] Phase 3: UDP through the TUN
+- [ ] [[PHS-20261211-fb9hbg]] Phase 4: names of our own, and certificates for them on a real domain
 
 ## Open questions
 - How does neusis hand out auth keys for machines × tailnets without the hand-run rotation
@@ -90,3 +91,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261211-b9nsnw]] Does tsnet's udp, dialled and listened through libtailscale's C API, keep datagram boundaries both ways between two dutavas?
 - [[EXP-20261211-bk7d7h]] With a datagram socketpair patched into libtailscale for udp, are datagram boundaries kept both ways, and is a closed connection noticed, on darwin and Linux?
 - [[EXP-20261211-c4ywwn]] Does mosh reach a peer by its tailnet name through sandhi's TUN and a UDP forward, with no proxy settings?
+- [[EXP-20261211-fa152n]] macOS routes `leoank.internal` (and a bare `leoank`) to 127.0.0.1 and a port like a ts.net domain; getaddrinfo, dscacheutil, ssh, curl and mosh all got the answer

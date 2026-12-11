@@ -1,0 +1,64 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+ProductName:		macOS ProductVersion:		26.5.2 BuildVersion:		25F84 
+Fri Dec 11 15:06:20 UTC 2026
+mosh 1.4.0 [build mosh 1.4.0]
+resolver files: 0.e.1.a.c.5.1.1.a.7.d.f.ip6.arpa 100.100.in-addr.arpa 101.100.in-addr.arpa 102.100.in-addr.arpa 103.100.in-addr.arpa 104.100.in-addr.arpa 105.100.in-addr.arpa 106.100.in-addr.arpa 107.100.in-addr.arpa 108.100.in-addr.arpa 109.100.in-addr.arpa 110.100.in-addr.arpa 111.100.in-addr.arpa 112.100.in-addr.arpa 113.100.in-addr.arpa 114.100.in-addr.arpa 115.100.in-addr.arpa 116.100.in-addr.arpa 117.100.in-addr.arpa 118.100.in-addr.arpa 119.100.in-addr.arpa 120.100.in-addr.arpa 121.100.in-addr.arpa 122.100.in-addr.arpa 123.100.in-addr.arpa 124.100.in-addr.arpa 125.100.in-addr.arpa 126.100.in-addr.arpa 127.100.in-addr.arpa 64.100.in-addr.arpa 65.100.in-addr.arpa 66.100.in-addr.arpa 67.100.in-addr.arpa 68.100.in-addr.arpa 69.100.in-addr.arpa 70.100.in-addr.arpa 71.100.in-addr.arpa 72.100.in-addr.arpa 73.100.in-addr.arpa 74.100.in-addr.arpa 75.100.in-addr.arpa 76.100.in-addr.arpa 77.100.in-addr.arpa 78.100.in-addr.arpa 79.100.in-addr.arpa 80.100.in-addr.arpa 81.100.in-addr.arpa 82.100.in-addr.arpa 83.100.in-addr.arpa 84.100.in-addr.arpa 85.100.in-addr.arpa 86.100.in-addr.arpa 87.100.in-addr.arpa 88.100.in-addr.arpa 89.100.in-addr.arpa 90.100.in-addr.arpa 91.100.in-addr.arpa 92.100.in-addr.arpa 93.100.in-addr.arpa 94.100.in-addr.arpa 95.100.in-addr.arpa 96.100.in-addr.arpa 97.100.in-addr.arpa 98.100.in-addr.arpa 99.100.in-addr.arpa lmb.internal search.tailscale tail27b080.ts.net tail73031.ts.net ts.net 
+1797001582.80 [stand-in] on 127.0.0.1:53153
+== leoank.internal
+before the file: getaddrinfo 0.05 gaierror:[Errno_8]_nodename_nor_servname_provided,_or_not_known
+listed after 0.20 s
+  | resolver #73
+  |   domain   : leoank.internal
+  |   nameserver[0] : 127.0.0.1
+  |   port     : 53153
+  |   flags    : Request A records, Request AAAA records
+  |   reach    : 0x00030002 (Reachable,Local Address,Directly Reachable Address)
+  | 
+  | resolver #74
+  |   domain   : search.tailscale
+1797001583.53 [stand-in] n293934699.leoank.internal type 1
+1797001583.53 [stand-in] _dns.resolver.arpa type 64
+getaddrinfo n293934699.leoank.internal -> 0.03 192.0.2.9
+1797001583.59 [stand-in] n259946973.leoank.internal type 28
+1797001583.59 [stand-in] n259946973.leoank.internal type 1
+dscacheutil n259946973.leoank.internal -> 0.03 192.0.2.9
+1797001583.64 [stand-in] n1627431337.leoank.internal type 1
+1797001583.64 [stand-in] n1627431337.leoank.internal type 28
+ssh n1627431337.leoank.internal -> 2.04 Connecting_to_n1627431337.leoank.internal_[192.0.2.9]
+1797001585.71 [stand-in] n284358999.leoank.internal type 1
+1797001585.71 [stand-in] n284358999.leoank.internal type 28
+curl n284358999.leoank.internal -> 2.04 Trying_192.0.2.9
+1797001588.06 [stand-in] n142823933.leoank.internal type 1
+1797001588.06 [stand-in] n142823933.leoank.internal type 28
+mosh n142823933.leoank.internal -> 2.34 Connecting_to_192.0.2.9_[192.0.2.9]
+RESULT leoank.internal listed=0.20 getaddrinfo=yes/0.03s dscacheutil=yes/0.03s ssh=yes/2.04s curl=yes/2.04s mosh=yes/2.34s
+== leoank
+before the file: getaddrinfo 0.05 gaierror:[Errno_8]_nodename_nor_servname_provided,_or_not_known
+listed after 0.05 s
+  | resolver #50
+  |   domain   : leoank
+  |   nameserver[0] : 127.0.0.1
+  |   port     : 53153
+  |   flags    : Request A records, Request AAAA records
+  |   reach    : 0x00030002 (Reachable,Local Address,Directly Reachable Address)
+  | 
+  | resolver #51
+  |   domain   : 113.100.in-addr.arpa
+1797001590.37 [stand-in] n426415805.leoank type 1
+1797001590.37 [stand-in] _dns.resolver.arpa type 64
+getaddrinfo n426415805.leoank -> 0.04 192.0.2.9
+1797001590.42 [stand-in] n411415241.leoank type 28
+1797001590.42 [stand-in] n411415241.leoank type 1
+dscacheutil n411415241.leoank -> 0.03 192.0.2.9
+1797001590.48 [stand-in] n266347701.leoank type 1
+1797001590.48 [stand-in] n266347701.leoank type 28
+ssh n266347701.leoank -> 2.05 Connecting_to_n266347701.leoank_[192.0.2.9]
+1797001592.55 [stand-in] n200946258.leoank type 1
+1797001592.55 [stand-in] n200946258.leoank type 28
+curl n200946258.leoank -> 2.04 Trying_192.0.2.9
+1797001594.65 [stand-in] n10127849.leoank type 1
+1797001594.65 [stand-in] n10127849.leoank type 28
+mosh n10127849.leoank -> 2.09 Connecting_to_192.0.2.9_[192.0.2.9]
+RESULT leoank listed=0.05 getaddrinfo=yes/0.04s dscacheutil=yes/0.03s ssh=yes/2.05s curl=yes/2.04s mosh=yes/2.09s
+===RESULT=== leoank.internal listed=0.20 getaddrinfo=yes/0.03s dscacheutil=yes/0.03s ssh=yes/2.04s curl=yes/2.04s mosh=yes/2.34s leoank listed=0.05 getaddrinfo=yes/0.04s dscacheutil=yes/0.03s ssh=yes/2.05s curl=yes/2.04s mosh=yes/2.09s 
