@@ -1,0 +1,148 @@
+== host
+Darwin rogue 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:15 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T6031 arm64
+Fri Dec 11 15:15:05 UTC 2026
+ank
+   0.001 sandhi-exp-ping9728 joining
+   0.641 up as sandhi-exp-ping9728.tail73031.ts.net. on tail73031.ts.net
+   0.641 target tailscaled: nitya 100.67.132.14
+   0.641 target tsnet: sandhi-ghost001 100.80.45.8
+   0.641 target offline: nitya-1 100.82.36.90
+   0.929 tailscaled nitya disco #1: http 200 in 0.288 s, err="" latency_ms=Some(276.522) path=derp iad
+   1.037 tailscaled nitya disco #2: http 200 in 0.108 s, err="" latency_ms=Some(94.214) path=derp iad
+   1.145 tailscaled nitya disco #3: http 200 in 0.108 s, err="" latency_ms=Some(94.617) path=derp iad
+   1.254 tailscaled nitya disco #4: http 200 in 0.109 s, err="" latency_ms=Some(95.21) path=derp iad
+   1.360 tailscaled nitya disco #5: http 200 in 0.106 s, err="" latency_ms=Some(90.764) path=derp iad
+   1.554 tailscaled nitya TSMP #1: http 200 in 0.194 s, err="" latency_ms=Some(180.395) path=-
+   1.656 tailscaled nitya TSMP #2: http 200 in 0.102 s, err="" latency_ms=Some(86.259) path=-
+   1.755 tailscaled nitya TSMP #3: http 200 in 0.098 s, err="" latency_ms=Some(82.391) path=-
+   1.852 tailscaled nitya TSMP #4: http 200 in 0.097 s, err="" latency_ms=Some(82.255) path=-
+   1.948 tailscaled nitya TSMP #5: http 200 in 0.096 s, err="" latency_ms=Some(82.253) path=-
+   2.043 tailscaled nitya ICMP #1: http 200 in 0.095 s, err="" latency_ms=Some(81.576) path=-
+   2.138 tailscaled nitya ICMP #2: http 200 in 0.096 s, err="" latency_ms=Some(81.993) path=-
+   2.234 tailscaled nitya ICMP #3: http 200 in 0.095 s, err="" latency_ms=Some(82.301) path=-
+   2.329 tailscaled nitya ICMP #4: http 200 in 0.095 s, err="" latency_ms=Some(82.475) path=-
+   2.426 tailscaled nitya ICMP #5: http 200 in 0.097 s, err="" latency_ms=Some(82.002) path=-
+   2.533 tsnet sandhi-ghost001 disco #1: http 200 in 0.107 s, err="" latency_ms=Some(92.657) path=derp iad
+   2.636 tsnet sandhi-ghost001 disco #2: http 200 in 0.104 s, err="" latency_ms=Some(91.261) path=derp iad
+   2.748 tsnet sandhi-ghost001 disco #3: http 200 in 0.112 s, err="" latency_ms=Some(96.178) path=derp iad
+   2.863 tsnet sandhi-ghost001 disco #4: http 200 in 0.115 s, err="" latency_ms=Some(100.403) path=derp iad
+   2.976 tsnet sandhi-ghost001 disco #5: http 200 in 0.113 s, err="" latency_ms=Some(97.757) path=derp iad
+   3.172 tsnet sandhi-ghost001 TSMP #1: http 200 in 0.196 s, err="" latency_ms=Some(180.789) path=-
+   3.274 tsnet sandhi-ghost001 TSMP #2: http 200 in 0.102 s, err="" latency_ms=Some(87.829) path=-
+   3.374 tsnet sandhi-ghost001 TSMP #3: http 200 in 0.101 s, err="" latency_ms=Some(87.751) path=-
+   3.475 tsnet sandhi-ghost001 TSMP #4: http 200 in 0.100 s, err="" latency_ms=Some(87.949) path=-
+   3.577 tsnet sandhi-ghost001 TSMP #5: http 200 in 0.102 s, err="" latency_ms=Some(87.939) path=-
+   3.678 tsnet sandhi-ghost001 ICMP #1: http 200 in 0.101 s, err="" latency_ms=Some(88.515) path=-
+   3.777 tsnet sandhi-ghost001 ICMP #2: http 200 in 0.099 s, err="" latency_ms=Some(87.865) path=-
+   3.876 tsnet sandhi-ghost001 ICMP #3: http 200 in 0.099 s, err="" latency_ms=Some(89.878) path=-
+   3.980 tsnet sandhi-ghost001 ICMP #4: http 200 in 0.104 s, err="" latency_ms=Some(90.759) path=-
+   4.082 tsnet sandhi-ghost001 ICMP #5: http 200 in 0.102 s, err="" latency_ms=Some(88.354) path=-
+  14.097 offline nitya-1 disco #1: http 000 in 10.015 s, curl: (28) Operation timed out after 10004 milliseconds with 0 bytes received
+  24.119 offline nitya-1 disco #2: http 000 in 10.022 s, curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received
+  34.141 offline nitya-1 disco #3: http 000 in 10.023 s, curl: (28) Operation timed out after 10006 milliseconds with 0 bytes received
+  44.157 offline nitya-1 disco #4: http 000 in 10.015 s, curl: (28) Operation timed out after 10003 milliseconds with 0 bytes received
+  54.180 offline nitya-1 disco #5: http 000 in 10.023 s, curl: (28) Operation timed out after 10005 milliseconds with 0 bytes received
+  64.210 offline nitya-1 TSMP #1: http 000 in 10.030 s, curl: (28) Operation timed out after 10006 milliseconds with 0 bytes received
+  74.233 offline nitya-1 TSMP #2: http 000 in 10.024 s, curl: (28) Operation timed out after 10006 milliseconds with 0 bytes received
+  84.259 offline nitya-1 TSMP #3: http 000 in 10.026 s, curl: (28) Operation timed out after 10006 milliseconds with 0 bytes received
+  94.279 offline nitya-1 TSMP #4: http 000 in 10.020 s, curl: (28) Operation timed out after 10003 milliseconds with 0 bytes received
+ 104.303 offline nitya-1 TSMP #5: http 000 in 10.023 s, curl: (28) Operation timed out after 10005 milliseconds with 0 bytes received
+ 114.322 offline nitya-1 ICMP #1: http 000 in 10.020 s, curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received
+ 124.344 offline nitya-1 ICMP #2: http 000 in 10.022 s, curl: (28) Operation timed out after 10006 milliseconds with 0 bytes received
+ 134.360 offline nitya-1 ICMP #3: http 000 in 10.016 s, curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received
+ 144.388 offline nitya-1 ICMP #4: http 000 in 10.029 s, curl: (28) Operation timed out after 10004 milliseconds with 0 bytes received
+ 154.415 offline nitya-1 ICMP #5: http 000 in 10.027 s, curl: (28) Operation timed out after 10005 milliseconds with 0 bytes received
+ 154.487 logout: http 204
+===RESULT=== {"offline_ICMP_ms_p50":null,"offline_ICMP_ok":0,"offline_ICMP_wall_s_max":10.028681,"offline_TSMP_ms_p50":null,"offline_TSMP_ok":0,"offline_TSMP_wall_s_max":10.030184291,"offline_disco_ms_p50":null,"offline_disco_ok":0,"offline_disco_wall_s_max":10.022685708,"tailscaled_ICMP_ms_p50":82.002,"tailscaled_ICMP_ok":5,"tailscaled_ICMP_wall_s_max":0.096802333,"tailscaled_TSMP_ms_p50":82.391,"tailscaled_TSMP_ok":5,"tailscaled_TSMP_wall_s_max":0.194127125,"tailscaled_disco_ms_p50":94.617,"tailscaled_disco_ok":5,"tailscaled_disco_wall_s_max":0.2882,"tsnet_ICMP_ms_p50":88.515,"tsnet_ICMP_ok":5,"tsnet_ICMP_wall_s_max":0.103763458,"tsnet_TSMP_ms_p50":87.939,"tsnet_TSMP_ok":5,"tsnet_TSMP_wall_s_max":0.195914959,"tsnet_disco_ms_p50":96.178,"tsnet_disco_ok":5,"tsnet_disco_wall_s_max":0.115265792}
+== tsnet's stderr, login URLs dropped
+2026/12/11 15:15:08 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:08 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:08 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:08 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:08 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:09 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:09 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:09 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:09 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:09 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:09 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:09 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:09 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:19 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:29 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:39 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:49 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:15:59 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:16:09 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:16:19 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:16:29 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:16:39 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:16:49 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:16:59 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:17:09 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:17:20 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:17:30 localapi: [POST] /localapi/v0/ping
+2026/12/11 15:17:40 localapi: [POST] /localapi/v0/logout
+2026/12/11 15:17:40 localapi tcp serve error: use of closed network connection
+2026/12/11 15:17:40 socks5: SOCKS5 server exited: use of closed network connection
+== tsnet's log: ping lines
+[v1] magicsock: doing cleanup for discovery key d:caf850fdf33d3a6e
+[v1] magicsock: doing cleanup for discovery key d:155cd126c151e3f7
+[v1] magicsock: doing cleanup for discovery key d:c5d93e2fe5773c63
+[v1] magicsock: doing cleanup for discovery key d:60f3323db98cd123
+[v1] magicsock: doing cleanup for discovery key d:fb7def0d75e6d777
+[v1] magicsock: doing cleanup for discovery key d:25f6534d9fe9c121
+[v1] magicsock: doing cleanup for discovery key d:048e4f44649da187
+[v1] magicsock: doing cleanup for discovery key d:6641cd9d7e9f816d
+[v1] magicsock: doing cleanup for discovery key d:34b50b73f8db3896
+[v1] magicsock: doing cleanup for discovery key d:987d6966abbde35c
+[v1] magicsock: doing cleanup for discovery key d:5dd4c84b84b141b4
+[v1] magicsock: doing cleanup for discovery key d:632dc8204447cffc
+[v1] magicsock: doing cleanup for discovery key d:404d5e9fd95ab395
+[v1] magicsock: doing cleanup for discovery key d:3d9a4a48ef033997
+[v1] magicsock: doing cleanup for discovery key d:5164fa8756ac5669
+[v1] magicsock: doing cleanup for discovery key d:4c49a6712f3bec10
+[v1] magicsock: doing cleanup for discovery key d:6c26da0a78c89c13
+[v1] magicsock: doing cleanup for discovery key d:fe540ebe9b804ae2
+[v1] magicsock: doing cleanup for discovery key d:66b44407c81baa24
+[v1] magicsock: doing cleanup for discovery key d:ef883593f5ac705b
+[v1] magicsock: doing cleanup for discovery key d:7edf73ec6c9ba4ae
+[v1] magicsock: doing cleanup for discovery key d:d916f6c7dd309e49
+[v1] magicsock: doing cleanup for discovery key d:7b51d6defc9f6518
+[v1] magicsock: doing cleanup for discovery key d:1642353927646965
+[v1] magicsock: doing cleanup for discovery key d:6c50365465b70a57
+[v1] magicsock: doing cleanup for discovery key d:ee63ff61b7cf64ab
+[v1] magicsock: doing cleanup for discovery key d:728ac0d18947d15d
+[v1] magicsock: doing cleanup for discovery key d:fb8cb8ba134bfb67
+[v1] magicsock: doing cleanup for discovery key d:191272c891b21f6e
+[v1] magicsock: doing cleanup for discovery key d:01d52c29701e0bcd
+[v1] magicsock: doing cleanup for discovery key d:4c9786251ae68694
+[v1] magicsock: doing cleanup for discovery key d:d0b6dc2af7764750
+[v1] magicsock: doing cleanup for discovery key d:364d5a9fda2f2c0b
+[v1] magicsock: doing cleanup for discovery key d:2cf6268fb98c0619
+[v1] magicsock: doing cleanup for discovery key d:a8f7bee3adb4f7e8
+[v1] magicsock: doing cleanup for discovery key d:688d9770e0b29aa2
+[v1] magicsock: doing cleanup for discovery key d:4884c842227106c5
+[v1] magicsock: doing cleanup for discovery key d:2488325130470162
+[v1] magicsock: doing cleanup for discovery key d:a7114d80a057dad1
+[v1] magicsock: doing cleanup for discovery key d:e9974fbab7f6d917
+[v1] magicsock: doing cleanup for discovery key d:0adec23400bfab6c
+[v1] magicsock: doing cleanup for discovery key d:6cbf2e96d32dc011
+[v1] magicsock: doing cleanup for discovery key d:6102e5c955ad9389
+[v1] magicsock: doing cleanup for discovery key d:2a5166d3c401ae89
+[v1] magicsock: doing cleanup for discovery key d:3e291dc6b98f2571
+[v1] magicsock: doing cleanup for discovery key d:142db1c84850134b
+[v1] magicsock: doing cleanup for discovery key d:a7634f1518a71bc4
+[v1] magicsock: doing cleanup for discovery key d:b41d67b90a375a47
+[v1] magicsock: doing cleanup for discovery key d:fa123136ddf9cac4
+[v1] magicsock: doing cleanup for discovery key d:0298a2ca3825e85c
+[v1] magicsock: doing cleanup for discovery key d:f467a1818b8c7c42
+[v1] magicsock: doing cleanup for discovery key d:0d389778f4bac0a8
+[v1] magicsock: doing cleanup for discovery key d:9f9f3ee4db7f002a
+[v1] magicsock: doing cleanup for discovery key d:8d607d4d80362deb
+[v1] magicsock: doing cleanup for discovery key d:1d333c1d01bccce9
+[v1] magicsock: doing cleanup for discovery key d:cad95324a9b36c59
+[v1] magicsock: doing cleanup for discovery key d:a51b41602cb6367e
+wg: [v2] [Nhn9w] - Stopping
+wg: [v2] peer(4bn0…DhA4) - Stopping
+wg: [v2] peer(Ny9Y…QLQg) - Stopping

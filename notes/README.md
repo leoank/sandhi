@@ -92,3 +92,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261211-bk7d7h]] With a datagram socketpair patched into libtailscale for udp, are datagram boundaries kept both ways, and is a closed connection noticed, on darwin and Linux?
 - [[EXP-20261211-c4ywwn]] Does mosh reach a peer by its tailnet name through sandhi's TUN and a UDP forward, with no proxy settings?
 - [[EXP-20261211-fa152n]] macOS routes `leoank.internal` (and a bare `leoank`) to 127.0.0.1 and a port like a ts.net domain; getaddrinfo, dscacheutil, ssh, curl and mosh all got the answer
+- [[EXP-20261211-gns3e4]] a dutavas's LocalAPI ping answers for online peers by disco, TSMP and ICMP (tsnet peers too) with the real round trip, and never returns for an offline one

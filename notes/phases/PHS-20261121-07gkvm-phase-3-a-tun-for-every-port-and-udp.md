@@ -33,8 +33,9 @@ done ones. The project page's *Progress* lists this phase on one line.
   dialled through the backend, ended after 60 s idle; `protocol = "udp"` forwards; IP
   fragments dropped before the stack. mosh from rogue to oppy by name
   ([[EXP-20261211-c4ywwn]], 2026-12-11)
-- [ ] 3.4 `ping` to a peer's name: ICMP echo from the TUN answered for a peer that is
-  reachable (how to tell, and whether tsnet can be asked, to be settled), or a
-  `sandhi ping <host>` command
+- [x] 3.4 `ping` to a peer's name: an ICMP echo from the TUN answered after a real ping of
+  the peer through its backend, tsnet's ping in process through a function the libtailscale
+  patch adds (ADR-0011, [[EXP-20261211-gns3e4]]); 5/5 to nitya and sandhi-ghost001 from
+  rogue, none from an offline peer ([[RUN-20261211-gz1f6a]], 2026-12-11)
 
 ## Notes

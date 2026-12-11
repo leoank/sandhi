@@ -1,0 +1,46 @@
+== host
+Fri Dec 11 15:27:03 UTC 2026
+rogue's config /nix/store/nvxmpvs1rmmhx86wyfp41dmhpjg7wifd-sandhi.toml
+== build
+== rogue: this tree's sandhi in place of the agent
+  rogue | 2026-12-11T15:27:10.659059Z  INFO sandhi::tun: received the TUN from the helper device=utun5
+  rogue | 2026-12-11T15:27:10.659399Z  INFO sandhi::tun: the TUN front end is up
+  rogue | 2026-12-11T15:27:11.150550Z  INFO sandhi::daemon: ready backend=leoank addresses=100.91.65.59,fd7a:115c:a1e0::4c3a:413c
+== ping -c 5 nitya.tail73031.ts.net
+  | PING nitya.tail73031.ts.net (198.19.187.143): 56 data bytes
+  | 64 bytes from 198.19.187.143: icmp_seq=0 ttl=64 time=614.967 ms
+  | 64 bytes from 198.19.187.143: icmp_seq=1 ttl=64 time=162.870 ms
+  | 64 bytes from 198.19.187.143: icmp_seq=2 ttl=64 time=137.803 ms
+  | 64 bytes from 198.19.187.143: icmp_seq=3 ttl=64 time=143.094 ms
+  | 64 bytes from 198.19.187.143: icmp_seq=4 ttl=64 time=140.613 ms
+  | 
+  | --- nitya.tail73031.ts.net ping statistics ---
+  | 5 packets transmitted, 5 packets received, 0.0% packet loss
+  | round-trip min/avg/max/stddev = 137.803/239.869/614.967/187.756 ms
+RESULT nitya_replies=5/5
+== ping -c 5 sandhi-ghost001.tail73031.ts.net
+  | PING sandhi-ghost001.tail73031.ts.net (198.19.36.186): 56 data bytes
+  | 64 bytes from 198.19.36.186: icmp_seq=0 ttl=64 time=241.035 ms
+  | 64 bytes from 198.19.36.186: icmp_seq=1 ttl=64 time=135.733 ms
+  | 64 bytes from 198.19.36.186: icmp_seq=2 ttl=64 time=143.107 ms
+  | 64 bytes from 198.19.36.186: icmp_seq=3 ttl=64 time=144.329 ms
+  | 64 bytes from 198.19.36.186: icmp_seq=4 ttl=64 time=140.492 ms
+  | 
+  | --- sandhi-ghost001.tail73031.ts.net ping statistics ---
+  | 5 packets transmitted, 5 packets received, 0.0% packet loss
+  | round-trip min/avg/max/stddev = 135.733/160.939/241.035/40.156 ms
+RESULT sandhi-ghost001_replies=5/5
+== ping -c 3 nitya-1.tail73031.ts.net (offline)
+  | PING nitya-1.tail73031.ts.net (198.19.165.197): 56 data bytes
+  | Request timeout for icmp_seq 0
+  | Request timeout for icmp_seq 1
+  | 
+  | --- nitya-1.tail73031.ts.net ping statistics ---
+  | 3 packets transmitted, 0 packets received, 100.0% packet loss
+RESULT offline_replies=0/3
+== an ssh banner through the TUN
+banner: SSH-2.0-OpenSSH_10.6
+RESULT ssh=yes
+== sandhi's lines about pings and flows
+  rogue | 2026-12-11T15:27:51.319777Z  INFO sandhi::tun: flow from=198.19.0.1:50005 to=198.19.36.186:22
+===RESULT=== nitya_replies=5/5 sandhi-ghost001_replies=5/5 offline_replies=0/3 ssh=yes 
