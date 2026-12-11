@@ -1,0 +1,44 @@
+== host
+Fri Dec 11 11:37:10 UTC 2026
+identity sandhi-exp-mosh-2868; rogue's config /nix/store/pr1mv912wskd9a578a63a5qc0i2gjg24-sandhi.toml
+== build
+/tmp/sandhi-mosh.Ae23s7/target/release/sandhi
+== oppy: the echo and sandhi
+  oppy | 2026-12-11T11:39:25.076212Z  INFO sandhi::daemon: forwarding backend=leoank port=22 protocol=tcp to=127.0.0.1:22
+  oppy | 2026-12-11T11:39:25.076365Z  INFO sandhi::daemon: forwarding backend=leoank port=60001 protocol=udp to=127.0.0.1:60001
+  oppy | 2026-12-11T11:39:25.076551Z  INFO sandhi::daemon: forwarding backend=leoank port=60002 protocol=udp to=127.0.0.1:60002
+  oppy | 2026-12-11T11:39:25.076568Z  INFO sandhi::daemon: ready backend=leoank addresses=100.68.231.7,fd7a:115c:a1e0::2f3a:e708
+== rogue: this tree's sandhi in place of the agent
+  rogue | 2026-12-11T11:37:55.661337Z  INFO sandhi::tun: received the TUN from the helper device=utun5
+  rogue | 2026-12-11T11:37:55.661680Z  INFO sandhi::tun: the TUN front end is up
+  rogue | 2026-12-11T11:37:56.172875Z  INFO sandhi::daemon: ready backend=leoank addresses=100.91.65.59,fd7a:115c:a1e0::4c3a:413c
+== DNS and UDP through rogue's TUN
+sandhi-exp-mosh-2868.tail73031.ts.net -> 198.19.111.201 (0.02 s)
+udp 1: 6 bytes back, b'oppy:' (338.8 ms)
+udp 100: 105 bytes back, b'oppy:' (84.7 ms)
+udp 1200: 1205 bytes back, b'oppy:' (89.9 ms)
+udp 8000: nothing back in 10 s (10001.4 ms)
+RESULT udp_echo_ok=3/4
+== ssh banners through rogue's TUN
+banner 1: SSH-2.0-OpenSSH_10.6 after 0 s
+banner 2: SSH-2.0-OpenSSH_10.6 after 0 s
+banner 3: SSH-2.0-OpenSSH_10.6 after 0 s
+== mosh -p 60001 through rogue's TUN
+mosh exited 0 after 5 s
+  | MOSH-REACHED-oppy
+  | [mosh is exiting.]
+RESULT mosh=yes
+== the flows seen
+  rogue | 2026-12-11T11:37:59.636238Z  INFO sandhi::tun: udp flow from=198.19.0.1:58600 to=198.19.111.201:60002
+  rogue | 2026-12-11T11:38:10.262479Z  INFO sandhi::tun: flow from=198.19.0.1:51862 to=198.19.111.201:22
+  rogue | 2026-12-11T11:38:10.489542Z  INFO sandhi::tun: flow from=198.19.0.1:51863 to=198.19.111.201:22
+  rogue | 2026-12-11T11:38:10.697232Z  INFO sandhi::tun: flow from=198.19.0.1:51864 to=198.19.111.201:22
+  rogue | 2026-12-11T11:38:11.018137Z  INFO sandhi::tun: flow from=198.19.0.1:51865 to=198.19.111.201:22
+  rogue | 2026-12-11T11:38:11.911006Z  INFO sandhi::tun: udp flow from=198.19.0.1:54244 to=198.19.111.201:60001
+  oppy | 2026-12-11T11:39:32.856913Z  INFO sandhi::daemon: inbound udp backend=leoank port=60002 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:60002
+  oppy | 2026-12-11T11:39:43.252908Z  INFO sandhi::daemon: inbound backend=leoank port=22 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:22
+  oppy | 2026-12-11T11:39:43.462115Z  INFO sandhi::daemon: inbound backend=leoank port=22 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:22
+  oppy | 2026-12-11T11:39:43.669832Z  INFO sandhi::daemon: inbound backend=leoank port=22 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:22
+  oppy | 2026-12-11T11:39:43.990851Z  INFO sandhi::daemon: inbound backend=leoank port=22 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:22
+  oppy | 2026-12-11T11:39:44.883905Z  INFO sandhi::daemon: inbound udp backend=leoank port=60001 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:60001
+===RESULT=== udp_echo_ok=3/4 mosh=yes 

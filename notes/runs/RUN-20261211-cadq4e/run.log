@@ -1,0 +1,30 @@
+== host
+Fri Dec 11 11:13:26 UTC 2026
+identity sandhi-exp-mosh-9360; rogue's config /nix/store/pr1mv912wskd9a578a63a5qc0i2gjg24-sandhi.toml
+== build
+/tmp/sandhi-mosh.kWZY9w/target/release/sandhi
+== oppy: the echo and sandhi
+  oppy | 2026-12-11T11:15:40.749112Z  INFO sandhi::daemon: forwarding backend=leoank port=22 protocol=tcp to=127.0.0.1:22
+  oppy | 2026-12-11T11:15:40.749242Z  INFO sandhi::daemon: forwarding backend=leoank port=60001 protocol=udp to=127.0.0.1:60001
+  oppy | 2026-12-11T11:15:40.749353Z  INFO sandhi::daemon: forwarding backend=leoank port=60002 protocol=udp to=127.0.0.1:60002
+  oppy | 2026-12-11T11:15:40.749362Z  INFO sandhi::daemon: ready backend=leoank addresses=100.116.159.29,fd7a:115c:a1e0::f33a:9f1f
+== rogue: this tree's sandhi in place of the agent
+  rogue | 2026-12-11T11:14:10.893253Z  INFO sandhi::tun: received the TUN from the helper device=utun5
+  rogue | 2026-12-11T11:14:10.893524Z  INFO sandhi::tun: the TUN front end is up
+  rogue | 2026-12-11T11:14:11.365153Z  INFO sandhi::daemon: ready backend=leoank addresses=100.91.65.59,fd7a:115c:a1e0::4c3a:413c
+== DNS and UDP through rogue's TUN
+sandhi-exp-mosh-9360.tail73031.ts.net -> 198.19.59.55 (0.01 s)
+udp 1: 6 bytes back, b'oppy:' (340.2 ms)
+udp 100: 105 bytes back, b'oppy:' (84.6 ms)
+udp 1200: 1205 bytes back, b'oppy:' (85.2 ms)
+udp 8000: nothing back in 10 s (10001.4 ms)
+RESULT udp_echo_ok=3/4
+== mosh -p 60001 through rogue's TUN
+mosh exited 10 after 60 s
+  | ^D/nix/store/n2bmfq7b7hkwk5zrcp05am6prp14x64w-mosh-1.4.0/bin/.mosh-wrapped: Did not find mosh server startup message. (Have you installed mosh on your server?)
+RESULT mosh=no
+  ssh | ssh: connect to host 198.19.59.55 port 22: Operation timed out
+== the flows seen
+  rogue | 2026-12-11T11:14:14.895048Z  INFO sandhi::tun: udp flow from=198.19.0.1:53666 to=198.19.59.55:60002
+  oppy | 2026-12-11T11:15:48.124787Z  INFO sandhi::daemon: inbound udp backend=leoank port=60002 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:60002
+===RESULT=== udp_echo_ok=3/4 mosh=no 

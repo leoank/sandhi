@@ -1,0 +1,25 @@
+== host
+Fri Dec 11 11:06:46 UTC 2026
+identity sandhi-exp-mosh-32682; rogue's config /nix/store/pr1mv912wskd9a578a63a5qc0i2gjg24-sandhi.toml
+== build
+/tmp/sandhi-mosh.QH0Qsm/target/release/sandhi
+== oppy: the echo and sandhi
+  oppy | 2026-12-11T11:09:01.266372Z  INFO sandhi::daemon: forwarding backend=leoank port=22 protocol=tcp to=127.0.0.1:22
+  oppy | 2026-12-11T11:09:01.266515Z  INFO sandhi::daemon: forwarding backend=leoank port=60001 protocol=udp to=127.0.0.1:60001
+  oppy | 2026-12-11T11:09:01.266633Z  INFO sandhi::daemon: forwarding backend=leoank port=60002 protocol=udp to=127.0.0.1:60002
+  oppy | 2026-12-11T11:09:01.266642Z  INFO sandhi::daemon: ready backend=leoank addresses=100.90.108.25,fd7a:115c:a1e0::cd3a:6c1a
+== rogue: this tree's sandhi in place of the agent
+  rogue | Error: sandhi is already running on /Users/ank/.local/state/sandhi/sandhi.sock
+== DNS and UDP through rogue's TUN
+sandhi-exp-mosh-32682.tail73031.ts.net -> 198.19.189.205 (0.01 s)
+udp 1: nothing back in 10 s (10001.3 ms)
+udp 100: nothing back in 10 s (10001.9 ms)
+udp 1200: nothing back in 10 s (10001.6 ms)
+udp 8000: nothing back in 10 s (10000.8 ms)
+RESULT udp_echo_ok=0/4
+== mosh -p 60001 through rogue's TUN
+mosh exited 10 after 22 s
+  | /nix/store/n2bmfq7b7hkwk5zrcp05am6prp14x64w-mosh-1.4.0/bin/.mosh-wrapped: Did not find remote IP address (is SSH ProxyCommand disabled?).
+RESULT mosh=no
+== the flows seen
+===RESULT=== udp_echo_ok=0/4 mosh=no 

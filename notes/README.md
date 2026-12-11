@@ -89,3 +89,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261210-re6vgt]] Does sandhi run in a spark's proot home: join leoank, publish the spark's sshd, reach peers out, and at what cost?
 - [[EXP-20261211-b9nsnw]] Does tsnet's udp, dialled and listened through libtailscale's C API, keep datagram boundaries both ways between two dutavas?
 - [[EXP-20261211-bk7d7h]] With a datagram socketpair patched into libtailscale for udp, are datagram boundaries kept both ways, and is a closed connection noticed, on darwin and Linux?
+- [[EXP-20261211-c4ywwn]] Does mosh reach a peer by its tailnet name through sandhi's TUN and a UDP forward, with no proxy settings?

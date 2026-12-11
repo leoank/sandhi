@@ -29,7 +29,10 @@ done ones. The project page's *Progress* lists this phase on one line.
   ways on darwin and Linux, 0.4 ms; a close is noticed on Linux only ([[EXP-20261211-bk7d7h]])
 - [x] 3.2b darwin: an empty datagram before closing ends the Go side's connection
   ([[RUN-20261211-bzh9ed]])
-- [ ] 3.3 UDP flows from the TUN, and UDP forwards inward
+- [x] 3.3 UDP flows from the TUN, and UDP forwards inward: a flow per (source, destination)
+  dialled through the backend, ended after 60 s idle; `protocol = "udp"` forwards; IP
+  fragments dropped before the stack. mosh from rogue to oppy by name
+  ([[EXP-20261211-c4ywwn]], 2026-12-11)
 - [ ] 3.4 `ping` to a peer's name: ICMP echo from the TUN answered for a peer that is
   reachable (how to tell, and whether tsnet can be asked, to be settled), or a
   `sandhi ping <host>` command

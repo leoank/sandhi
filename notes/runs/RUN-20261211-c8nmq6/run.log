@@ -1,0 +1,30 @@
+== host
+Fri Dec 11 11:10:44 UTC 2026
+identity sandhi-exp-mosh-29129; rogue's config /nix/store/pr1mv912wskd9a578a63a5qc0i2gjg24-sandhi.toml
+== build
+/tmp/sandhi-mosh.n5aCUw/target/release/sandhi
+== oppy: the echo and sandhi
+  oppy | 2026-12-11T11:12:58.799317Z  INFO sandhi::daemon: forwarding backend=leoank port=22 protocol=tcp to=127.0.0.1:22
+  oppy | 2026-12-11T11:12:58.799522Z  INFO sandhi::daemon: forwarding backend=leoank port=60001 protocol=udp to=127.0.0.1:60001
+  oppy | 2026-12-11T11:12:58.799708Z  INFO sandhi::daemon: forwarding backend=leoank port=60002 protocol=udp to=127.0.0.1:60002
+  oppy | 2026-12-11T11:12:58.799721Z  INFO sandhi::daemon: ready backend=leoank addresses=100.107.73.45,fd7a:115c:a1e0::4f3a:492e
+== rogue: this tree's sandhi in place of the agent
+  rogue | 2026-12-11T11:11:29.052064Z  INFO sandhi::tun: received the TUN from the helper device=utun5
+  rogue | 2026-12-11T11:11:29.052375Z  INFO sandhi::tun: the TUN front end is up
+  rogue | 2026-12-11T11:11:29.520060Z  INFO sandhi::daemon: ready backend=leoank addresses=100.91.65.59,fd7a:115c:a1e0::4c3a:413c
+== DNS and UDP through rogue's TUN
+sandhi-exp-mosh-29129.tail73031.ts.net -> 198.19.158.30 (0.01 s)
+udp 1: 6 bytes back, b'oppy:' (357.5 ms)
+udp 100: 105 bytes back, b'oppy:' (85.1 ms)
+udp 1200: 1205 bytes back, b'oppy:' (85.4 ms)
+udp 8000: nothing back in 10 s (10000.4 ms)
+RESULT udp_echo_ok=3/4
+== mosh -p 60001 through rogue's TUN
+mosh exited 10 after 20 s
+  | /nix/store/n2bmfq7b7hkwk5zrcp05am6prp14x64w-mosh-1.4.0/bin/.mosh-wrapped: Did not find mosh server startup message. (Have you installed mosh on your server?)
+RESULT mosh=no
+== the flows seen
+  rogue | 2026-12-11T11:11:32.981993Z  INFO sandhi::tun: udp flow from=198.19.0.1:51877 to=198.19.158.30:60002
+  oppy | 2026-12-11T11:13:06.226258Z  INFO sandhi::daemon: inbound udp backend=leoank port=60002 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:60002
+  oppy | 2026-12-11T11:13:16.669075Z  INFO sandhi::daemon: inbound backend=leoank port=22 caller=sandhi-rogue (tag:neusis) at 100.91.65.59 to=127.0.0.1:22
+===RESULT=== udp_echo_ok=3/4 mosh=no 
