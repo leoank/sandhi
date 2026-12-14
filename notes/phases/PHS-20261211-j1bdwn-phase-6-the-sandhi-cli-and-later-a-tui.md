@@ -4,9 +4,9 @@ type: phase
 schema_version: 1
 title: "Phase 6: the sandhi CLI, and later a TUI"
 project: PRJ-0001
-status: active
+status: done
 since: 4935475706705f5b0ded748c460cbe9471ace927
-until: null               # the commit it finished at: yajna phase done
+until: cbaec6c54b8879333fdc5f8fe2f1b8dfb9e9d71f
 created: 2026-12-11
 author: agent:claude
 tags: []
@@ -35,7 +35,8 @@ done ones. The project page's *Progress* lists this phase on one line.
   (the libtailscale patch), until direct
 - [x] 6.5 Front ends: each registers its state, detail and counters; `sandhi frontends`.
   6.2 to 6.5 checked live on rogue ([[RUN-20261211-jvsjb8]], 2026-12-11)
-- [ ] 6.6 A TUI, after the CLI: what it shows and does, and the library
+- 6.6 A TUI, after the CLI: moved to the loose tasks (`notes/tasks.md`) on 2026-12-14,
+  when the owner closed this phase ([[AGS-20261214-e3e1yr]])
 
 ## Notes
 Made on 2026-12-11 by the owner's word: "start a new phase to work on the sandhi cli and
