@@ -34,8 +34,11 @@ done ones. The project page's *Progress* lists this phase on one line.
   between real endpoints on loopback, 2026-12-12)
 - [x] 7.4 UDP over datagrams, flows apart by id
 - [x] 7.5 Peers, path, traffic, ping and probe for the CLI (not yet seen live: 7.7)
-- [ ] 7.6 Nix: the home module's options, and neusis's roster and keys
-- [ ] 7.8 Our relay: `iroh-relay` on ghost001, from neusis
+- [x] 7.6 Nix in sandhi: the home module's `iroh` options; `sandhi key new` (as agenix's
+  editor, the key never shown) and `sandhi key id` (2026-12-14, [[AGS-20261214-e3e1yr]])
+- [ ] 7.9 neusis: each machine's key secret (the owner), the roster and the backend
+- [ ] 7.8 Our relay: `nixosModules.sandhi-relay` with iroh-relay 1.7.0 built by the flake
+  (2026-12-14); on ghost001 from neusis, by Let's Encrypt of its own or behind a proxy
 - [ ] 7.7 Live: rogue with ghost001 and karkinos, then the fleet
 
 ## Notes

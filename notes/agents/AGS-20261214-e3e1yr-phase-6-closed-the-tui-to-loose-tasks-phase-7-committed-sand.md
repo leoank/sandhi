@@ -8,10 +8,10 @@ harness: claude-code
 session_id: 7331c2dd-e734-4411-a648-31837e8a8ebf
 host: rogue
 started: 2026-12-14T12:50+00:00
-finished: null
+finished: 2026-12-14T13:14+00:00
 created_entities: []
-edited_entities: [PHS-20261211-j1bdwn]
-outcome: pending          # done | failed | aborted | pending
+edited_entities: [PHS-20261211-j1bdwn, PHS-20261211-rneebv, AGS-20261211-rned8h]
+outcome: done             # done | failed | aborted | pending
 created: 2026-12-14
 author: agent:claude
 ---
@@ -24,4 +24,17 @@ for an iroh relay.
 
 ## What happened
 - Phase 6 closed at cbaec6c, its last commit (the runxi fix after it was not phase 6
-  work); 6.6, the TUI, is a loose task in `notes/tasks.md`.
+  work); 6.6, the TUI, is a loose task in `notes/tasks.md`. Committed 808f22a; phase 7's
+  notes 97fc8ef and the backend 2e4ec1b (ADR-0014's "reset" for a port with no forward
+  corrected to the refusal byte the code answers). Not pushed.
+- `sandhi key new <file>` and `sandhi key id <file|->`. agenix-rekey's `edit -i` wants a
+  regular file, but `edit` runs `$EDITOR <cleartext file>`, so `EDITOR="sandhi key new"`
+  puts the key straight into the secret; tried on a throwaway secret in the scratchpad
+  (encrypted, then deleted): it printed the id and wrote the `.age`.
+- The home module's `backends.<name>.iroh` (`keyFile`, `relay`, `peers`), one kind per
+  backend asserted; `checks.module` renders one and the daemon reads it.
+- `nixosModules.sandhi-relay` and `packages.iroh-relay` (1.7.0 from crates.io; nixpkgs has
+  0.98). Decided without asking: two TLS modes (Let's Encrypt, or plain HTTP behind a
+  proxy such as ghost001's Cloudflare tunnel), since ghost001 opens no TCP ports today;
+  the allowlist of member ids; its metrics server off. The rendered config started the
+  relay on rogue, and a malformed id stops it at start. Built for aarch64-linux.
