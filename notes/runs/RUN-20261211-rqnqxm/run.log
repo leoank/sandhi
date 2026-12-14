@@ -9,7 +9,7 @@ copying path '/nix/store/4lx7m369lp1y5xn0y2lnbhlxqrdd743s-bash-interactive-5.3p2
 copying path '/nix/store/x5b3k5pnynrjijw5bzvqrcbdhi5p81d3-bash-interactive-5.3p20' from 'https://cache.numtide.com'...
 == ghost001: serve
   | id 2951a3443fd1f824ef4f278af3a947b32f0ebfab51cc56fecb74308eddff42d2
-  | online after 3.011084571s; addr EndpointAddr { id: PublicKey(2951a3443fd1f824ef4f278af3a947b32f0ebfab51cc56fecb74308eddff42d2), addrs: {Relay(https://use1-1.relay.n0.iroh.link./), Ip(10.42.101.213:34880), Ip(100.118.38.46:34880), Ip(129.80.54.71:34880), Ip(198.19.0.1:34880)} }
+  | online after 3.011084571s; addr EndpointAddr { id: PublicKey(2951a3443fd1f824ef4f278af3a947b32f0ebfab51cc56fecb74308eddff42d2), addrs: {Relay(https://use1-1.relay.n0.iroh.link./), Ip(10.42.101.213:34880), Ip(100.118.38.46:34880), Ip(<ghost001-public-ip>:34880), Ip(198.19.0.1:34880)} }
 == ghost001: probe
 bound in 9.228541ms (relay only: false)
 connected in 406.159917ms
@@ -23,18 +23,18 @@ connected in 406.159917ms
    2270 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 97.794341ms
    2521 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 96.592912ms
    2773 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 95.913865ms
-   3026 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(129.80.54.71:34880) rtt 99.493702ms
-   3277 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(129.80.54.71:34880) rtt 95.69864ms
+   3026 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(<ghost001-public-ip>:34880) rtt 99.493702ms
+   3277 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(<ghost001-public-ip>:34880) rtt 95.69864ms
 ssh banner in 95.495916ms: "SSH-2.0-OpenSSH_10.6"
 64 MiB: 67108864 bytes taken in 6.74 s, 10.0 MB/s
 max datagram size Some(1414)
 datagrams: 100/100 echoed, median rtt Some(81.708084ms)
-paths now:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 174.294221ms | *ip Ip(129.80.54.71:34880) rtt 81.227921ms
+paths now:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 174.294221ms | *ip Ip(<ghost001-public-ip>:34880) rtt 81.227921ms
 stats: ConnectionStats { udp_tx: UdpStats { datagrams: 49829, bytes: 71889940, ios: 0 }, udp_rx: UdpStats { datagrams: 9563, bytes: 548290, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, CRYPTO: 3, DATA_BLOCKED: 0, DATAGRAM: 100, HANDSHAKE_DONE: 0, IMMEDIATE_ACK: 36, MAX_DATA: 0, MAX_PATH_ID: 3, MAX_STREAM_DATA: 0, MAX_STREAMS_BIDI: 0, MAX_STREAMS_UNI: 0, NEW_CONNECTION_ID: 0, NEW_TOKEN: 0, PATHS_BLOCKED: 0, PATH_ABANDON: 3, PATH_ACK: 876, PATH_STATUS_AVAILABLE: 3, PATH_STATUS_BACKUP: 1, PATH_CHALLENGE: 91, PATH_CIDS_BLOCKED: 0, PATH_NEW_CONNECTION_ID: 55, PATH
   known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
   known addr Ip(100.118.38.46:34880) usage Inactive
-  known addr Ip(129.80.54.71:34880) usage Active
-second connection in 85.408959ms: *ip Ip(129.80.54.71:34880) rtt 81.413401ms
+  known addr Ip(<ghost001-public-ip>:34880) usage Active
+second connection in 85.408959ms: *ip Ip(<ghost001-public-ip>:34880) rtt 81.413401ms
 == ghost001: ssh through a stream (irohprobe dial as ProxyCommand)
 ghost001 over iroh
 == ghost001: probe, relay only

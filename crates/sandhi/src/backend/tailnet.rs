@@ -368,7 +368,7 @@ mod tests {
             "Self": {"DNSName": "sandhi-rogue.t.ts.net.", "TailscaleIPs": ["100.1.1.1"], "Online": false, "Relay": "lhr"},
             "Peer": {
                 "a": {"DNSName": "direct.t.ts.net.", "Online": true, "OS": "linux", "TailscaleIPs": ["100.2.2.2", "fd7a::2"],
-                      "CurAddr": "129.80.54.71:59499", "Relay": "iad", "InEngine": true, "RxBytes": 620, "TxBytes": 780,
+                      "CurAddr": "203.0.113.7:59499", "Relay": "iad", "InEngine": true, "RxBytes": 620, "TxBytes": 780,
                       "LastHandshake": "2026-12-11T16:45:40.861269Z"},
                 "b": {"DNSName": "relayed.t.ts.net.", "Online": true, "CurAddr": "", "Relay": "lhr", "InEngine": true,
                       "LastHandshake": "2026-12-11T16:45:41.41024Z"},
@@ -381,7 +381,7 @@ mod tests {
         got.sort_by(|a, b| a.name.cmp(&b.name));
         let names: Vec<&str> = got.iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names, ["direct.t.ts.net", "relayed.t.ts.net", "sandhi-rogue.t.ts.net", "untouched.t.ts.net"]);
-        assert_eq!(got[0].path, PeerPath::Direct { via: "129.80.54.71:59499".into() });
+        assert_eq!(got[0].path, PeerPath::Direct { via: "203.0.113.7:59499".into() });
         assert_eq!((got[0].rx_bytes, got[0].tx_bytes, got[0].os.as_str()), (620, 780, "linux"));
         assert_eq!(got[0].addresses, ["100.2.2.2", "fd7a::2"]);
         assert_eq!(got[1].path, PeerPath::Relay { via: "derp lhr".into() });
@@ -393,8 +393,8 @@ mod tests {
 
     #[test]
     fn a_disco_pings_result_says_the_way_it_went() {
-        let direct = serde_json::json!({"Err": "", "LatencySeconds": 0.082671, "Endpoint": "129.80.54.71:47552", "DERPRegionCode": ""});
-        assert_eq!(probe(&direct), Probe { latency_ms: Some(82.671), path: PeerPath::Direct { via: "129.80.54.71:47552".into() }, error: None });
+        let direct = serde_json::json!({"Err": "", "LatencySeconds": 0.082671, "Endpoint": "203.0.113.7:47552", "DERPRegionCode": ""});
+        assert_eq!(probe(&direct), Probe { latency_ms: Some(82.671), path: PeerPath::Direct { via: "203.0.113.7:47552".into() }, error: None });
         let derp = serde_json::json!({"Err": "", "LatencySeconds": 0.093, "Endpoint": "", "PeerRelay": "", "DERPRegionCode": "iad"});
         assert_eq!(probe(&derp).path, PeerPath::Relay { via: "derp iad".into() });
         let failed = serde_json::json!({"Err": "no matching peer", "LatencySeconds": 0.0});

@@ -1,7 +1,7 @@
 == host
 Fri Dec 11 23:21:37 UTC 2026
 == 64 MiB through ssh over runxi (tailscale)
-ghost001:     active; direct 129.80.54.71:41641, tx 6789500 rx 929516
+ghost001:     active; direct <ghost001-public-ip>:41641, tx 6789500 rx 929516
   4.9 s, 13.8 MB/s
 karkinos:     idle, tx 336512 rx 281860
   5.5 s, 12.3 MB/s

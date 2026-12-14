@@ -37,7 +37,7 @@ connect: SSH-2.0-OpenSSH_10.6
   | saarthi-rogue        leoank   online   -                            0 B    0 B    -
   | saarthi-sm-f936w     leoank   online   -                            0 B    0 B    -
   | saarthi-spirit       leoank   online   -                            0 B    0 B    -
-  | sandhi-ghost001      leoank   online   direct 129.80.54.71:59499    716 B  820 B  198.19.36.186
+  | sandhi-ghost001      leoank   online   direct <ghost001-public-ip>:59499    716 B  820 B  198.19.36.186
   | sandhi-karkinos      leoank   online   direct 128.10.127.250:56794  588 B  780 B  198.19.218.225
   | sandhi-lgspark1      leoank   online   -                            0 B    0 B    198.19.251.23
   | sandhi-lgspark4      leoank   online   -                            0 B    0 B    198.19.56.92
@@ -57,7 +57,7 @@ connect: SSH-2.0-OpenSSH_10.6
   |   addresses  100.80.45.8, fd7a:115c:a1e0::173a:2d09
   |   via TUN    198.19.36.186
   |   os         linux
-  |   path       direct 129.80.54.71:59499
+  |   path       direct <ghost001-public-ip>:59499
   |   traffic    716 B in, 820 B out
   |   handshake  2026-12-11T17:10:57.517233Z
   exit 0
@@ -67,7 +67,7 @@ connect: SSH-2.0-OpenSSH_10.6
   |   addresses  100.80.45.8, fd7a:115c:a1e0::173a:2d09
   |   via TUN    198.19.36.186
   |   os         linux
-  |   path       direct 129.80.54.71:59499
+  |   path       direct <ghost001-public-ip>:59499
   |   traffic    716 B in, 820 B out
   |   handshake  2026-12-11T17:10:57.517233Z
   exit 0
