@@ -4,6 +4,7 @@
 
 #[cfg(test)]
 pub mod fake;
+pub mod iroh;
 pub mod tailnet;
 
 use std::future::Future;

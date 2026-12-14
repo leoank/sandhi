@@ -9,6 +9,11 @@
 //! [backends.leoank.tailnet]
 //! hostname = "rogue"
 //! authkey_file = "/run/agenix/leoankTsAuthKey"
+//!
+//! [backends.mesh.iroh]
+//! key_file = "/run/agenix/sandhiMeshKey"
+//! relay = "https://relay.example.net"
+//! peers = { ghost001 = "2951a344…", rogue = "e58f21f4…" }
 //! ```
 //!
 //! Top level, all optional: `state_dir`, `socket`, `dns`, where the DNS server listens, and
@@ -48,6 +53,21 @@ pub struct BackendConfig {
     pub forwards: Vec<Forward>,
     /// The kind of network, one table per kind; exactly one is set.
     pub tailnet: Option<TailnetConfig>,
+    pub iroh: Option<IrohConfig>,
+}
+
+/// An iroh backend (ADR-0014): sandhi to sandhi, each machine an endpoint known by its id.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IrohConfig {
+    /// This machine's secret key: 32 bytes, raw or as 64 hex characters (an agenix secret).
+    pub key_file: PathBuf,
+    /// The relay every member is homed on, and finds the others through.
+    pub relay: String,
+    /// The roster: each member's name and endpoint id (hex). Only these may call; this
+    /// machine's own entry, when listed, is itself.
+    #[serde(default)]
+    pub peers: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -107,13 +127,16 @@ impl std::fmt::Display for Protocol {
 #[derive(Debug, Clone)]
 pub enum Kind {
     Tailnet(TailnetConfig),
+    Iroh(IrohConfig),
 }
 
 impl BackendConfig {
     pub fn kind(&self) -> Result<Kind> {
-        match &self.tailnet {
-            Some(t) => Ok(Kind::Tailnet(t.clone())),
-            None => bail!("no kind of network given: add a [tailnet] table"),
+        match (&self.tailnet, &self.iroh) {
+            (Some(t), None) => Ok(Kind::Tailnet(t.clone())),
+            (None, Some(i)) => Ok(Kind::Iroh(i.clone())),
+            (Some(_), Some(_)) => bail!("more than one kind of network: keep one of [tailnet] and [iroh]"),
+            (None, None) => bail!("no kind of network given: add a [tailnet] or [iroh] table"),
         }
     }
 }
@@ -269,6 +292,24 @@ mod tests {
             [backends.b.tailnet]
         "#);
         assert!(e.contains("b.internal is owned by both"), "{e}");
+    }
+
+    #[test]
+    fn an_iroh_backend_names_its_key_relay_and_roster_and_one_kind_only() {
+        let c = Config::parse(
+            r#"
+            [backends.mesh.iroh]
+            key_file = "/run/agenix/k"
+            relay = "https://relay.example.net"
+            peers = { ghost001 = "aa", rogue = "bb" }
+        "#,
+        )
+        .unwrap();
+        let Kind::Iroh(i) = c.backends["mesh"].kind().unwrap() else { panic!("not iroh") };
+        assert_eq!(i.key_file, PathBuf::from("/run/agenix/k"));
+        assert_eq!(i.peers.keys().collect::<Vec<_>>(), ["ghost001", "rogue"]);
+        let e = err("[backends.a.tailnet]\n[backends.a.iroh]\nkey_file = \"k\"\nrelay = \"r\"");
+        assert!(e.contains("more than one kind"), "{e}");
     }
 
     #[test]

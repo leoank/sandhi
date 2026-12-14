@@ -19,6 +19,7 @@ use tokio::net::{TcpStream, UdpSocket, UnixListener, UnixStream};
 use tokio::sync::{mpsc, watch};
 
 use crate::addresses::Addresses;
+use crate::backend::iroh::{IrohBackend, Options as IrohOptions};
 use crate::backend::tailnet::{Hung, TailnetBackend};
 use crate::backend::{Backend, BoxDatagrams, BoxIo, Inbound, InboundUdp, PeerInfo, PeerPath, Probe};
 use crate::config::{Config, Forward, Kind, Protocol};
@@ -570,12 +571,31 @@ pub async fn run(config: Config) -> Result<()> {
     let mut daemon = Daemon::new(Router::new(&config), addresses);
     let mut joins = Vec::new();
     for (name, b) in &config.backends {
-        match b.kind()? {
-            Kind::Tailnet(t) => joins.push((daemon.add(name, "tailnet", b.forwards.clone()), t)),
-        }
+        let kind = b.kind()?;
+        let label = match kind {
+            Kind::Tailnet(_) => "tailnet",
+            Kind::Iroh(_) => "iroh",
+        };
+        joins.push((daemon.add(name, label, b.forwards.clone()), kind));
     }
-    for (joiner, t) in joins {
+    for (joiner, kind) in joins {
         let state_dir = state_dir.clone();
+        let t = match kind {
+            Kind::Tailnet(t) => t,
+            Kind::Iroh(i) => {
+                tokio::spawn(async move {
+                    let started = async {
+                        let opts = IrohOptions::from_config(&joiner.name, &i).await?;
+                        IrohBackend::start(opts).await
+                    };
+                    match started.await {
+                        Ok(b) => joiner.ready(Arc::new(b)),
+                        Err(e) => joiner.failed(format!("{e:#}")),
+                    }
+                });
+                continue;
+            }
+        };
         tokio::spawn(async move {
             match TailnetBackend::start(&joiner.name, &t, &state_dir).await {
                 Ok(b) => joiner.ready(Arc::new(b)),

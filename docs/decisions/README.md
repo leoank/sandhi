@@ -18,6 +18,7 @@ and never renumbered. A decision that changes an earlier one supersedes it; both
 | [ADR-0011](ADR-0011-ping-through-the-tun-is-answered-after-a-real-ping-in-process.md) | an ICMP echo through the TUN is answered after a real ping of the peer, tsnet's ping called in process through a function the libtailscale patch adds | proposed |
 | [ADR-0012](ADR-0012-names-of-our-own-under-backend-internal.md) | every backend's peers also have names of sandhi's own, `<peer>.<backend>.internal`, with the same address as their network names | proposed |
 | [ADR-0013](ADR-0013-the-cli-reads-backends-peers-paths-and-front-ends-as-json.md) | the CLI shows backends, peers across backends with paths and traffic, a ping that finds the path, and the front ends with counters, from JSON the control socket answers | proposed |
+| [ADR-0014](ADR-0014-an-iroh-backend-with-a-roster-our-relay-and-no-tailnet-paths.md) | an iroh backend: keys from agenix, a roster of endpoint ids, our own relay, no address lookup, and a path selector that keeps sandhi off tailnet paths | proposed |
 
 Each record:
 

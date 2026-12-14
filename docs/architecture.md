@@ -21,7 +21,11 @@ per file in `decisions/`; this document says how the pieces fit and links them.
 - **Dutavas** (दूतावास, an embassy): the machine's identity on one backend, which dials
   out for it and receives callers on its behalf (ADR-0001). For a tailnet it is a tsnet
   identity; its state (the node key) lives in its own directory and is the only thing
-  that is not rebuildable: losing it costs a new device and a new key.
+  that is not rebuildable: losing it costs a new device and a new key. For an iroh
+  backend (phase 7, ADR-0014) it is an iroh endpoint with the machine's key from agenix,
+  homed on the backend's one relay, with no address lookup; the roster in the config names
+  the members by endpoint id, only they may call, and a path selector keeps its data off
+  tailnet and TUN addresses. Its peers are other sandhi daemons only.
 - **Peer**: a machine on a backend, by name; the list comes from the backend and is
   derived, read again at start, every 15 s and on a name not on it
   ([[EXP-20261129-32esk5]]).

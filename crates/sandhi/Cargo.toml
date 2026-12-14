@@ -5,6 +5,9 @@ edition.workspace = true
 
 [dependencies]
 anyhow = "1.0.104"
+bytes = "1.12.2"
+# ADR-0014: pinned, as the path selector is iroh's unstable API
+iroh = { version = "=1.7.0", features = ["unstable-custom-transports"] }
 libc = "0.2.191"
 hickory-proto = "0.26.4"
 futures = "0.3.34"
