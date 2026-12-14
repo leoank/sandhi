@@ -28,6 +28,12 @@ let
         inherit (b.tailnet) hostname ephemeral;
         authkey_file = b.tailnet.authKeyFile;
       };
+    }
+    // lib.optionalAttrs (b.iroh != null) {
+      iroh = {
+        key_file = b.iroh.keyFile;
+        inherit (b.iroh) relay peers;
+      };
     };
   configFile = toml.generate "sandhi.toml" (
     lib.filterAttrs (_: v: v != null) {
@@ -142,6 +148,44 @@ in
               );
               default = null;
             };
+            iroh = lib.mkOption {
+              description = ''
+                The backend is an iroh network (ADR-0014): sandhi to sandhi by endpoint id,
+                with no control server. Its peers are the roster's names.
+              '';
+              type = lib.types.nullOr (
+                lib.types.submodule {
+                  options = {
+                    keyFile = lib.mkOption {
+                      type = lib.types.str;
+                      example = "/run/agenix/sandhiIrohKey";
+                      description = ''
+                        File holding this machine's secret key (64 hex characters, as
+                        `sandhi key new` writes it). The daemon waits for it to appear. On
+                        Darwin give a fixed path, as for `tailnet.authKeyFile`.
+                      '';
+                    };
+                    relay = lib.mkOption {
+                      type = lib.types.str;
+                      example = "https://relay.example.com/";
+                      description = "The relay every member is homed on: peers find each other through it.";
+                    };
+                    peers = lib.mkOption {
+                      type = lib.types.attrsOf lib.types.str;
+                      default = { };
+                      example = {
+                        rogue = "67c8121f65db9b5feed71e5c9a4b61bb5688e178e363ed685b2f8d7c95bfbd9d";
+                      };
+                      description = ''
+                        The roster: each member's name and endpoint id (`sandhi key id`).
+                        Only these may call; this machine's own entry, if listed, is itself.
+                      '';
+                    };
+                  };
+                }
+              );
+              default = null;
+            };
           };
         }
       );
@@ -214,8 +258,8 @@ in
       {
         assertions =
           lib.mapAttrsToList (name: b: {
-            assertion = b.tailnet != null;
-            message = "services.sandhi.backends.${name}: set the kind of network (tailnet)";
+            assertion = (b.tailnet != null) != (b.iroh != null);
+            message = "services.sandhi.backends.${name}: set one kind of network (tailnet or iroh)";
           }) cfg.backends
           ++ [
             {

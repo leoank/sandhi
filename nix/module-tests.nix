@@ -88,6 +88,19 @@ let
         };
       };
       runxi.tailnet.ephemeral = true;
+      anklab = {
+        forwards = [
+          {
+            port = 22;
+            to = "127.0.0.1:22";
+          }
+        ];
+        iroh = {
+          keyFile = "/run/agenix/sandhiIrohKey";
+          relay = "https://relay.example.com/";
+          peers.ghost001 = "67c8121f65db9b5feed71e5c9a4b61bb5688e178e363ed685b2f8d7c95bfbd9d";
+        };
+      };
     };
   };
 
@@ -158,6 +171,23 @@ let
   noKind = (eval "x86_64-linux" { backends.a.domains = [ ]; }).config.assertions;
   assertionTests.test-a-backend-needs-a-kind = {
     expr = map (x: x.assertion) noKind;
+    expected = [
+      false # the backend
+      true # the tun
+    ];
+  };
+
+  bothKinds = (eval "x86_64-linux" {
+    backends.a = {
+      tailnet = { };
+      iroh = {
+        keyFile = "/k";
+        relay = "https://r/";
+      };
+    };
+  }).config.assertions;
+  assertionTests.test-a-backend-has-one-kind = {
+    expr = map (x: x.assertion) bothKinds;
     expected = [
       false # the backend
       true # the tun
