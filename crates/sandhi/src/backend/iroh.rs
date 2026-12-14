@@ -108,6 +108,31 @@ pub fn parse_key(raw: &[u8]) -> Result<SecretKey> {
     Ok(SecretKey::from_bytes(&bytes))
 }
 
+/// Writes a fresh secret key into `file`, as 64 hex characters, and returns its endpoint
+/// id. `file` must be absent or empty: an existing key is never replaced. Made to be
+/// agenix's editor (`EDITOR="sandhi key new" agenix edit <secret>.age`), which hands it the
+/// empty cleartext file, so the key is never shown.
+pub fn new_key(file: &Path) -> Result<EndpointId> {
+    use std::io::Write;
+    if std::fs::metadata(file).is_ok_and(|m| m.len() > 0) {
+        bail!("{} is not empty: a new key goes only into an empty file", file.display());
+    }
+    let key = SecretKey::generate();
+    let hex: String = key.to_bytes().iter().map(|b| format!("{b:02x}")).collect();
+    let mut open = std::fs::OpenOptions::new();
+    open.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut open, 0o600);
+    let mut f = open.open(file).with_context(|| format!("opening {}", file.display()))?;
+    writeln!(f, "{hex}").with_context(|| format!("writing {}", file.display()))?;
+    Ok(key.public())
+}
+
+/// The endpoint id of the secret key in `raw` (as `key_file` takes it).
+pub fn key_id(raw: &[u8]) -> Result<EndpointId> {
+    Ok(parse_key(raw)?.public())
+}
+
 /// Addresses iroh may find but sandhi never sends data to: tailnets (100.64/10,
 /// `fd7a:115c:a1e0::/48`), which would tunnel through the system's tailscaled, and sandhi's
 /// own TUN range (198.19/16).
@@ -631,5 +656,23 @@ mod tests {
         assert_eq!(parse_key(format!("{hex}\n").as_bytes()).unwrap().public(), k.public());
         assert!(parse_key(b"short").is_err());
         assert!(parse_key(&[b'z'; 64]).is_err());
+    }
+
+    #[test]
+    fn a_new_key_goes_into_an_empty_file_only_and_its_id_reads_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("key");
+        let id = new_key(&file).unwrap();
+        let raw = std::fs::read(&file).unwrap();
+        assert_eq!(raw.len(), 65);
+        assert_eq!(key_id(&raw).unwrap(), id);
+        assert!(new_key(&file).is_err());
+        assert_eq!(std::fs::read(&file).unwrap(), raw, "an existing key is kept");
+        // agenix's cleartext file: there, but empty
+        let empty = dir.path().join("empty");
+        std::fs::write(&empty, b"").unwrap();
+        assert_ne!(new_key(&empty).unwrap(), id);
+        #[cfg(unix)]
+        assert_eq!(std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&file).unwrap().permissions()) & 0o777, 0o600);
     }
 }

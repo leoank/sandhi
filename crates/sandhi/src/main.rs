@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use sandhi::config::{self, Config};
 
@@ -63,6 +63,21 @@ enum Command {
         #[command(flatten)]
         out: Out,
     },
+    /// An iroh backend's secret keys (ADR-0014).
+    Key {
+        #[command(subcommand)]
+        command: KeyCommand,
+    },
+}
+
+#[derive(Subcommand)]
+enum KeyCommand {
+    /// Write a fresh secret key into <file>, which must be absent or empty, and print its
+    /// endpoint id, never the key. As agenix's editor, so the key goes straight into the
+    /// secret: `EDITOR="sandhi key new" agenix edit <secret>.age`.
+    New { file: PathBuf },
+    /// Print the endpoint id of the secret key in <file> (`-`: standard input).
+    Id { file: PathBuf },
 }
 
 #[derive(clap::Args)]
@@ -107,6 +122,22 @@ async fn cli() -> Result<()> {
                 .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(if quiet { "warn" } else { "info" })),
         )
         .init();
+    if let Command::Key { command } = &cli.command {
+        let id = match command {
+            KeyCommand::New { file } => sandhi::backend::iroh::new_key(file)?,
+            KeyCommand::Id { file } if file.as_os_str() == "-" => {
+                let mut raw = Vec::new();
+                std::io::Read::read_to_end(&mut std::io::stdin(), &mut raw)?;
+                sandhi::backend::iroh::key_id(&raw)?
+            }
+            KeyCommand::Id { file } => {
+                let raw = std::fs::read(file).with_context(|| format!("reading {}", file.display()))?;
+                sandhi::backend::iroh::key_id(&raw).with_context(|| format!("the key in {}", file.display()))?
+            }
+        };
+        println!("{id}");
+        return Ok(());
+    }
     let config = Config::load(&cli.config.unwrap_or_else(config::default_path))?;
     match cli.command {
         Command::Up => sandhi::daemon::run(config).await,
@@ -145,5 +176,6 @@ async fn cli() -> Result<()> {
             }
             Ok(())
         }
+        Command::Key { .. } => unreachable!("answered above"),
     }
 }

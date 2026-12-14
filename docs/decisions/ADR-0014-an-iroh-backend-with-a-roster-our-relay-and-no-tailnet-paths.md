@@ -51,6 +51,10 @@ tailnet paths open but never carry data.
 - **The CLI.** A peer is online while a connection to it is open; its path is the selected
   path (direct with its address, or relay with its URL), its traffic the connection's
   bytes; `sandhi ping` is the echo stream, which also opens the connection.
+- **Keys.** `sandhi key new <file>` writes a fresh key into an empty file and prints only
+  its id; given as agenix's editor (`EDITOR="sandhi key new" agenix edit <secret>.age`) the
+  key goes from sandhi into the encrypted secret without being shown or left on disk.
+  `sandhi key id <file|->` prints a key's id, for the roster.
 - **The relay.** `iroh-relay` on ghost001, from neusis, at a name of our own; until it
   runs, n0's relay can stand in (slow for bulk).
 
