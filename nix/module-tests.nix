@@ -332,10 +332,7 @@ let
           bindsLow = c.systemd.services.sandhi-relay.serviceConfig.AmbientCapabilities;
         };
       expected = {
-        tcp = [
-          80
-          443
-        ];
+        tcp = [ 443 ];
         udp = [ 7842 ];
         failing = [ ];
         bindsLow = [ "CAP_NET_BIND_SERVICE" ];

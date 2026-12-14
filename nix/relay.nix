@@ -2,9 +2,10 @@
 # the iroh version sandhi is built with, homing the members and carrying their traffic
 # until they go direct, for the members' endpoint ids only.
 #
-# Two ways to serve it: TLS of its own (`tls = "letsencrypt"`: ports 80 and 443, and UDP
-# 7842 for QUIC address discovery, which helps members find their public addresses), or
-# plain HTTP on `httpBind` behind a proxy that terminates TLS for `url` (`tls = "none"`).
+# Two ways to serve it: TLS of its own (`tls = "letsencrypt"`: TCP 443, where Let's Encrypt
+# checks the name by TLS-ALPN and the members connect, and UDP 7842 for QUIC address
+# discovery, which helps members find their public addresses), or plain HTTP on `httpBind`
+# behind a proxy that terminates TLS for `url` (`tls = "none"`).
 #
 # `self` is this flake, for the default package.
 self:
@@ -65,9 +66,10 @@ in
       ];
       default = "letsencrypt";
       description = ''
-        `letsencrypt`: the relay gets a certificate for the URL's host and serves HTTPS on
-        443, HTTP on `httpBind` (port 80, needed for the certificate) and QUIC address
-        discovery on UDP 7842. `none`: plain HTTP on `httpBind` only, for a proxy in front
+        `letsencrypt`: the relay gets a certificate for the URL's host (Let's Encrypt's
+        TLS-ALPN challenge, on 443) and serves HTTPS on 443 and QUIC address discovery on
+        UDP 7842; its HTTP server on `httpBind` only answers captive-portal checks and
+        need not be public. `none`: plain HTTP on `httpBind` only, for a proxy in front
         that terminates TLS for the URL.
       '';
     };
@@ -97,7 +99,7 @@ in
     openFirewall = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Open the relay's ports: TCP 80 and 443 and UDP 7842 with TLS, else `httpBind`'s.";
+      description = "Open the relay's ports: TCP 443 and UDP 7842 with TLS, else `httpBind`'s.";
     };
   };
 
@@ -116,10 +118,7 @@ in
     networking.firewall = lib.mkIf cfg.openFirewall (
       if cfg.tls == "letsencrypt" then
         {
-          allowedTCPPorts = [
-            80
-            443
-          ];
+          allowedTCPPorts = [ 443 ];
           allowedUDPPorts = [ quicPort ];
         }
       else

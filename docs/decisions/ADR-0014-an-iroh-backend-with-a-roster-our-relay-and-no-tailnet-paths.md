@@ -59,7 +59,8 @@ tailnet paths open but never carry data.
   runs, n0's relay can stand in (slow for bulk). The flake builds `iroh-relay` at the iroh
   version in `Cargo.lock` (nixpkgs has 0.98), and `nixosModules.sandhi-relay` runs it with
   an allowlist of the members' ids, either with a Let's Encrypt certificate of its own
-  (TCP 80 and 443, UDP 7842 for QUIC address discovery) or as plain HTTP behind a proxy
+  (TCP 443, where Let's Encrypt's TLS-ALPN challenge also comes, and UDP 7842 for QUIC
+  address discovery) or as plain HTTP behind a proxy
   that terminates TLS.
 
 ## Consequences
