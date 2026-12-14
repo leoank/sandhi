@@ -36,6 +36,7 @@ items with the rest.
 - [ ] [[PHS-20261211-fb9hbg]] Phase 4: names of our own
 - [ ] [[PHS-20261211-j1bdja]] Phase 5: L7 UX related features
 - [x] [[PHS-20261211-j1bdwn]] Phase 6: the sandhi CLI, and later a TUI
+- [ ] [[PHS-20261211-rneebv]] Phase 7: iroh
 
 ## Open questions
 - How does neusis hand out auth keys for machines × tailnets without the hand-run rotation
@@ -96,3 +97,5 @@ rejects a bare link here. Newest last.
 - [[EXP-20261211-fa152n]] macOS routes `leoank.internal` (and a bare `leoank`) to 127.0.0.1 and a port like a ts.net domain; getaddrinfo, dscacheutil, ssh, curl and mosh all got the answer
 - [[EXP-20261211-gns3e4]] a dutavas's LocalAPI ping answers for online peers by disco, TSMP and ICMP (tsnet peers too) with the real round trip, and never returns for an offline one
 - [[EXP-20261211-jcg5xs]] What does a dutavas know about each peer's path and traffic: are CurAddr, Relay, PeerRelay, RxBytes, TxBytes and LastHandshake filled in by tsnet and kept current, and what does a disco ping say about the path?
+- [[EXP-20261211-rnzq5h]] can an iroh endpoint in sandhi carry a TCP flow to a peer's port and UDP datagrams, dialled by endpoint id alone, and what does it say about each peer's path
+- [[EXP-20261211-t6xd7g]] with one fixed relay and no address lookup, and a path selector that refuses tailnet and sandhi-TUN addresses, does iroh still go direct, and never through a tailnet

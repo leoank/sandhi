@@ -1,0 +1,13 @@
+[package]
+name = "irohprobe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# EXP-20261211-rnzq5h: not a workspace member; its own lock.
+[workspace]
+
+[dependencies]
+iroh = "=1.7.0"
+tokio = { version = "1", features = ["full"] }
+anyhow = "1"

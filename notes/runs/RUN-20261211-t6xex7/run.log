@@ -1,0 +1,181 @@
+== host
+Fri Dec 11 23:53:29 UTC 2026
+== build here
+== karkinos: build
+== karkinos: serve --no-lookup --relay --selector
+  | id bb0a3b915863dc3283faddcb6988ae160577dbaa7cbcc6df3a15ce2a6166d94c
+  | online after 3.066358573s (Opts { relay_only: false, filter: false, no_lookup: true, selector: true, relay: Some(RelayUrl("https://use1-1.relay.n0.iroh.link./")) }); addr EndpointAddr { id: Public
+  | relay https://use1-1.relay.n0.iroh.link./
+== karkinos: probe --no-lookup --relay --selector (1)
+bound in 7.383666ms (Opts { relay_only: false, filter: false, no_lookup: true, selector: true, relay: Some(RelayUrl("https://use1-1.relay.n0.iroh.link./")) })
+connected in 397.892083ms
+      0 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 394.950875ms
+    251 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 276.761216ms
+    502 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 237.307848ms |  ip Ip(100.117.220.62:51985) rtt 129.698963ms
+   1006 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 237.307848ms |  ip Ip(100.117.220.62:51985) rtt 126.861915ms
+   1510 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 237.307848ms |  ip Ip(100.117.220.62:51985) rtt 124.372837ms
+   1761 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 237.307848ms |  ip Ip(100.117.220.62:51985) rtt 120.357746ms
+   2265 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 237.307848ms |  ip Ip(100.117.220.62:51985) rtt 117.302904ms
+   2517 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 237.307848ms |  ip Ip(100.117.220.62:51985) rtt 114.990441ms
+   2769 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 221.619945ms |  ip Ip(100.117.220.62:51985) rtt 115.032831ms
+   3021 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 221.619945ms | *ip Ip(128.10.127.250:51985) rtt 129.291552ms
+   3272 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 221.619945ms | *ip Ip(128.10.127.250:51985) rtt 117.814122ms
+ssh banner in 112.83675ms: "SSH-2.0-OpenSSH_10.6"
+  during:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 221.619945ms | *ip Ip(128.10.127.250:51985) rtt 104.231874ms
+64 MiB: 67108864 bytes taken in 7.65 s, 8.8 MB/s
+  path Relay(https://use1-1.relay.n0.iroh.link./): PathStats { rtt: 206.91916ms, udp_tx: UdpStats { datagrams: 148, bytes: 36745, ios: 0 }, udp_rx: UdpStats { datagrams: 90, bytes: 43970, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_CL
+  path Ip(128.10.127.250:51985): PathStats { rtt: 103.992973ms, udp_tx: UdpStats { datagrams: 53272, bytes: 77061413, ios: 0 }, udp_rx: UdpStats { datagrams: 5878, bytes: 248834, ios: 0 }, frame_tx: FrameStats { ACK: 0, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, C
+max datagram size Some(1414)
+datagrams: 100/100 echoed, median rtt Some(101.9025ms)
+paths now:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 188.545707ms | *ip Ip(128.10.127.250:51985) rtt 101.599609ms
+  known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
+  known addr Ip(100.117.220.62:51985) usage Inactive
+  known addr Ip(128.10.127.250:51985) usage Active
+second connection in 106.2525ms: *ip Ip(128.10.127.250:51985) rtt 102.181057ms
+== karkinos: probe --no-lookup --relay --selector (2)
+bound in 5.130667ms (Opts { relay_only: false, filter: false, no_lookup: true, selector: true, relay: Some(RelayUrl("https://use1-1.relay.n0.iroh.link./")) })
+connected in 372.855625ms
+      0 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 371.714709ms
+    251 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 246.174651ms
+    502 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 212.255155ms |  ip Ip(100.117.220.62:51985) rtt 125.477104ms
+   1006 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 212.255155ms |  ip Ip(100.117.220.62:51985) rtt 119.63085ms
+   1259 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 212.255155ms |  ip Ip(100.117.220.62:51985) rtt 115.277376ms
+   1764 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 212.255155ms |  ip Ip(100.117.220.62:51985) rtt 111.610424ms
+   2016 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 212.255155ms |  ip Ip(100.117.220.62:51985) rtt 108.890001ms
+   2267 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 212.255155ms |  ip Ip(100.117.220.62:51985) rtt 107.316257ms
+   2519 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 212.255155ms |  ip Ip(100.117.220.62:51985) rtt 105.631897ms
+   2770 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 198.54875ms |  ip Ip(100.117.220.62:51985) rtt 104.91731ms
+   3023 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 198.54875ms | *ip Ip(128.10.127.250:51985) rtt 123.021275ms
+   3274 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 198.54875ms | *ip Ip(128.10.127.250:51985) rtt 116.177503ms
+   3527 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 198.54875ms | *ip Ip(128.10.127.250:51985) rtt 114.376648ms
+ssh banner in 112.004083ms: "SSH-2.0-OpenSSH_10.6"
+  during:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 198.54875ms | *ip Ip(128.10.127.250:51985) rtt 102.170295ms
+64 MiB: 67108864 bytes taken in 7.21 s, 9.3 MB/s
+  path Relay(https://use1-1.relay.n0.iroh.link./): PathStats { rtt: 198.54875ms, udp_tx: UdpStats { datagrams: 149, bytes: 36782, ios: 0 }, udp_rx: UdpStats { datagrams: 97, bytes: 43157, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_CL
+  path Ip(128.10.127.250:51985): PathStats { rtt: 102.838759ms, udp_tx: UdpStats { datagrams: 57774, bytes: 70303680, ios: 0 }, udp_rx: UdpStats { datagrams: 5912, bytes: 246912, ios: 0 }, frame_tx: FrameStats { ACK: 0, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, C
+max datagram size Some(1162)
+datagrams: 100/100 echoed, median rtt Some(101.965458ms)
+paths now:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 176.280174ms | *ip Ip(128.10.127.250:51985) rtt 101.645686ms
+  known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
+  known addr Ip(128.10.127.250:51985) usage Active
+  known addr Ip(100.117.220.62:51985) usage Inactive
+second connection in 104.779458ms: *ip Ip(128.10.127.250:51985) rtt 103.321917ms
+== karkinos: serve --no-lookup --relay (control, iroh's own selector)
+  | id 9a2cd2a5e84e85ea04a97d81196a85c892e3315b15d82797d13c3bfb7b45e4c6
+  | online after 3.066984482s (Opts { relay_only: false, filter: false, no_lookup: true, selector: false, relay: Some(RelayUrl("https://use1-1.relay.n0.iroh.link./")) }); addr EndpointAddr { id: Publi
+  | relay https://use1-1.relay.n0.iroh.link./
+== karkinos: probe --no-lookup --relay (control)
+bound in 4.91ms (Opts { relay_only: false, filter: false, no_lookup: true, selector: false, relay: Some(RelayUrl("https://use1-1.relay.n0.iroh.link./")) })
+connected in 372.658375ms
+      0 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 371.112667ms
+    251 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 263.054602ms
+    503 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 225.363086ms | *ip Ip(100.117.220.62:58151) rtt 123.463676ms
+   1007 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 225.363086ms | *ip Ip(100.117.220.62:58151) rtt 118.510627ms
+   1512 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 225.363086ms | *ip Ip(100.117.220.62:58151) rtt 114.992675ms
+   1763 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 225.363086ms | *ip Ip(100.117.220.62:58151) rtt 112.47415ms
+   2267 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 225.363086ms | *ip Ip(100.117.220.62:58151) rtt 110.329612ms
+   2519 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 225.363086ms | *ip Ip(100.117.220.62:58151) rtt 108.722303ms
+   2771 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 225.363086ms | *ip Ip(100.117.220.62:58151) rtt 107.491822ms
+   3023 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 225.363086ms | *ip Ip(100.117.220.62:58151) rtt 106.878021ms
+   3274 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 225.363086ms | *ip Ip(100.117.220.62:58151) rtt 105.416848ms
+ssh banner in 115.040833ms: "SSH-2.0-OpenSSH_10.6"
+  during:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 225.363086ms | *ip Ip(128.10.127.250:58151) rtt 107.618843ms
+64 MiB: 67108864 bytes taken in 8.07 s, 8.3 MB/s
+  path Relay(https://use1-1.relay.n0.iroh.link./): PathStats { rtt: 225.363086ms, udp_tx: UdpStats { datagrams: 116, bytes: 35266, ios: 0 }, udp_rx: UdpStats { datagrams: 69, bytes: 41905, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_C
+  path Ip(128.10.127.250:58151): PathStats { rtt: 104.710442ms, udp_tx: UdpStats { datagrams: 47181, bytes: 58283794, ios: 0 }, udp_rx: UdpStats { datagrams: 7963, bytes: 339163, ios: 0 }, frame_tx: FrameStats { ACK: 0, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, C
+max datagram size Some(1162)
+datagrams: 100/100 echoed, median rtt Some(102.230375ms)
+paths now:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 197.403868ms | *ip Ip(128.10.127.250:58151) rtt 101.988528ms
+  known addr Ip(100.117.220.62:58151) usage Inactive
+  known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
+  known addr Ip(128.10.127.250:58151) usage Active
+second connection in 105.820208ms: *ip Ip(128.10.127.250:58151) rtt 102.896162ms
+== ghost001: build
+== ghost001: serve --no-lookup --relay --selector
+  | id 1050977c890ea92efbaa3eb72e8448e40b5863631e058bd243492a7429871879
+  | online after 3.012075118s (Opts { relay_only: false, filter: false, no_lookup: true, selector: true, relay: Some(RelayUrl("https://use1-1.relay.n0.iroh.link./")) }); addr EndpointAddr { id: Public
+  | relay https://use1-1.relay.n0.iroh.link./
+== ghost001: probe --no-lookup --relay --selector (1)
+bound in 22.572583ms (Opts { relay_only: false, filter: false, no_lookup: true, selector: true, relay: Some(RelayUrl("https://use1-1.relay.n0.iroh.link./")) })
+connected in 376.668ms
+      0 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 370.815917ms
+    250 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 230.891304ms
+    501 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 197.176316ms |  ip Ip(100.118.38.46:42687) rtt 111.266448ms
+    752 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 197.176316ms |  ip Ip(100.118.38.46:42687) rtt 108.414428ms
+   1256 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 197.176316ms |  ip Ip(100.118.38.46:42687) rtt 103.694177ms
+   1508 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 197.176316ms |  ip Ip(100.118.38.46:42687) rtt 100.138401ms
+   1760 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 197.176316ms |  ip Ip(100.118.38.46:42687) rtt 98.426401ms
+   2263 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 197.176316ms |  ip Ip(100.118.38.46:42687) rtt 96.19294ms
+   2514 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 197.176316ms |  ip Ip(100.118.38.46:42687) rtt 94.039655ms
+   2765 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 182.956396ms |  ip Ip(100.118.38.46:42687) rtt 98.362068ms
+   3016 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 182.956396ms | *ip Ip(129.80.54.71:42687) rtt 100.060577ms
+   3268 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 182.956396ms | *ip Ip(129.80.54.71:42687) rtt 94.549936ms
+ssh banner in 91.989958ms: "SSH-2.0-OpenSSH_10.6"
+  during:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 182.956396ms | *ip Ip(129.80.54.71:42687) rtt 82.907991ms
+64 MiB: 67108864 bytes taken in 6.44 s, 10.4 MB/s
+  path Relay(https://use1-1.relay.n0.iroh.link./): PathStats { rtt: 182.956396ms, udp_tx: UdpStats { datagrams: 148, bytes: 36745, ios: 0 }, udp_rx: UdpStats { datagrams: 94, bytes: 43021, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_C
+  path Ip(129.80.54.71:42687): PathStats { rtt: 82.267663ms, udp_tx: UdpStats { datagrams: 58137, bytes: 70416508, ios: 0 }, udp_rx: UdpStats { datagrams: 12384, bytes: 523998, ios: 0 }, frame_tx: FrameStats { ACK: 0, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, CRY
+max datagram size Some(1162)
+datagrams: 100/100 echoed, median rtt Some(81.754708ms)
+paths now:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 170.389575ms | *ip Ip(129.80.54.71:42687) rtt 81.594743ms
+  known addr Ip(129.80.54.71:42687) usage Active
+  known addr Ip(100.118.38.46:42687) usage Inactive
+  known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
+second connection in 84.381667ms: *ip Ip(129.80.54.71:42687) rtt 82.194084ms
+== ghost001: probe --no-lookup --relay --selector (2)
+bound in 4.69625ms (Opts { relay_only: false, filter: false, no_lookup: true, selector: true, relay: Some(RelayUrl("https://use1-1.relay.n0.iroh.link./")) })
+connected in 377.633334ms
+      0 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 376.534167ms
+    251 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 265.667504ms
+    503 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 224.27105ms |  ip Ip(100.118.38.46:42687) rtt 110.347469ms
+    754 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 224.27105ms |  ip Ip(100.118.38.46:42687) rtt 107.646926ms
+   1257 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 224.27105ms |  ip Ip(100.118.38.46:42687) rtt 103.279028ms
+   1509 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 224.27105ms |  ip Ip(100.118.38.46:42687) rtt 101.546941ms
+   2013 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 224.27105ms |  ip Ip(100.118.38.46:42687) rtt 98.476325ms
+   2263 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 224.27105ms |  ip Ip(100.118.38.46:42687) rtt 96.176723ms
+   2515 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 224.27105ms |  ip Ip(100.118.38.46:42687) rtt 94.549773ms
+   2766 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 207.511668ms |  ip Ip(100.118.38.46:42687) rtt 94.07002ms
+   3019 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 207.511668ms | *ip Ip(129.80.54.71:42687) rtt 99.66469ms
+   3269 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 207.511668ms | *ip Ip(129.80.54.71:42687) rtt 93.930386ms
+ssh banner in 90.273584ms: "SSH-2.0-OpenSSH_10.6"
+  during:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 207.511668ms | *ip Ip(129.80.54.71:42687) rtt 82.654912ms
+64 MiB: 67108864 bytes taken in 7.10 s, 9.5 MB/s
+  path Relay(https://use1-1.relay.n0.iroh.link./): PathStats { rtt: 192.493808ms, udp_tx: UdpStats { datagrams: 145, bytes: 36629, ios: 0 }, udp_rx: UdpStats { datagrams: 94, bytes: 41862, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_C
+  path Ip(129.80.54.71:42687): PathStats { rtt: 81.579563ms, udp_tx: UdpStats { datagrams: 51281, bytes: 74264638, ios: 0 }, udp_rx: UdpStats { datagrams: 8989, bytes: 386512, ios: 0 }, frame_tx: FrameStats { ACK: 0, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, CRYP
+max datagram size Some(1414)
+datagrams: 100/100 echoed, median rtt Some(80.844458ms)
+paths now:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 179.522847ms | *ip Ip(129.80.54.71:42687) rtt 80.820922ms
+  known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
+  known addr Ip(100.118.38.46:42687) usage Inactive
+  known addr Ip(129.80.54.71:42687) usage Active
+second connection in 83.351125ms: *ip Ip(129.80.54.71:42687) rtt 82.099417ms
+== ghost001: serve --no-lookup --relay (control, iroh's own selector)
+  | id 35d85c49c0c50f0d12ba4150b8de9c1b59128ef9b3ce7dcf29e26f272d9f7f32
+  | online after 3.014431995s (Opts { relay_only: false, filter: false, no_lookup: true, selector: false, relay: Some(RelayUrl("https://use1-1.relay.n0.iroh.link./")) }); addr EndpointAddr { id: Publi
+  | relay https://use1-1.relay.n0.iroh.link./
+== ghost001: probe --no-lookup --relay (control)
+bound in 6.006875ms (Opts { relay_only: false, filter: false, no_lookup: true, selector: false, relay: Some(RelayUrl("https://use1-1.relay.n0.iroh.link./")) })
+connected in 379.503625ms
+      0 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 377.9135ms
+    251 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 246.115667ms
+    503 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 209.340773ms | *ip Ip(100.118.38.46:38356) rtt 117.996036ms
+   1007 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 209.340773ms | *ip Ip(100.118.38.46:38356) rtt 115.115682ms
+   1511 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 209.340773ms | *ip Ip(100.118.38.46:38356) rtt 111.744351ms
+   1763 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 209.340773ms | *ip Ip(100.118.38.46:38356) rtt 108.80864ms
+   2267 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 209.340773ms | *ip Ip(100.118.38.46:38356) rtt 104.009764ms
+   2519 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 209.340773ms | *ip Ip(100.118.38.46:38356) rtt 100.318764ms
+   2771 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 209.340773ms | *ip Ip(100.118.38.46:38356) rtt 99.000741ms
+   3023 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 209.340773ms | *ip Ip(129.80.54.71:38356) rtt 104.577576ms
+   3274 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 209.340773ms | *ip Ip(129.80.54.71:38356) rtt 99.051716ms
+ssh banner in 96.749958ms: "SSH-2.0-OpenSSH_10.6"
+  during:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 209.340773ms | *ip Ip(129.80.54.71:38356) rtt 88.642283ms
+64 MiB: 67108864 bytes taken in 6.52 s, 10.3 MB/s
+  path Relay(https://use1-1.relay.n0.iroh.link./): PathStats { rtt: 209.340773ms, udp_tx: UdpStats { datagrams: 114, bytes: 35258, ios: 0 }, udp_rx: UdpStats { datagrams: 69, bytes: 41910, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_C
+  path Ip(129.80.54.71:38356): PathStats { rtt: 88.626244ms, udp_tx: UdpStats { datagrams: 58036, bytes: 70428974, ios: 0 }, udp_rx: UdpStats { datagrams: 10855, bytes: 462233, ios: 0 }, frame_tx: FrameStats { ACK: 0, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, CRY
+max datagram size Some(1162)
+datagrams: 100/100 echoed, median rtt Some(88.178167ms)
+paths now:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 180.021007ms | *ip Ip(129.80.54.71:38356) rtt 90.003063ms
+  known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
+  known addr Ip(100.118.38.46:38356) usage Inactive
+  known addr Ip(129.80.54.71:38356) usage Active
+second connection in 92.106458ms: *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 90.435917ms

@@ -1,0 +1,44 @@
+---
+id: PHS-20261211-rneebv
+type: phase
+schema_version: 1
+title: "Phase 7: iroh"
+project: PRJ-0001
+status: planned           # planned | active | done | abandoned
+since: null               # the commit it started at: yajna phase start
+until: null               # the commit it finished at: yajna phase done
+created: 2026-12-11
+author: agent:claude
+tags: [iroh]
+review: pending
+---
+
+## Goal
+A second kind of backend beside tailnets: iroh, sandhi to sandhi with no control server.
+Each machine's sandhi is an iroh endpoint, dialled by its endpoint id, and everything that
+works on a tailnet backend works on an iroh one: `connect`, the forwards, the DNS and the
+TUN, `.internal` names, ping, and the CLI's peers with path and traffic. The rayfish notes
+([[rayfish]], 2026-11-27) are the prior art.
+
+## Progress
+One item per piece of work, ticked when it lands; add items as the plan grows and keep the
+done ones. The project page's *Progress* lists this phase on one line.
+- [x] 7.1 What iroh 1.7.0 does for a backend: TCP flows as streams with a port header,
+  UDP as datagrams, dialled by id alone, the path and traffic it reports, and whether it
+  picks tailnet addresses ([[EXP-20261211-rnzq5h]], concluded as a draft 2026-12-11: all
+  of it works; iroh uses tailnet paths unless refused, and n0's relay gives 0.1 MB/s)
+- [x] 7.2 The design, with the owner (2026-12-11): a path selector refuses tailnet paths,
+  our own relay on ghost001, keys as agenix secrets with a roster of ids, no address
+  lookup; checked in [[EXP-20261211-t6xd7g]]; ADR-0014
+- [x] 7.3 The backend: `dial` and inbound forwards over streams (`backend/iroh.rs`; tests
+  between real endpoints on loopback, 2026-12-12)
+- [x] 7.4 UDP over datagrams, flows apart by id
+- [x] 7.5 Peers, path, traffic, ping and probe for the CLI (not yet seen live: 7.7)
+- [ ] 7.6 Nix: the home module's options, and neusis's roster and keys
+- [ ] 7.8 Our relay: `iroh-relay` on ghost001, from neusis
+- [ ] 7.7 Live: rogue with ghost001 and karkinos, then the fleet
+
+## Notes
+Made on 2026-12-11 by the owner's word: "let's start a new phase called iroh. And start
+building an iroh backend" ([[AGS-20261211-rned8h]]). The items after 7.1 are a first plan,
+to be settled in 7.2.

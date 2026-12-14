@@ -1,0 +1,122 @@
+== host
+Fri Dec 11 22:31:33 UTC 2026
+arm64
+== build here
+== ghost001: build
+aarch64
+  /nix/store/4lx7m369lp1y5xn0y2lnbhlxqrdd743s-bash-interactive-5.3p20-man
+copying path '/nix/store/4lx7m369lp1y5xn0y2lnbhlxqrdd743s-bash-interactive-5.3p20-man' from 'https://cache.numtide.com'...
+copying path '/nix/store/x5b3k5pnynrjijw5bzvqrcbdhi5p81d3-bash-interactive-5.3p20' from 'https://cache.numtide.com'...
+== ghost001: serve
+  | id 2951a3443fd1f824ef4f278af3a947b32f0ebfab51cc56fecb74308eddff42d2
+  | online after 3.011084571s; addr EndpointAddr { id: PublicKey(2951a3443fd1f824ef4f278af3a947b32f0ebfab51cc56fecb74308eddff42d2), addrs: {Relay(https://use1-1.relay.n0.iroh.link./), Ip(10.42.101.213:34880), Ip(100.118.38.46:34880), Ip(129.80.54.71:34880), Ip(198.19.0.1:34880)} }
+== ghost001: probe
+bound in 9.228541ms (relay only: false)
+connected in 406.159917ms
+      0 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 344.663583ms
+    250 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 239.355848ms
+    502 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 110.774097ms
+   1008 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 108.030043ms
+   1260 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 103.492912ms
+   1764 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 102.033808ms
+   2016 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 100.613691ms
+   2270 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 97.794341ms
+   2521 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 96.592912ms
+   2773 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(100.118.38.46:34880) rtt 95.913865ms
+   3026 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(129.80.54.71:34880) rtt 99.493702ms
+   3277 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 202.594195ms | *ip Ip(129.80.54.71:34880) rtt 95.69864ms
+ssh banner in 95.495916ms: "SSH-2.0-OpenSSH_10.6"
+64 MiB: 67108864 bytes taken in 6.74 s, 10.0 MB/s
+max datagram size Some(1414)
+datagrams: 100/100 echoed, median rtt Some(81.708084ms)
+paths now:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 174.294221ms | *ip Ip(129.80.54.71:34880) rtt 81.227921ms
+stats: ConnectionStats { udp_tx: UdpStats { datagrams: 49829, bytes: 71889940, ios: 0 }, udp_rx: UdpStats { datagrams: 9563, bytes: 548290, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, CRYPTO: 3, DATA_BLOCKED: 0, DATAGRAM: 100, HANDSHAKE_DONE: 0, IMMEDIATE_ACK: 36, MAX_DATA: 0, MAX_PATH_ID: 3, MAX_STREAM_DATA: 0, MAX_STREAMS_BIDI: 0, MAX_STREAMS_UNI: 0, NEW_CONNECTION_ID: 0, NEW_TOKEN: 0, PATHS_BLOCKED: 0, PATH_ABANDON: 3, PATH_ACK: 876, PATH_STATUS_AVAILABLE: 3, PATH_STATUS_BACKUP: 1, PATH_CHALLENGE: 91, PATH_CIDS_BLOCKED: 0, PATH_NEW_CONNECTION_ID: 55, PATH
+  known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
+  known addr Ip(100.118.38.46:34880) usage Inactive
+  known addr Ip(129.80.54.71:34880) usage Active
+second connection in 85.408959ms: *ip Ip(129.80.54.71:34880) rtt 81.413401ms
+== ghost001: ssh through a stream (irohprobe dial as ProxyCommand)
+ghost001 over iroh
+== ghost001: probe, relay only
+bound in 5.459167ms (relay only: true)
+connected in 368.150458ms
+      0 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 347.299959ms
+    253 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 244.481109ms
+    505 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 207.006277ms
+   5552 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 191.672784ms
+ssh banner in 95.958959ms: "SSH-2.0-OpenSSH_10.6"
+64 MiB: 67108864 bytes taken in 539.16 s, 0.1 MB/s
+max datagram size Some(1414)
+datagrams: 100/100 echoed, median rtt Some(83.5735ms)
+paths now: *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 83.76008ms
+stats: ConnectionStats { udp_tx: UdpStats { datagrams: 49899, bytes: 72248393, ios: 0 }, udp_rx: UdpStats { datagrams: 6442, bytes: 350070, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, CRYPTO: 3, DATA_BLOCKED: 0, DATAGRAM: 100, HANDSHAKE_DONE: 0, IMMEDIATE_ACK: 6, MAX_DATA: 0, MAX_PATH_ID: 0, MAX_STREAM_DATA: 0, MAX_STREAMS_BIDI: 0, MAX_STREAMS_UNI: 0, NEW_CONNECTION_ID: 0, NEW_TOKEN: 0, PATHS_BLOCKED: 0, PATH_ABANDON: 0, PATH_ACK: 828, PATH_STATUS_AVAILABLE: 1, PATH_STATUS_BACKUP: 0, PATH_CHALLENGE: 0, PATH_CIDS_BLOCKED: 0, PATH_NEW_CONNECTION_ID: 40, PATH_R
+  known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
+second connection in 85.354292ms: *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 84.107209ms
+== ghost001: what serve saw
+  | connection from 887eac39dc9180f97dd30ea59aaa6b2bfa3e9796113e6722aaa083bed540d97c
+  | connection from 887eac39dc9180f97dd30ea59aaa6b2bfa3e9796113e6722aaa083bed540d97c closed: Some(ApplicationClosed(ApplicationClose { error_code: 0, reason: b"done" }))
+  | connection from 887eac39dc9180f97dd30ea59aaa6b2bfa3e9796113e6722aaa083bed540d97c
+  | connection from 887eac39dc9180f97dd30ea59aaa6b2bfa3e9796113e6722aaa083bed540d97c closed: Some(ApplicationClosed(ApplicationClose { error_code: 0, reason: b"done" }))
+  | connection from 155bd3b51bbac67aa268c540b6b4ffc03e0bf46088a23d77c4ac5a44eec2436f
+  | connection from bc82788a83591214374e0c7918bdb8bd3fbc3a19b8f72055f272f77dfe7f5e7b
+  | connection from 155bd3b51bbac67aa268c540b6b4ffc03e0bf46088a23d77c4ac5a44eec2436f closed: Some(TimedOut)
+  | connection from bc82788a83591214374e0c7918bdb8bd3fbc3a19b8f72055f272f77dfe7f5e7b closed: Some(ApplicationClosed(ApplicationClose { error_code: 0, reason: b"done" }))
+  | connection from bc82788a83591214374e0c7918bdb8bd3fbc3a19b8f72055f272f77dfe7f5e7b
+  | connection from bc82788a83591214374e0c7918bdb8bd3fbc3a19b8f72055f272f77dfe7f5e7b closed: Some(ApplicationClosed(ApplicationClose { error_code: 0, reason: b"done" }))
+== karkinos: build
+x86_64
+this path will be fetched (0.0 KiB download, 107.4 KiB unpacked):
+  /nix/store/fvmqqdaz8fsccyvjfma0s76aivfpm9sq-bash-interactive-5.3p20-man
+copying path '/nix/store/fvmqqdaz8fsccyvjfma0s76aivfpm9sq-bash-interactive-5.3p20-man' from 'https://cache.numtide.com'...
+== karkinos: serve
+  | id 98646d4426f1671d1ce088ee2979fd52dbed261042f1f5dae4f3d5efd78bc011
+  | online after 3.067520873s; addr EndpointAddr { id: PublicKey(98646d4426f1671d1ce088ee2979fd52dbed261042f1f5dae4f3d5efd78bc011), addrs: {Relay(https://use1-1.relay.n0.iroh.link./), Ip(10.168.1.194:34832), Ip(10.184.68.138:34832), Ip(100.117.220.62:34832), Ip(128.10.127.250:34832)} }
+== karkinos: probe
+bound in 5.564833ms (relay only: false)
+connected in 418.260709ms
+      0 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 353.68425ms
+    252 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 252.390417ms
+    504 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 217.389416ms | *ip Ip(100.117.220.62:34832) rtt 125.259594ms
+   1010 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 217.389416ms | *ip Ip(100.117.220.62:34832) rtt 119.899605ms
+   1513 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 217.389416ms | *ip Ip(100.117.220.62:34832) rtt 117.69631ms
+   1765 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 217.389416ms | *ip Ip(100.117.220.62:34832) rtt 114.147818ms
+   2269 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 217.389416ms | *ip Ip(100.117.220.62:34832) rtt 112.664304ms
+   2521 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 217.389416ms | *ip Ip(100.117.220.62:34832) rtt 110.368539ms
+   2773 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 217.389416ms | *ip Ip(100.117.220.62:34832) rtt 109.706956ms
+   3026 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 217.389416ms | *ip Ip(128.10.127.250:34832) rtt 128.013203ms
+   3279 ms   relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 217.389416ms | *ip Ip(128.10.127.250:34832) rtt 117.648135ms
+ssh banner in 113.6995ms: "SSH-2.0-OpenSSH_10.6"
+64 MiB: 67108864 bytes taken in 566.61 s, 0.1 MB/s
+max datagram size Some(1414)
+datagrams: 98/100 echoed, median rtt Some(102.057541ms)
+paths now:  relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 106.709723ms | *ip Ip(128.10.127.250:34832) rtt 101.737443ms
+stats: ConnectionStats { udp_tx: UdpStats { datagrams: 48966, bytes: 70226844, ios: 0 }, udp_rx: UdpStats { datagrams: 27018, bytes: 1343638, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, CRYPTO: 3, DATA_BLOCKED: 0, DATAGRAM: 100, HANDSHAKE_DONE: 0, IMMEDIATE_ACK: 81, MAX_DATA: 0, MAX_PATH_ID: 21, MAX_STREAM_DATA: 0, MAX_STREAMS_BIDI: 0, MAX_STREAMS_UNI: 0, NEW_CONNECTION_ID: 0, NEW_TOKEN: 0, PATHS_BLOCKED: 0, PATH_ABANDON: 22, PATH_ACK: 2909, PATH_STATUS_AVAILABLE: 3, PATH_STATUS_BACKUP: 1, PATH_CHALLENGE: 353, PATH_CIDS_BLOCKED: 0, PATH_NEW_CONNECTION_ID: 14
+  known addr Ip(128.10.127.250:34832) usage Active
+  known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
+  known addr Ip(100.117.220.62:34832) usage Inactive
+second connection in 104.938292ms: *ip Ip(128.10.127.250:34832) rtt 102.984625ms
+== karkinos: ssh through a stream (irohprobe dial as ProxyCommand)
+GPFDA-11A over iroh
+== karkinos: probe, relay only
+bound in 6.00875ms (relay only: true)
+connected in 377.736417ms
+      0 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 363.005625ms
+    252 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 279.039025ms
+    506 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 222.520116ms
+   5558 ms  *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 207.665992ms
+ssh banner in 109.874208ms: "SSH-2.0-OpenSSH_10.6"
+64 MiB: 67108864 bytes taken in 538.62 s, 0.1 MB/s
+max datagram size Some(1414)
+datagrams: 100/100 echoed, median rtt Some(102.298375ms)
+paths now: *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 101.579972ms
+stats: ConnectionStats { udp_tx: UdpStats { datagrams: 52044, bytes: 75360764, ios: 0 }, udp_rx: UdpStats { datagrams: 6932, bytes: 380395, ios: 0 }, frame_tx: FrameStats { ACK: 2, ACK_FREQUENCY: 0, CONNECTION_CLOSE: 0, CRYPTO: 3, DATA_BLOCKED: 0, DATAGRAM: 100, HANDSHAKE_DONE: 0, IMMEDIATE_ACK: 4, MAX_DATA: 0, MAX_PATH_ID: 0, MAX_STREAM_DATA: 0, MAX_STREAMS_BIDI: 0, MAX_STREAMS_UNI: 0, NEW_CONNECTION_ID: 0, NEW_TOKEN: 0, PATHS_BLOCKED: 0, PATH_ABANDON: 0, PATH_ACK: 855, PATH_STATUS_AVAILABLE: 1, PATH_STATUS_BACKUP: 0, PATH_CHALLENGE: 0, PATH_CIDS_BLOCKED: 0, PATH_NEW_CONNECTION_ID: 40, PATH_R
+  known addr Relay(https://use1-1.relay.n0.iroh.link./) usage Active
+second connection in 102.678541ms: *relay Relay(https://use1-1.relay.n0.iroh.link./) rtt 101.83725ms
+== karkinos: what serve saw
+  | connection from 3a0dde71be2454df8fd4276402caf2f4eac6a3f7dc6bc2904dcd7d56ba45b3f9
+  | connection from 3a0dde71be2454df8fd4276402caf2f4eac6a3f7dc6bc2904dcd7d56ba45b3f9 closed: Some(ApplicationClosed(ApplicationClose { error_code: 0, reason: b"done" }))
+  | connection from 3a0dde71be2454df8fd4276402caf2f4eac6a3f7dc6bc2904dcd7d56ba45b3f9
+  | connection from 3a0dde71be2454df8fd4276402caf2f4eac6a3f7dc6bc2904dcd7d56ba45b3f9 closed: Some(ApplicationClosed(ApplicationClose { error_code: 0, reason: b"done" }))
+  | connection from 651b24942f4a91ad01ca24babc9f800675b90880e069d70dad71db2ebc8e9ddc
+  | connection from d34bb1a2492bc877856c916846acb2d8e3fbf970d9eef98fb215444af9c2a3c6
+  | connection from 651b24942f4a91ad01ca24babc9f800675b90880e069d70dad71db2ebc8e9ddc closed: Some(TimedOut)
