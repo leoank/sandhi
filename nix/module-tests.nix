@@ -299,6 +299,76 @@ let
     };
   };
 
+  # The relay module as NixOS evaluates it.
+  relay =
+    extra:
+    (import "${nixpkgs}/nixos/lib/eval-config.nix" {
+      system = "x86_64-linux";
+      modules = [
+        self.nixosModules.sandhi-relay
+        {
+          services.sandhi-relay = {
+            enable = true;
+            url = "https://relay.example.com/";
+            contact = "ops@example.com";
+            openFirewall = true;
+          };
+          boot.isContainer = true;
+          system.stateVersion = "26.05";
+        }
+        extra
+      ];
+    }).config;
+  relayTests = {
+    test-relay-letsencrypt-opens-https-and-quic = {
+      expr =
+        let
+          c = relay { };
+        in
+        {
+          tcp = c.networking.firewall.allowedTCPPorts;
+          udp = c.networking.firewall.allowedUDPPorts;
+          failing = failing c;
+          bindsLow = c.systemd.services.sandhi-relay.serviceConfig.AmbientCapabilities;
+        };
+      expected = {
+        tcp = [
+          80
+          443
+        ];
+        udp = [ 7842 ];
+        failing = [ ];
+        bindsLow = [ "CAP_NET_BIND_SERVICE" ];
+      };
+    };
+    test-relay-behind-a-proxy-opens-its-http-port-only = {
+      expr =
+        let
+          c = relay {
+            services.sandhi-relay = {
+              tls = "none";
+              contact = lib.mkForce null;
+              httpBind = "127.0.0.1:3340";
+            };
+          };
+        in
+        {
+          tcp = c.networking.firewall.allowedTCPPorts;
+          udp = c.networking.firewall.allowedUDPPorts;
+          failing = failing c;
+        };
+      expected = {
+        tcp = [ 3340 ];
+        udp = [ ];
+        failing = [ ];
+      };
+    };
+    test-relay-letsencrypt-needs-a-contact = {
+      expr = failing (relay { services.sandhi-relay.contact = lib.mkForce null; });
+      expected = [ "services.sandhi-relay: Let's Encrypt needs a contact email" ];
+    };
+  };
+
   # The darwin module against a stub of nix-darwin's launchd.daemons.
   darwin =
     (lib.evalModules {
@@ -348,7 +418,7 @@ let
     };
   };
 
-  failures = lib.runTests (tests // assertionTests // nixosTests // darwinTests);
+  failures = lib.runTests (tests // assertionTests // nixosTests // relayTests // darwinTests);
   host = eval pkgs.stdenv.hostPlatform.system full;
 in
 if failures != [ ] then

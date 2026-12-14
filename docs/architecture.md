@@ -86,6 +86,10 @@ flowchart LR
   under `networking.sandhi`: what the TUN front end needs from root, `sandhi0` with its
   route, rule and resolved DNS domains on Linux, the root helper's launchd daemon on darwin
   (ADR-0010).
+- `nixosModules.sandhi-relay` (`nix/relay.nix`), `services.sandhi-relay`: an iroh relay
+  for the iroh backends, `iroh-relay` built by the flake at the iroh version in
+  `Cargo.lock`, serving only the members' ids, with a Let's Encrypt certificate of its own
+  or plain HTTP behind a proxy (ADR-0014).
 
 How the TUN's range is routed, how to look at it and how neusis sets it up:
 [routing.md](routing.md).
@@ -96,8 +100,9 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
   `ac7ed43` built by the flake as a static archive (ADR-0002), patched: its netmap cache
   off, UDP on datagram socketpairs, and `TsnetPing` added (ADR-0011).
 - Nix flake: the dev shell, `checks.workspace` (cargo build and test), `checks.module` (the
-  home-manager, NixOS and darwin modules, ADR-0006, ADR-0010), `checks.notebook`;
-  `homeModules.sandhi`, `nixosModules.sandhi`, `darwinModules.sandhi`.
+  home-manager, NixOS, relay and darwin modules, ADR-0006, ADR-0010), `checks.notebook`;
+  `homeModules.sandhi`, `nixosModules.sandhi`, `nixosModules.sandhi-relay`,
+  `darwinModules.sandhi`; `packages.iroh-relay`.
 
 ## Phases
 - Phase 0: the tailnet crate and the design. Check: `nix flake check`.

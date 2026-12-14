@@ -26,6 +26,11 @@
         _file = ./nix/nixos.nix;
         imports = [ ./nix/nixos.nix ];
       };
+      # An iroh relay for the iroh backends (ADR-0014), at the iroh version sandhi uses.
+      flake.nixosModules.sandhi-relay = {
+        _file = ./nix/relay.nix;
+        imports = [ (import ./nix/relay.nix inputs.self) ];
+      };
       flake.darwinModules.sandhi = {
         _file = ./nix/darwin.nix;
         imports = [ (import ./nix/darwin.nix inputs.self) ];
@@ -108,6 +113,21 @@
               doCheck = false;
               meta.mainProgram = "sandhi-helper";
               meta.platforms = lib.platforms.darwin;
+            };
+            # iroh's relay server, at the version in Cargo.lock: the relay protocol is
+            # iroh's, so the two move together (nixpkgs has 0.98).
+            iroh-relay = pkgs.rustPlatform.buildRustPackage rec {
+              pname = "iroh-relay";
+              version = "1.7.0";
+              src = pkgs.fetchCrate {
+                inherit pname version;
+                hash = "sha256-mqXLSG0EzJpHkMqY4dF78VUIkV+gF53z518+tbGGOxs=";
+              };
+              cargoHash = "sha256-sZLtJ1cbURtgtsLKZQnUX6HibevRj+05ttFJpTMVuAo=";
+              buildFeatures = [ "server" ];
+              cargoBuildFlags = [ "--bin" "iroh-relay" ];
+              doCheck = false;
+              meta.mainProgram = "iroh-relay";
             };
             default = sandhi;
           };

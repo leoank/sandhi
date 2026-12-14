@@ -56,7 +56,11 @@ tailnet paths open but never carry data.
   key goes from sandhi into the encrypted secret without being shown or left on disk.
   `sandhi key id <file|->` prints a key's id, for the roster.
 - **The relay.** `iroh-relay` on ghost001, from neusis, at a name of our own; until it
-  runs, n0's relay can stand in (slow for bulk).
+  runs, n0's relay can stand in (slow for bulk). The flake builds `iroh-relay` at the iroh
+  version in `Cargo.lock` (nixpkgs has 0.98), and `nixosModules.sandhi-relay` runs it with
+  an allowlist of the members' ids, either with a Let's Encrypt certificate of its own
+  (TCP 80 and 443, UDP 7842 for QUIC address discovery) or as plain HTTP behind a proxy
+  that terminates TLS.
 
 ## Consequences
 - A machine joins an iroh backend with its key secret and a roster entry, and no account
