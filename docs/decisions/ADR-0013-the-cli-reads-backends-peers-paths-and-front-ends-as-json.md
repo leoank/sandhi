@@ -25,6 +25,16 @@ for every front end.
   `sandhi peers [--backend <b>]` (across backends by default), `sandhi peer <name>`,
   `sandhi ping <name> [-c <n>]`, `sandhi frontends`. Each prints a table or lines for a
   person, or with `--json` the daemon's JSON as it came.
+- How it reads (2026-12-15, the owner: "not properly readable"): one look for every
+  command. Tables under a bold header, columns two spaces apart, numbers right-aligned,
+  backends' groups apart by a blank line; detail blocks with a heading line and aligned
+  labels; nothing printed for what is not there (no `-`, no `0 B`, no empty field);
+  forwards as port ranges; an iroh identity shortened where it is secondary; `~` for the
+  home directory; counters by readable names, totals with what is open now, then bytes.
+  Problems and failures are warnings and errors after the table, wrapped to the terminal.
+  `ping` prints a header, a line per probe and a summary with round trips and when it went
+  direct. Colour (state green, yellow or red; secondary text dim) only on a terminal and
+  never with `NO_COLOR` or `TERM=dumb`; `--json` is untouched.
 - The control socket keeps one request line (ADR-0005): `connect <host> <port>` splices as
   before; `status`, `backends`, `peers`, `peer <name>`, `frontends` are answered by one
   JSON document on one line, `{"error": "<why>"}` on failure; `ping <name> <count>` by a

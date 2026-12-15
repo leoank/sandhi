@@ -143,7 +143,7 @@ impl Daemon {
         self.backends.insert(name.to_string(), Entry { kind, forwards: forwards.clone(), state: rx });
         let report = self.frontends.get("forwards");
         if !forwards.is_empty() {
-            report.set(frontend::State::Running, "inbound, per backend: see `sandhi backends`");
+            report.set(frontend::State::Running, "inbound to this machine (`sandhi backends` lists them)");
         }
         Joiner { name: name.to_string(), forwards, tx, report }
     }

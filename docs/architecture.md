@@ -56,7 +56,8 @@ flowchart LR
   front ends. One per user on shared machines (ADR-0001).
 - `sandhi connect <host> <port>` speaks to the daemon over a unix socket and splices
   stdio, for ssh's `ProxyCommand` and `git` over ssh (phase 1).
-- The other commands ask the daemon over the same socket and print its JSON as tables, or
+- The other commands ask the daemon over the same socket and print its JSON as tables
+  (`show.rs`: one look for all, colour only on a terminal and never with `NO_COLOR`), or
   as it came with `--json` (phase 6, ADR-0013): `sandhi status` (a line per backend and
   front end), `backends`, `peers [--backend b]` (every machine across backends with its
   status, path, traffic and TUN address), `peer <name>`, `ping <name>` (disco probes until

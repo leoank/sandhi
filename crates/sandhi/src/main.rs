@@ -4,6 +4,7 @@ use std::time::Duration;
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use sandhi::config::{self, Config};
+use sandhi::show::{Paint, PingTally};
 
 /// One machine on several networks at once.
 #[derive(Parser)]
@@ -88,12 +89,12 @@ struct Out {
 }
 
 /// Asks the daemon `line` and prints its answer, as JSON or through `show`.
-async fn print(socket: &std::path::Path, line: &str, out: Out, show: fn(&serde_json::Value) -> String) -> Result<()> {
+async fn print(socket: &std::path::Path, line: &str, out: Out, show: fn(&serde_json::Value, Paint) -> String) -> Result<()> {
     let v = sandhi::client::request(socket, line).await?;
     if out.json {
         println!("{v}");
     } else {
-        print!("{}", show(&v));
+        print!("{}", show(&v, Paint::stdout()));
     }
     Ok(())
 }
@@ -160,11 +161,16 @@ async fn cli() -> Result<()> {
         Command::Frontends { out } => print(&config.socket(), "frontends", out, sandhi::show::frontends).await,
         Command::Ping { name, count, out } => {
             let mut answered = false;
+            let paint = Paint::stdout();
+            let mut tally = PingTally::default();
+            if !out.json {
+                println!("{}", sandhi::show::ping_head(&name, paint));
+            }
             sandhi::client::ping(&config.socket(), &name, count, |v| {
                 if out.json {
                     println!("{v}");
                 } else {
-                    println!("{}", sandhi::show::ping_line(v));
+                    println!("{}", sandhi::show::ping_line(v, &mut tally, paint));
                 }
                 if v["done"] == true {
                     answered = v["answered"].as_u64().unwrap_or(0) > 0;
