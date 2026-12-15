@@ -4,9 +4,9 @@ type: phase
 schema_version: 1
 title: "Phase 4: names of our own"
 project: PRJ-0001
-status: active            # planned | active | done | abandoned
+status: done
 since: 970274bcf6f45170c91c8a040bfeaef5328473d8       # the commit it started at: yajna phase start
-until: null               # the commit it finished at: yajna phase done
+until: 1164443d94dd89a97065b26be24935aff5eddac0
 created: 2026-12-11
 author: agent:claude
 tags: []
@@ -52,3 +52,8 @@ Planned on 2026-12-11 after the question whether sandhi shadows leoank's MagicDN
 2026-12-11: 4.4, certificates of our own, moved to phase 5 as 5.1, by the owner's word
 ([[AGS-20261211-j1bcqy]]). Started at `970274b`, the commit that planned it (set by hand,
 as the work began before `yajna phase start`).
+
+2026-12-15: closed by the owner's word ([[AGS-20261214-e3e1yr]]), every item done; certificates
+of our own are phase 5's 5.1. It ends at `1164443`, the fix to 4.2's names on a backend with
+no domains (runxi on rogue), after 4.3's `4935475`. Phase 3's 3.4, noted open above, was done
+in `18ea931`.

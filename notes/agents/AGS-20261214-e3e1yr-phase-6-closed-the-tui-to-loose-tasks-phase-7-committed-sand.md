@@ -8,7 +8,7 @@ harness: claude-code
 session_id: 7331c2dd-e734-4411-a648-31837e8a8ebf
 host: rogue
 started: 2026-12-14T12:50+00:00
-finished: 2026-12-15T00:10+00:00
+finished: 2026-12-15T08:30+00:00
 created_entities: [EXP-20261214-ta810f, RUN-20261214-tabwrc]
 edited_entities: [PHS-20261211-j1bdwn, PHS-20261211-rneebv, AGS-20261211-rned8h]
 outcome: done             # done | failed | aborted | pending
