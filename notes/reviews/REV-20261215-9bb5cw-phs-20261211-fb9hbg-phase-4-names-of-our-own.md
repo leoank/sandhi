@@ -10,7 +10,7 @@ target:
 base: 970274bcf6f45170c91c8a040bfeaef5328473d8
 head: 1164443d94dd89a97065b26be24935aff5eddac0
 paths: []
-about: []             # the pages it is about: experiments, runs, a project
+about: [PHS-20261211-fb9hbg, EXP-20261211-fa152n, RUN-20261211-hdvw4g]
 status: open              # open | changes_requested | approved | merged | closed
 created: 2026-12-15
 author: agent:claude
