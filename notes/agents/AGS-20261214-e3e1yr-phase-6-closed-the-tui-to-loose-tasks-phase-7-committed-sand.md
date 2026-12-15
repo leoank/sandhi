@@ -8,8 +8,8 @@ harness: claude-code
 session_id: 7331c2dd-e734-4411-a648-31837e8a8ebf
 host: rogue
 started: 2026-12-14T12:50+00:00
-finished: 2026-12-14T13:14+00:00
-created_entities: []
+finished: 2026-12-15T00:10+00:00
+created_entities: [EXP-20261214-ta810f, RUN-20261214-tabwrc]
 edited_entities: [PHS-20261211-j1bdwn, PHS-20261211-rneebv, AGS-20261211-rned8h]
 outcome: done             # done | failed | aborted | pending
 created: 2026-12-14
@@ -38,3 +38,10 @@ for an iroh relay.
   proxy such as ghost001's Cloudflare tunnel), since ghost001 opens no TCP ports today;
   the allowlist of member ids; its metrics server off. The rendered config started the
   relay on rogue, and a malformed id stops it at start. Built for aarch64-linux.
+- The owner made the keys and read their ids through `agenix view | sandhi key id -`;
+  neusis wired anklab-iroh and the relay (`a9054e0`..`b4b47d3`), the owner rekeyed and applied
+  (`283fb71`..`f7b558f`, pushed to main and every testing branch with the owner's go-ahead,
+  another session's yajna commit with them by the owner's choice). The owner asked to keep
+  ghost001's public address out of the codebase: a sensitive Terraform variable for the
+  record, redactions in both repos (`3c00c27`, `30feb6b`), history left alone by their word.
+- 7.7 live ([[EXP-20261214-ta810f]], [[RUN-20261214-tabwrc]]): positive as a draft.

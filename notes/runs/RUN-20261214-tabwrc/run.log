@@ -1,0 +1,46 @@
+== host
+Tue Dec 15 00:08:11 UTC 2026
+rogue
+== each member's backend
+anklab-iroh (iroh) ready 0e76836163af7826a7100587213d8acb41a4e45279ff2aa8ddc41a1e672b79e1 via https://sandhi-iroh.leoank.me/ 2 peers (2 online)
+anklab-iroh (iroh) ready 16b6160bc364a847b0db832d82606fd2fb42facc6d95944d81d441385d56746b via https://sandhi-iroh.leoank.me/ 2 peers (2 online)
+anklab-iroh (iroh) ready 86e01eed1ea4a72d2d1279f92c2b2393c237d55a306576fe1550ce62eff5b263 via https://sandhi-iroh.leoank.me/ 2 peers (2 online)
+== sandhi ping, rogue -> ghost001, karkinos
+pong from ghost001 via direct <public-ip>:50961 in 86.2 ms
+ghost001: direct
+pong from karkinos via direct <public-ip>:56159 in 117.1 ms
+karkinos: direct
+== sandhi ping, ghost001 -> karkinos
+pong from karkinos via direct <public-ip>:56159 in 17.3 ms
+karkinos: direct
+== rogue's peers on anklab-iroh
+PEER      BACKEND      STATUS  PATH                         RX        TX        ADDRESS
+rogue     anklab-iroh  self    -                            0 B       0 B       -
+ghost001  anklab-iroh  online  direct <public-ip>:50961    56.7 KiB  62.7 KiB  198.19.51.73
+karkinos  anklab-iroh  online  direct <public-ip>:56159  59.1 KiB  63.2 KiB  198.19.213.87
+== ssh by name over anklab-iroh
+ghost001 over anklab-iroh
+GPFDA-11A over anklab-iroh
+== 64 MiB, anklab-iroh then leoank
+  ghost001.anklab-iroh               67108864 bytes in 7.33 s = 9.2 MB/s
+  sandhi-ghost001.leoank             67108864 bytes in 18.63 s = 3.6 MB/s
+  karkinos.anklab-iroh               67108864 bytes in 9.66 s = 6.9 MB/s
+  sandhi-karkinos.leoank             67108864 bytes in 32.27 s = 2.1 MB/s
+== rogue's peers after the transfers
+PEER      BACKEND      STATUS  PATH                         RX        TX         ADDRESS
+rogue     anklab-iroh  self    -                            0 B       0 B        -
+ghost001  anklab-iroh  online  direct <public-ip>:50961    65.7 MiB  495.2 KiB  198.19.51.73
+karkinos  anklab-iroh  online  direct <public-ip>:56159  65.7 MiB  484.0 KiB  198.19.213.87
+== the TUN's names on rogue
+-- ghost001.anklab-iroh.internal
+ip_address: 198.19.51.73
+3 packets transmitted, 3 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 86.526/157.083/297.669/99.410 ms
+ghost001 over the TUN
+-- karkinos.anklab-iroh.internal
+ip_address: 198.19.213.87
+3 packets transmitted, 3 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 116.975/117.343/117.540/0.261 ms
+GPFDA-11A over the TUN
+== the relay
+https://sandhi-iroh.leoank.me/ 200 verify=0

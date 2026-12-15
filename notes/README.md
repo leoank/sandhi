@@ -99,3 +99,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261211-jcg5xs]] What does a dutavas know about each peer's path and traffic: are CurAddr, Relay, PeerRelay, RxBytes, TxBytes and LastHandshake filled in by tsnet and kept current, and what does a disco ping say about the path?
 - [[EXP-20261211-rnzq5h]] can an iroh endpoint in sandhi carry a TCP flow to a peer's port and UDP datagrams, dialled by endpoint id alone, and what does it say about each peer's path
 - [[EXP-20261211-t6xd7g]] with one fixed relay and no address lookup, and a path selector that refuses tailnet and sandhi-TUN addresses, does iroh still go direct, and never through a tailnet
+- [[EXP-20261214-ta810f]] Live, between rogue, ghost001 and karkinos: does anklab-iroh connect each pair through our relay, go direct and never through a tailnet, carry ssh by name and the TUN's names, and how fast against leoank
