@@ -1,0 +1,40 @@
+[package]
+name = "embedcost"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# EXP-20261216-dj0xab: what each of sandhi's pieces costs an embedder. Not a workspace
+# member; its own lock. Each feature pulls in one piece's crates at sandhi's versions.
+[workspace]
+
+[features]
+iroh = ["dep:iroh"]
+tailnet = ["dep:sandhi-tailnet"]
+tun = ["dep:netstack-smoltcp", "dep:tun-rs"]
+dns = ["dep:hickory-proto"]
+control = ["dep:serde_json"]
+config = ["dep:toml"]
+cli = ["dep:clap", "dep:tracing-subscriber"]
+
+[dependencies]
+# the core
+anyhow = "1.0.104"
+bytes = "1.12.2"
+futures = "0.3.34"
+serde = { version = "1.0.229", features = ["derive"] }
+tokio = { version = "1.53.3", features = ["macros", "rt-multi-thread", "net", "sync", "time", "io-util"] }
+tracing = "0.1.44"
+# the pieces
+iroh = { version = "=1.7.0", features = ["unstable-custom-transports"], optional = true }
+sandhi-tailnet = { path = "../../../../crates/tailnet", optional = true }
+netstack-smoltcp = { version = "=0.2.5", optional = true }
+tun-rs = { version = "=2.8.18", features = ["async"], optional = true }
+hickory-proto = { version = "0.26.4", optional = true }
+serde_json = { version = "1.0.154", optional = true }
+toml = { version = "1.1.8", optional = true }
+clap = { version = "4.6.7", features = ["derive"], optional = true }
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"], optional = true }
+
+[profile.release]
+strip = true

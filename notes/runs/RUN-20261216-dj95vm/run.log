@@ -1,0 +1,42 @@
+== host
+Wed Dec 16 12:24:37 UTC 2026
+rogue
+Darwin arm64
+rustc 1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball)
+af75461
+== Q1: each piece on the core, then all (crates in the build graph, clean release build, stripped binary)
+  core         30 crates     5.9 s      721792 bytes    0.7 MB
+  iroh        257 crates    35.4 s    11950240 bytes   12.0 MB
+  tailnet      35 crates     8.9 s    21034704 bytes   21.0 MB
+  tun          73 crates     7.8 s     1118656 bytes    1.1 MB
+  dns          73 crates     9.8 s     1130240 bytes    1.1 MB
+  control      33 crates     6.4 s      824176 bytes    0.8 MB
+  config       36 crates     6.3 s      927200 bytes    0.9 MB
+  cli          56 crates     6.7 s     1844096 bytes    1.8 MB
+  all         315 crates    36.9 s    34096592 bytes   34.1 MB
+  libtailscale.a (the flake's Go build, linked by tailnet): 26813136 bytes
+== Q2: the system daemon's leoank before
+BACKEND      KIND     STATE  ONLINE  IDENTITY
+leoank       tailnet  ready   24/31  100.91.65.59
+== Q2: twonodes
+2026/12/16 12:26:44 tsnet running state path /tmp/nix-shell.Wq4cMX/twonodes-95641/b/tailscaled.state
+2026/12/16 12:26:44 tsnet running state path /tmp/nix-shell.Wq4cMX/twonodes-95641/a/tailscaled.state
+2026/12/16 12:26:44 tsnet starting with hostname "sandhi-exp8-b", varRoot "/tmp/nix-shell.Wq4cMX/twonodes-95641/b"
+2026/12/16 12:26:44 tsnet starting with hostname "sandhi-exp8-a", varRoot "/tmp/nix-shell.Wq4cMX/twonodes-95641/a"
+2026/12/16 12:26:44 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/16 12:26:44 LocalBackend state is NeedsLogin; running StartLoginInteractive...
+2026/12/16 12:26:44 AuthLoop: state is Starting; done
+2026/12/16 12:26:44 AuthLoop: state is Starting; done
+both up in 0.8 s, state under /tmp/nix-shell.Wq4cMX/twonodes-95641/a and /b
+7. a: 100.116.37.69,fd7a:115c:a1e0::313a:2546
+7. b: 100.83.178.4,fd7a:115c:a1e0::d33a:b205
+8. a -> b: from-a back in 0.08 s
+8. b -> a: from-b back in 0.02 s
+9. a -> sandhi-rogue:22: SSH-2.0-OpenSSH_10.2
+9. b -> sandhi-rogue:22: SSH-2.0-OpenSSH_10.2
+a sees: ["sandhi-exp8-a.tail73031.ts.net", "sandhi-rogue.tail73031.ts.net", "sandhi-exp8-b.tail73031.ts.net"]
+b sees: ["sandhi-exp8-b.tail73031.ts.net", "sandhi-rogue.tail73031.ts.net", "sandhi-exp8-a.tail73031.ts.net"]
+twonodes exit: 0
+== Q2: the system daemon's leoank after
+BACKEND      KIND     STATE  ONLINE  IDENTITY
+leoank       tailnet  ready   24/31  100.91.65.59

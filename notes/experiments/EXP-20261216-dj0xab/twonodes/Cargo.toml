@@ -1,0 +1,14 @@
+[package]
+name = "twonodes"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# EXP-20261216-dj0xab: two tailnet nodes of one network in one process. Not a workspace
+# member; its own lock.
+[workspace]
+
+[dependencies]
+anyhow = "1"
+sandhi = { path = "../../../../crates/sandhi" }
+tokio = { version = "1", features = ["full"] }
