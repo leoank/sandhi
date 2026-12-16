@@ -1,0 +1,35 @@
+== host
+Wed Dec 16 16:39:38 UTC 2026
+rogue
+Darwin arm64
+rustc 1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball)
+fb9248d
+== Q1-Q3 cedarcost (release)
+== 10 machines: 164 entities, 10 policies; entities built in 2.9 ms; policies parsed and validated in 0.73 ms
+  Q1 decide only:          p50 6.54 µs, p99 10.29 µs, max 52.2 µs (n=20000)
+  Q1 build request+decide: p50 18.29 µs, p99 23.62 µs, max 92.8 µs (n=20000)  (11218 of 20000 allowed)
+  Q2 cache hit:            p50 0.04 µs, p99 0.17 µs, max 7.6 µs (n=20000)
+  Q3 decisions, no swaps:  p50 18.08 µs, p99 22.62 µs, max 84.2 µs (n=54003)
+  Q3 decisions, 83 swaps: p50 18.12 µs, p99 23.08 µs, max 74.7 µs (n=53779)
+== 100 machines: 1532 entities, 28 policies; entities built in 14.2 ms; policies parsed and validated in 0.55 ms
+  Q1 decide only:          p50 14.62 µs, p99 19.96 µs, max 51.7 µs (n=20000)
+  Q1 build request+decide: p50 26.25 µs, p99 32.92 µs, max 108.1 µs (n=20000)  (5111 of 20000 allowed)
+  Q2 cache hit:            p50 0.04 µs, p99 0.17 µs, max 4.9 µs (n=20000)
+  Q3 decisions, no swaps:  p50 26.17 µs, p99 32.08 µs, max 85.9 µs (n=37405)
+  Q3 decisions, 82 swaps: p50 26.12 µs, p99 32.46 µs, max 100.1 µs (n=37420)
+== 1000 machines: 15212 entities, 208 policies; entities built in 164.4 ms; policies parsed and validated in 3.25 ms
+  Q1 decide only:          p50 94.71 µs, p99 113.71 µs, max 185.8 µs (n=20000)
+  Q1 build request+decide: p50 106.88 µs, p99 129.50 µs, max 224.5 µs (n=20000)  (4636 of 20000 allowed)
+  Q2 cache hit:            p50 0.04 µs, p99 0.21 µs, max 2.1 µs (n=20000)
+  Q3 decisions, no swaps:  p50 106.54 µs, p99 133.33 µs, max 225.8 µs (n=9253)
+  Q3 decisions, 67 swaps: p50 108.17 µs, p99 158.88 µs, max 345.3 µs (n=9054)
+== Q4 sandhi connect, 10 each (ms from start to sshd's first line)
+  lgspark4.anklab-iroh: SSH-2.0-OpenSSH_9.6p ms: 741.7 66.2 76.8 62.5 68.4 66.9 69.6 66.2 67.1 74.2
+  karkinos.anklab-iroh: SSH-2.0-OpenSSH_10.6 ms: 381.3 226.6 226.2 226.6 230.1 229.3 228.3 228.7 224.9 230.1
+  sandhi-ghost001.leoank: SSH-2.0-OpenSSH_10.6 ms: 386.9 255.1 271.9 257.3 264.3 270.6 263.4 255.8 283.7 258.6
+karkinos anklab-iroh online relay sandhi-iroh.leoank.me 21.5 KiB 34.8 KiB 198.19.213.87
+lgspark4 anklab-iroh online direct 10.91.194.11:55779 17.8 KiB 28.1 KiB
+sandhi-ghost001 leoank online relay derp iad 474.4 KiB 509.9 KiB 198.19.36.186
+== Q5 cedarsize: the core, then with cedar-policy (clean release, stripped)
+  core     30 crates     5.9 s      721696 bytes
+  cedar   128 crates    33.2 s     6853264 bytes

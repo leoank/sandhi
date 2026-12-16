@@ -1,0 +1,13 @@
+[package]
+name = "cedarcost"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# EXP-20261216-j82pqe: a Cedar decision on sandhi's data path. Not a workspace member.
+[workspace]
+
+[dependencies]
+arc-swap = "1"
+cedar-policy = "4.15.0"
+serde_json = "1"

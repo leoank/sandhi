@@ -46,11 +46,14 @@ done ones. The project page's *Progress* lists this phase on one line.
   a lost state; the node key changes every start; names move and clash to `-1`; tags are
   classes the tailnet's admin sets; a caller's lookup 17.4 ms; an iroh machine is its
   endpoint id, proven; no identity spans networks)
-- [ ] 9.2 What Cedar costs on sandhi's data path (an `EXP`): one flow's decision for a
+- [x] 9.2 What Cedar costs on sandhi's data path (an `EXP`): one flow's decision for a
   fleet-sized policy and entity set, with the entities kept live (saarthi: 13.5 µs p50 at
   hub scale, entities per call 35 times that, RUN-20261126-fjh6wk there), with and without
   a decision cache; the time added to `connect`, a TUN flow's first packet and an inbound
   forward against 7.7's numbers; and the crates and bytes cedar-policy adds (8.1's method)
+  ([[EXP-20261216-j82pqe]], concluded positive as a draft 2026-12-16: 18 µs p50 a flow at
+  fleet scale against a 67 ms direct connect, 107 µs at 1000 machines, a cache hit 0.04 µs,
+  swaps do not stall decisions; cedar-policy +98 crates and +6.1 MB)
 - [ ] 9.3 The design, with the owner; an ADR. The security model: the principals (machines
   by their constant identity, sandhi's tags and groups), resources (this machine's ports
   and forwards, peers, backends) and actions (in, out, across); the schema. What lives in
