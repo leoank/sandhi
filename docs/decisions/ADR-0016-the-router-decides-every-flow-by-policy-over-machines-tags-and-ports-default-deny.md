@@ -41,9 +41,10 @@ The owner chose (2026-12-16, [[AGS-20261216-h8y6f0]]), from these alternatives:
   identity no machine lists still has its backend and its network's tags.
 - **The schema.** Actions `in` (principal: the caller's `Identity`; resource: a `Port` of
   this machine, `<backend>/<port>/<protocol>`), `out` (principal: the local `User`;
-  resource: the peer's `Identity`; context: the port and protocol) and `across` (principal:
-  the caller's `Identity`; resource: the target's `Identity` on the other backend; context:
-  both backends and the port). The schema is versioned; a set that does not validate against
+  resource: the peer's `Identity`) and `across` (principal: the caller's `Identity`;
+  resource: the target's `Identity` on the other backend). The flow's backend (for `across`
+  both), port and protocol are in the request's context, so no port needs an entity before
+  it is decided. The schema is versioned; a set that does not validate against
   it strictly is refused whole.
 - **Where flows are decided.** In: when a forward or a `listen` accepts, before a byte
   reaches the local service. Out: in `connect`, `Node::dial` and `dial_udp`, at a TUN flow's
@@ -58,8 +59,8 @@ The owner chose (2026-12-16, [[AGS-20261216-h8y6f0]]), from these alternatives:
   count makes it worth it. Nothing on the data path waits on the network or on a change.
 - **Layers.** The base is the hub's last verified bundle on a node that has a hub, else the
   config file (rendered by neusis). Above it, a local layer in the state directory, set from
-  the CLI and kept across restarts, holds only `forbid` policies and tags: it narrows, never
-  widens. Each layer is validated strictly before it is taken; the combined set is swapped
+  the CLI and kept across restarts, holds only refusals (`forbid`s): it narrows, never
+  widens. Not tags: a tag added locally could bring a machine under a `permit`. Each layer is validated strictly before it is taken; the combined set is swapped
   in atomically.
 - **sandhi-hub.** The hub authors machines, tags, groups and policies, and hands each node
   the slice that can name it, as a bundle with a version and the hub's signature. A node
