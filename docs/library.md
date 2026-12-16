@@ -21,6 +21,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 | `iroh`    | iroh backends: sandhi to sandhi by endpoint id                  | +227 crates, +11 MB         |
 | `dns`     | `Node::serve_dns`: the backends' names answered for the system  | +43 crates, +0.4 MB         |
 | `tun`     | `Node::serve_tun`: every port of every peer by its address      | +43 crates, +0.4 MB         |
+| `policy`  | the router's rules in Cedar policies (ADR-0016)                  | +98 crates, +6.1 MB (EXP-20261216-j82pqe) |
 
 `dns` and `tun` are what give other programs on the machine the peers' names; they need the
 system's routing and a TUN device, which take root to set up (ADR-0010). An embedder that

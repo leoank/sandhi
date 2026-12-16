@@ -100,8 +100,10 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
 - `crates/sandhi`: the library (ADR-0015, [library.md](library.md) for consumers): a `Node`
   built in code (`Node::builder()`, or `Builder::from_config`) that dials and listens by
   name; `examples/hello.rs` is a whole program on it. The core is the backends' trait, the router, the
-  peers, the address book, the forwards, the control socket and the TOML config; the
-  features `tailnet`, `iroh`, `dns` and `tun` add the rest, none on by default.
+  peers, the address book, the forwards, the router's rules (ADR-0016: an allow-list, deny
+  by default, a local layer of refusals; `rules/`), the control socket and the TOML config;
+  the features `tailnet`, `iroh`, `dns`, `tun` and `policy` (the rules in Cedar) add the
+  rest, none on by default.
 - `crates/cli` (`sandhi-cli`): the `sandhi` command and daemon, on the library with every
   feature; clap, the log setup and `show.rs`.
 - `crates/tailnet` (`sandhi-tailnet`): libtailscale's C API declared by hand; libtailscale

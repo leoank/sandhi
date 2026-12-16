@@ -42,6 +42,9 @@ pub struct Config {
     /// The backends by name.
     #[serde(default)]
     pub backends: BTreeMap<String, BackendConfig>,
+    /// Who may talk to whom: the rules' base layer (ADR-0016, [`crate::rules`]).
+    #[serde(default)]
+    pub router: crate::rules::RouterConfig,
 }
 
 /// One backend in the config file: `[backends.<name>]`.
@@ -114,7 +117,7 @@ pub struct Forward {
 }
 
 /// A forward's protocol.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Deserialize, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Protocol {
     /// TCP: a stream per connection.

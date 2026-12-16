@@ -20,6 +20,7 @@ use crate::config::{self, Config, Forward, Kind, Protocol};
 use crate::daemon::{Daemon, Joiner};
 use crate::frontend;
 use crate::router::Router;
+use crate::rules::{RouterConfig, Rules};
 
 /// A key, or where to read it.
 #[derive(Clone)]
@@ -137,6 +138,7 @@ pub struct Builder {
     /// Names given twice, or settings for a backend not added: reported by `start`.
     problems: Vec<String>,
     wait_for_join: Option<Duration>,
+    router: RouterConfig,
 }
 
 impl Builder {
@@ -194,6 +196,13 @@ impl Builder {
         self
     }
 
+    /// Who may talk to whom: the rules' base (ADR-0016). Their local layer of refusals is
+    /// kept in the state directory, `router-local.json`.
+    pub fn router(mut self, router: RouterConfig) -> Builder {
+        self.router = router;
+        self
+    }
+
     /// How long a dial waits for a backend still joining; 60 s by default.
     pub fn wait_for_join(mut self, d: Duration) -> Builder {
         self.wait_for_join = Some(d);
@@ -203,7 +212,7 @@ impl Builder {
     /// The node a config file describes (ADR-0005): its backends, domains, forwards and
     /// state directory. The control socket, DNS and the TUN are started on the node.
     pub fn from_config(config: &Config) -> Result<Builder, Error> {
-        let mut b = Node::builder().state_dir(config.state_dir());
+        let mut b = Node::builder().state_dir(config.state_dir()).router(config.router.clone());
         for (name, c) in &config.backends {
             b = match c.kind().map_err(config_error)? {
                 Kind::Tailnet(t) => b.tailnet(
@@ -243,7 +252,9 @@ impl Builder {
         let addresses =
             Addresses::load(&state_dir.join("addresses")).map_err(|e| Error::Io(format!("the address book: {e:#}")))?;
         let router = Router::from_backends(self.backends.iter().map(|(n, e)| (n.as_str(), e.domains.as_slice())));
+        let rules = Rules::new(self.router, Some(state_dir.join("router-local.json"))).map_err(config_error)?;
         let mut daemon = Daemon::new(router, addresses);
+        daemon.rules = Arc::new(rules);
         if let Some(d) = self.wait_for_join {
             daemon = daemon.wait_for_join(d);
         }
@@ -408,6 +419,11 @@ impl Node {
             }
         });
         Ok(())
+    }
+
+    /// Who may talk to whom (ADR-0016): decide a flow, or change the local layer.
+    pub fn rules(&self) -> &Rules {
+        &self.daemon.rules
     }
 
     /// The reports `sandhi status` shows, as JSON (ADR-0013).

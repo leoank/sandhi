@@ -72,6 +72,8 @@ pub struct Daemon {
     wait_for_join: Duration,
     /// The front ends' reports (ADR-0013).
     pub frontends: Frontends,
+    /// Who may talk to whom (ADR-0016).
+    pub rules: Arc<crate::rules::Rules>,
 }
 
 /// Settles one backend's state once its dutavas has joined, or not.
@@ -148,7 +150,14 @@ impl Joiner {
 
 impl Daemon {
     pub fn new(router: Router, addresses: Addresses) -> Daemon {
-        Daemon { router, addresses, backends: BTreeMap::new(), wait_for_join: WAIT_FOR_JOIN, frontends: Frontends::default() }
+        Daemon {
+            router,
+            addresses,
+            backends: BTreeMap::new(),
+            wait_for_join: WAIT_FOR_JOIN,
+            frontends: Frontends::default(),
+            rules: Arc::new(crate::rules::Rules::new(Default::default(), None).expect("empty rules compile")),
+        }
     }
 
     /// How long a connect waits for a backend still joining; for tests.
