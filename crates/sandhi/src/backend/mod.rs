@@ -3,6 +3,7 @@
 //! callers on its behalf. Nothing above this trait knows what kind of network it is.
 
 #[cfg(test)]
+#[doc(hidden)]
 pub mod fake;
 #[cfg(feature = "iroh")]
 pub mod iroh;
@@ -21,21 +22,26 @@ use tokio::sync::mpsc;
 /// A byte stream to or from a peer.
 pub trait Io: AsyncRead + AsyncWrite + Send + Unpin {}
 impl<T: AsyncRead + AsyncWrite + Send + Unpin> Io for T {}
+/// A connection, whichever backend carries it.
 pub type BoxIo = Box<dyn Io>;
 
+/// What the backends' methods return: object-safe async.
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
 /// UDP to or from one address on the network, a datagram per call. Dropping it ends the
 /// connection.
 pub trait Datagrams: Send + Sync {
+    /// Sends `b` as one datagram.
     fn send<'a>(&'a self, b: &'a [u8]) -> BoxFuture<'a, io::Result<usize>>;
     /// One datagram into `b`; 0 when the other side has ended the connection.
     fn recv<'a>(&'a self, b: &'a mut [u8]) -> BoxFuture<'a, io::Result<usize>>;
 }
+/// UDP to or from one address, whichever backend carries it.
 pub type BoxDatagrams = Box<dyn Datagrams>;
 
 /// UDP from a peer's address to this machine.
 pub struct InboundUdp {
+    /// Its datagrams.
     pub io: BoxDatagrams,
     /// Who is calling, as the network names them, for the log.
     pub caller: String,
@@ -43,6 +49,7 @@ pub struct InboundUdp {
 
 /// A connection from a peer to this machine.
 pub struct Inbound {
+    /// The connection.
     pub io: BoxIo,
     /// Who is calling, as the network names them, for the log.
     pub caller: String,
@@ -53,6 +60,7 @@ pub struct Inbound {
 pub struct Peer {
     /// Lowercase, without the final dot: `ghost001.tail1234.ts.net`.
     pub name: String,
+    /// Whether the network says it is online.
     pub online: bool,
 }
 
@@ -63,9 +71,15 @@ pub enum PeerPath {
     /// Nothing has been sent to it yet, so there is no path.
     None,
     /// Straight to the peer, at `via`.
-    Direct { via: String },
+    Direct {
+        /// Its address.
+        via: String,
+    },
     /// Through a relay, `via` naming it.
-    Relay { via: String },
+    Relay {
+        /// The relay: a tailnet's DERP region, an iroh relay's URL.
+        via: String,
+    },
 }
 
 /// A machine on the network as `sandhi peers` shows it, in one shape for every kind of
@@ -74,15 +88,20 @@ pub enum PeerPath {
 pub struct PeerInfo {
     /// Its full name, as `Peer::name`.
     pub name: String,
+    /// Whether the network says it is online (iroh: a connection to it is open).
     pub online: bool,
     /// This machine's own dutavas.
     #[serde(rename = "self")]
     pub this: bool,
+    /// Its operating system, where the network says.
     pub os: String,
     /// Its addresses on the network.
     pub addresses: Vec<String>,
+    /// How traffic to it goes.
     pub path: PeerPath,
+    /// Bytes from it.
     pub rx_bytes: u64,
+    /// Bytes to it.
     pub tx_bytes: u64,
     /// RFC 3339; None before any.
     pub last_handshake: Option<String>,
@@ -91,11 +110,17 @@ pub struct PeerInfo {
 /// One path probe's outcome (`sandhi ping`): its latency and the way it went, or why not.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Probe {
+    /// The round trip; None without an answer.
     pub latency_ms: Option<f64>,
+    /// The way it went.
     pub path: PeerPath,
+    /// Why there was no answer, where known.
     pub error: Option<String>,
 }
 
+/// One network this program is a member of, through its own identity there (ADR-0001):
+/// what a node asks of each kind of network. sandhi's own are [`crate::Tailnet`] and
+/// [`crate::Iroh`]; an embedder may bring one with [`crate::Builder::backend`].
 pub trait Backend: Send + Sync {
     /// A connection to `host:port`, `host` as the network names it.
     fn dial<'a>(&'a self, host: &'a str, port: u16) -> BoxFuture<'a, io::Result<BoxIo>>;

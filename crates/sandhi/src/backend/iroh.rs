@@ -29,12 +29,15 @@ use tokio::sync::mpsc;
 use super::{Backend, BoxDatagrams, BoxFuture, BoxIo, Datagrams, Inbound, InboundUdp, Peer, PeerInfo, PeerPath, Probe};
 use crate::node::{Iroh, Secret};
 
+/// The protocol sandhi speaks over iroh, and its only version gate (ADR-0014).
 pub const ALPN: &[u8] = b"sandhi/0";
 const TCP: u8 = b'T';
 const PING: u8 = b'P';
 const TO_PORT: u8 = b'U';
 const REPLY: u8 = b'R';
+/// A TCP flow's answer: the port has a forward and the flow follows.
 pub const ACCEPTED: u8 = 0;
+/// A TCP flow's answer: no forward on that port.
 pub const REFUSED: u8 = 1;
 const HEADER: usize = 7;
 /// How long a dial waits for a connection to a peer.
@@ -47,16 +50,21 @@ const FLOW_QUEUE: usize = 64;
 /// loopback; the roster gives none).
 #[derive(Clone, Debug)]
 pub struct Member {
+    /// Its endpoint id.
     pub id: EndpointId,
+    /// Addresses to try besides the relay.
     pub addrs: Vec<SocketAddr>,
 }
 
 /// What an iroh dutavas is started with.
 pub struct Options {
+    /// The backend's name.
     pub name: String,
+    /// This dutavas's secret key, and so its endpoint id.
     pub key: SecretKey,
     /// None: no relay at all (tests).
     pub relay: Option<RelayUrl>,
+    /// The members by name: the only callers let in.
     pub roster: BTreeMap<String, Member>,
     /// Bind the IP transport here only (tests: loopback); all interfaces when None.
     pub bind: Option<SocketAddr>,
@@ -92,6 +100,8 @@ async fn read_key(file: &Path, wait: Duration) -> Result<SecretKey> {
     parse_key(&raw).with_context(|| format!("the key in {}", file.display()))
 }
 
+/// A secret key from its file's contents: 32 raw bytes, or 64 hex characters with any
+/// surrounding whitespace.
 pub fn parse_key(raw: &[u8]) -> Result<SecretKey> {
     let bytes: [u8; 32] = match raw.len() {
         32 => raw.try_into()?,
@@ -185,6 +195,8 @@ impl PathSelector for Selector {
     }
 }
 
+/// An iroh backend (ADR-0014): this program as an iroh endpoint, dialling its roster's
+/// members by id through one relay, off tailnet paths.
 pub struct IrohBackend {
     inner: Arc<Inner>,
 }
@@ -207,6 +219,7 @@ struct Inner {
 }
 
 impl IrohBackend {
+    /// Binds the endpoint and homes it on the relay.
     pub async fn start(opts: Options) -> Result<IrohBackend> {
         let mut b = Endpoint::builder(presets::N0)
             .secret_key(opts.key)
@@ -257,6 +270,7 @@ impl IrohBackend {
         self.inner.ep.bound_sockets()
     }
 
+    /// Closes the endpoint: every connection ends.
     pub async fn close(&self) {
         self.inner.ep.close().await;
     }

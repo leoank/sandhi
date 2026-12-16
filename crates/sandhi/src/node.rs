@@ -1,22 +1,6 @@
 //! A node built in code (ADR-0015): this program's dutavas on one or more networks, dialling
 //! and listening by name in-process, as a Go program uses tsnet. The `sandhi` daemon is one
-//! of these, built from its config file.
-//!
-//! ```no_run
-//! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
-//! use sandhi::{Node, Secret, Tailnet};
-//!
-//! let node = Node::builder()
-//!     .state_dir("/var/lib/myapp/sandhi")
-//!     .tailnet("home", Tailnet { hostname: Some("myapp".into()), auth_key: Some(Secret::File("/run/keys/ts".into())), ..Default::default() })
-//!     .domain("home", "tail1234.ts.net")
-//!     .start()
-//!     .await?;
-//! node.ready("home").await?;
-//! let mut inbound = node.listen("home", 8080).await?;
-//! let ssh = node.dial("rogue.home", 22).await?;
-//! # Ok(()) }
-//! ```
+//! of these, built from its config file. The crate root's documentation has an example.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -89,10 +73,20 @@ pub enum Error {
     /// No backend by this name.
     NoBackend(String),
     /// The backend did not join its network.
-    Failed { backend: String, why: String },
+    Failed {
+        /// The backend's name.
+        backend: String,
+        /// What went wrong.
+        why: String,
+    },
     /// The backend's start hung, again and again: each left a thread blocked in tsnet for
     /// good. A process that hits this is best started afresh; the `sandhi` daemon exits.
-    Hung { backend: String, why: String },
+    Hung {
+        /// The backend's name.
+        backend: String,
+        /// What hung.
+        why: String,
+    },
 }
 
 impl fmt::Display for Error {
@@ -312,6 +306,7 @@ pub struct Node {
 }
 
 impl Node {
+    /// A node to build: give it a state directory and backends, then [`Builder::start`].
     pub fn builder() -> Builder {
         Builder::default()
     }

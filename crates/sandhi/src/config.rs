@@ -26,6 +26,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
+/// The config file `sandhi up` runs from; [`crate::Builder::from_config`] makes a node of it.
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
@@ -36,11 +37,14 @@ pub struct Config {
     /// Where the DNS server listens (UDP), for the resolver entries that send it each
     /// backend's domains; `127.0.0.1:53053` by default ([[EXP-20261128-rn6jge]]).
     pub dns: Option<SocketAddr>,
+    /// The TUN front end's device; none: no TUN.
     pub tun: Option<TunConfig>,
+    /// The backends by name.
     #[serde(default)]
     pub backends: BTreeMap<String, BackendConfig>,
 }
 
+/// One backend in the config file: `[backends.<name>]`.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BackendConfig {
@@ -53,6 +57,7 @@ pub struct BackendConfig {
     pub forwards: Vec<Forward>,
     /// The kind of network, one table per kind; exactly one is set.
     pub tailnet: Option<TailnetConfig>,
+    /// An iroh backend's table.
     pub iroh: Option<IrohConfig>,
 }
 
@@ -70,6 +75,7 @@ pub struct IrohConfig {
     pub peers: BTreeMap<String, String>,
 }
 
+/// A tailnet backend's table, `[backends.<name>.tailnet]`.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TailnetConfig {
@@ -98,6 +104,7 @@ pub struct TunConfig {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Forward {
+    /// The port callers reach on this machine's dutavas.
     pub port: u16,
     /// `host:port`, usually on loopback.
     pub to: String,
@@ -106,11 +113,14 @@ pub struct Forward {
     pub protocol: Protocol,
 }
 
+/// A forward's protocol.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Protocol {
+    /// TCP: a stream per connection.
     #[default]
     Tcp,
+    /// UDP: a flow per calling address.
     Udp,
 }
 
@@ -126,7 +136,9 @@ impl std::fmt::Display for Protocol {
 /// The kind of a backend, with its settings.
 #[derive(Debug, Clone)]
 pub enum Kind {
+    /// A tailnet.
     Tailnet(TailnetConfig),
+    /// iroh.
     Iroh(IrohConfig),
 }
 
@@ -141,6 +153,7 @@ impl Kind {
 }
 
 impl BackendConfig {
+    /// Its kind of network: exactly one table is set.
     pub fn kind(&self) -> Result<Kind> {
         match (&self.tailnet, &self.iroh) {
             (Some(t), None) => Ok(Kind::Tailnet(t.clone())),
@@ -152,6 +165,7 @@ impl BackendConfig {
 }
 
 impl Config {
+    /// A config from its text, checked.
     pub fn parse(text: &str) -> Result<Config> {
         let config: Config = toml::from_str(text)?;
         config.validate()?;
@@ -180,14 +194,17 @@ impl Config {
         check_backends(self.backends.iter().map(|(name, b)| (name.as_str(), b.domains.as_slice(), b.forwards.as_slice())))
     }
 
+    /// The state directory: `$XDG_STATE_HOME/sandhi` by default.
     pub fn state_dir(&self) -> PathBuf {
         self.state_dir.clone().unwrap_or_else(|| xdg("XDG_STATE_HOME", ".local/state").join("sandhi"))
     }
 
+    /// Where DNS is answered: `127.0.0.1:53053` by default.
     pub fn dns(&self) -> SocketAddr {
         self.dns.unwrap_or(SocketAddr::from(([127, 0, 0, 1], 53053)))
     }
 
+    /// The control socket: `$XDG_RUNTIME_DIR/sandhi.sock`, else in the state directory.
     pub fn socket(&self) -> PathBuf {
         if let Some(s) = &self.socket {
             return s.clone();

@@ -33,7 +33,7 @@ const STALL: Duration = Duration::from_secs(20);
 const RESTARTS: [Duration; 4] =
     [Duration::from_secs(5), Duration::from_secs(15), Duration::from_secs(60), Duration::from_secs(120)];
 
-/// A backend whose starts hung, one after another, past [`RESTARTS`].
+/// A backend whose starts hung, one after another, past `RESTARTS`.
 #[derive(Debug)]
 pub struct Hung(pub String);
 
@@ -45,6 +45,7 @@ impl std::fmt::Display for Hung {
 
 impl std::error::Error for Hung {}
 
+/// A tailnet backend (ADR-0002): this program as an embedded tsnet identity.
 pub struct TailnetBackend {
     tailnet: Arc<Tailnet>,
     up_at: Instant,
