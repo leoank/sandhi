@@ -87,8 +87,13 @@ done ones. The project page's *Progress* lists this phase on one line.
   Not yet live: 9.12). The owner then (2026-12-17): "architecturally router is not a
   frontend. It sits between the frontends and backends" — its report moved out of the front
   ends into its own (`status`'s `router`); ADR-0016 and the architecture say so
-- [ ] 9.6 Outbound decided: `connect`, `Node::dial`, the TUN's flows and pings, and what DNS
-  answers for a peer this machine may not reach
+- [x] 9.6 Outbound decided: `connect`, `Node::dial`, the TUN's flows and pings, and what DNS
+  answers for a peer this machine may not reach (2026-12-17: `connect`, `Node::dial` and
+  `dial_udp`, and the TUN's TCP and UDP flows ask the router with the local user and the
+  peer's identity from its peer list; refused is PermissionDenied, an `error` line to
+  `connect`, a reset in the TUN; `out_allowed`, `out_refused`, `out_audited`. The owner then: DNS answers as before, as it
+  does not know the port a name will be dialled on, and pings stay outside the rules, a
+  diagnostic that reaches no service; ADR-0016 says so)
 - [ ] 9.7 Across backends: a forward whose target is a peer on another backend, carried by
   the router and decided by policy
 - [ ] 9.8 Changed at runtime from the CLI: tags and policies listed, added and removed;
