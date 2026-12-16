@@ -83,6 +83,40 @@ pub struct Joiner {
     tx: watch::Sender<State>,
     /// The inbound forwards' report, shared by every backend.
     report: Arc<Frontend>,
+    gate: Gate,
+}
+
+/// Where an inbound flow is decided (ADR-0016): by the rules, counted on the router's
+/// report and logged, before a byte reaches the local service.
+#[derive(Clone)]
+pub struct Gate {
+    rules: Arc<crate::rules::Rules>,
+    report: Arc<Frontend>,
+}
+
+impl Gate {
+    /// Whether the caller on `backend` may reach this machine's `port`: allowed, or refused
+    /// in audit mode, which is counted and logged as such.
+    pub fn admit(&self, backend: &str, caller: &str, identity: Option<&str>, port: u16, protocol: Protocol) -> bool {
+        let flow = crate::rules::Flow::In {
+            backend: backend.to_string(),
+            caller: identity.unwrap_or("unknown").to_string(),
+            port,
+            protocol,
+        };
+        let v = self.rules.decide(&flow);
+        let by = v.by.join(",");
+        if v.allowed {
+            self.report.count("in_allowed");
+        } else if v.enforced {
+            self.report.count("in_refused");
+            tracing::warn!(%backend, port, %protocol, %caller, identity = identity.unwrap_or("unknown"), %by, "refused by the router");
+        } else {
+            self.report.count("in_audited");
+            tracing::info!(%backend, port, %protocol, %caller, identity = identity.unwrap_or("unknown"), %by, "the router would refuse this (audit)");
+        }
+        v.proceeds()
+    }
 }
 
 impl Joiner {
@@ -92,10 +126,10 @@ impl Joiner {
         for f in self.forwards {
             let listening = match f.protocol {
                 Protocol::Tcp => backend.listen(f.port).map(|rx| {
-                    tokio::spawn(forward(self.name.clone(), f.clone(), rx, self.report.clone()));
+                    tokio::spawn(forward(self.name.clone(), f.clone(), rx, self.report.clone(), self.gate.clone()));
                 }),
                 Protocol::Udp => backend.listen_udp(f.port).map(|rx| {
-                    tokio::spawn(forward_udp(self.name.clone(), f.clone(), rx, self.report.clone()));
+                    tokio::spawn(forward_udp(self.name.clone(), f.clone(), rx, self.report.clone(), self.gate.clone()));
                 }),
             };
             if listening.is_ok() {
@@ -110,7 +144,7 @@ impl Joiner {
             }
         }
         tracing::info!(backend = %self.name, addresses = %backend.describe(), "ready");
-        let peers = Arc::new(Peers::new(&self.name, backend.clone()));
+        let peers = Arc::new(Peers::new(&self.name, backend.clone()).telling(self.gate.rules.clone()));
         peers.keep_current();
         let (name, tx) = (self.name, self.tx);
         tx.send_replace(State::Ready { backend: backend.clone(), peers, problems });
@@ -174,7 +208,18 @@ impl Daemon {
         if !forwards.is_empty() {
             report.set(frontend::State::Running, "inbound to this machine (`sandhi backends` lists them)");
         }
-        Joiner { name: name.to_string(), forwards, tx, report }
+        Joiner { name: name.to_string(), forwards, tx, report, gate: self.gate() }
+    }
+
+    /// Where inbound flows are decided, by the rules this daemon holds now.
+    pub fn gate(&self) -> Gate {
+        let report = self.frontends.get("router");
+        let mode = match self.rules.mode() {
+            crate::rules::Mode::Audit => "auditing: refusals counted and logged, not enforced",
+            crate::rules::Mode::Enforce => "enforcing",
+        };
+        report.set(frontend::State::Running, mode);
+        Gate { rules: self.rules.clone(), report }
     }
 
     /// Answers the control socket until accepting fails.
@@ -531,12 +576,15 @@ impl Daemon {
 }
 
 /// Splices each caller on a backend's port to the local service.
-async fn forward(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound>, report: Arc<Frontend>) {
+async fn forward(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound>, report: Arc<Frontend>, gate: Gate) {
     while let Some(inbound) = rx.recv().await {
-        let (backend, f, report) = (backend.clone(), f.clone(), report.clone());
+        let (backend, f, report, gate) = (backend.clone(), f.clone(), report.clone(), gate.clone());
         tokio::spawn(async move {
-            let Inbound { mut io, caller } = inbound;
+            let Inbound { mut io, caller, identity } = inbound;
             report.count("tcp_callers");
+            if !gate.admit(&backend, &caller, identity.as_deref(), f.port, Protocol::Tcp) {
+                return;
+            }
             match TcpStream::connect(&f.to).await {
                 Ok(mut local) => {
                     tracing::info!(%backend, port = f.port, %caller, to = %f.to, "inbound");
@@ -558,12 +606,15 @@ async fn forward(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound>, r
 
 /// Relays each UDP caller on a backend's port to the local service, from a socket of its own,
 /// until either side goes quiet for [`UDP_IDLE`] or the caller ends.
-async fn forward_udp(backend: String, f: Forward, mut rx: mpsc::Receiver<InboundUdp>, report: Arc<Frontend>) {
+async fn forward_udp(backend: String, f: Forward, mut rx: mpsc::Receiver<InboundUdp>, report: Arc<Frontend>, gate: Gate) {
     while let Some(inbound) = rx.recv().await {
-        let (backend, f, report) = (backend.clone(), f.clone(), report.clone());
+        let (backend, f, report, gate) = (backend.clone(), f.clone(), report.clone(), gate.clone());
         tokio::spawn(async move {
-            let InboundUdp { io, caller } = inbound;
+            let InboundUdp { io, caller, identity } = inbound;
             report.count("udp_callers");
+            if !gate.admit(&backend, &caller, identity.as_deref(), f.port, Protocol::Udp) {
+                return;
+            }
             let local = match local_udp(&f.to).await {
                 Ok(s) => s,
                 Err(e) => {

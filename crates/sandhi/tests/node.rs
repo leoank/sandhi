@@ -53,7 +53,7 @@ impl Backend for Loopback {
         Box::pin(async { Ok(None) })
     }
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
-        Box::pin(async { Ok(Some(vec![Peer { name: "ghost.tail1234.ts.net".into(), online: true }])) })
+        Box::pin(async { Ok(Some(vec![Peer { name: "ghost.tail1234.ts.net".into(), online: true, ..Default::default() }])) })
     }
     fn describe(&self) -> String {
         "100.64.0.1".into()
@@ -106,7 +106,7 @@ async fn a_node_dials_by_any_name_its_backend_owns_and_listens_on_that_backend()
     let mut inbound = node.listen("home", 8080).await.unwrap();
     let (mine, theirs) = tokio::io::duplex(64);
     let tx = home.listeners.lock().unwrap()[&8080].clone();
-    tx.send(Inbound { caller: "ghost".into(), io: Box::new(theirs) }).await.unwrap();
+    tx.send(Inbound { caller: "ghost".into(), io: Box::new(theirs), identity: None }).await.unwrap();
     assert_eq!(inbound.recv().await.unwrap().caller, "ghost");
     drop(mine);
     let e = node.listen("nowhere", 8080).await.err().unwrap();

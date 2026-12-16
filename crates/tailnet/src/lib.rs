@@ -139,6 +139,13 @@ pub struct Node {
     /// Its MagicDNS name, lowercase and without the final dot: `ghost001.tail1234.ts.net`.
     pub name: String,
     pub online: bool,
+    /// Its stable node ID, which stays across restarts and renames (sandhi
+    /// EXP-20261216-h8y765): the machine, as the tailnet knows it.
+    pub id: String,
+    /// The tags the tailnet gives it (`tag:neusis`).
+    pub tags: Vec<String>,
+    /// Its tailnet addresses.
+    pub ips: Vec<String>,
 }
 
 /// Whether tsnet has already joined from `dir`: it keeps its node key in this file.
@@ -508,7 +515,16 @@ fn nodes_in(status: &serde_json::Value) -> Option<Vec<Node>> {
         .chain(peers)
         .filter_map(|p| {
             let name = p["DNSName"].as_str()?.trim_end_matches('.').to_ascii_lowercase();
-            (!name.is_empty()).then(|| Node { name, online: p["Online"].as_bool().unwrap_or(false) })
+            let strings = |v: &serde_json::Value| -> Vec<String> {
+                v.as_array().into_iter().flatten().filter_map(|s| s.as_str().map(String::from)).collect()
+            };
+            (!name.is_empty()).then(|| Node {
+                name,
+                online: p["Online"].as_bool().unwrap_or(false),
+                id: p["ID"].as_str().unwrap_or_default().to_string(),
+                tags: strings(&p["Tags"]),
+                ips: strings(&p["TailscaleIPs"]),
+            })
         })
         .collect::<Vec<_>>()
         .into()
@@ -581,7 +597,8 @@ mod tests {
         let status = json!({
             "Self": {"DNSName": "me.tail1234.ts.net.", "Online": true},
             "Peer": {
-                "nodekey:a": {"DNSName": "Ghost001.tail1234.ts.net.", "Online": true},
+                "nodekey:a": {"DNSName": "Ghost001.tail1234.ts.net.", "Online": true, "ID": "nGhost1CNTRL",
+                    "Tags": ["tag:neusis"], "TailscaleIPs": ["100.2.2.2", "fd7a::2"]},
                 "nodekey:b": {"DNSName": "rogue.tail1234.ts.net.", "Online": false},
                 "nodekey:c": {"DNSName": "", "Online": true},
                 "nodekey:d": {"HostName": "no-name"}
@@ -592,9 +609,15 @@ mod tests {
         assert_eq!(
             nodes,
             [
-                Node { name: "ghost001.tail1234.ts.net".into(), online: true },
-                Node { name: "me.tail1234.ts.net".into(), online: true },
-                Node { name: "rogue.tail1234.ts.net".into(), online: false },
+                Node {
+                    name: "ghost001.tail1234.ts.net".into(),
+                    online: true,
+                    id: "nGhost1CNTRL".into(),
+                    tags: vec!["tag:neusis".into()],
+                    ips: vec!["100.2.2.2".into(), "fd7a::2".into()],
+                },
+                Node { name: "me.tail1234.ts.net".into(), online: true, id: String::new(), tags: vec![], ips: vec![] },
+                Node { name: "rogue.tail1234.ts.net".into(), online: false, id: String::new(), tags: vec![], ips: vec![] },
             ]
         );
         assert_eq!(nodes_in(&json!({"Self": {"Online": true}, "Peer": null})), Some(vec![]));

@@ -565,6 +565,9 @@ fn counters(c: &Value) -> String {
         ("tcp_refused", "TCP refused", "TCP refused", None),
         ("udp_refused", "UDP refused", "UDP refused", None),
         ("refused_locally", "refused here", "refused here", None),
+        ("in_allowed", "let in", "let in", None),
+        ("in_refused", "refused in", "refused in", None),
+        ("in_audited", "let in by the audit", "let in by the audit", None),
         ("dropped", "dropped", "dropped", None),
         ("fragments_dropped", "fragment dropped", "fragments dropped", None),
     ];

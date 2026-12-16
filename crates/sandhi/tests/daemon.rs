@@ -178,8 +178,13 @@ impl Backend for Fake {
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async {
             Ok(Some(vec![
-                Peer { name: "ghost001.tail1234.ts.net".into(), online: true },
-                Peer { name: "rogue.tail1234.ts.net".into(), online: false },
+                Peer {
+                    name: "ghost001.tail1234.ts.net".into(),
+                    online: true,
+                    identity: Some("tailnet:home:nGhostCNTRL".into()),
+                    tags: vec!["tag:ci".into()],
+                },
+                Peer { name: "rogue.tail1234.ts.net".into(), online: false, ..Default::default() },
             ]))
         })
     }
@@ -205,11 +210,19 @@ struct Rig {
 }
 
 async fn rig(forwards: Vec<Forward>) -> Rig {
+    rig_with(forwards, None).await
+}
+
+/// The rig with the router's rules given (ADR-0016); without, the default: audit, no rules.
+async fn rig_with(forwards: Vec<Forward>, rules: Option<sandhi::rules::Rules>) -> Rig {
     let dir = tempfile::tempdir().unwrap();
     let socket = dir.path().join("sandhi.sock");
     let config = Config::parse(CONFIG).unwrap();
     let addresses = Addresses::load(&dir.path().join("addresses")).unwrap();
     let mut daemon = Daemon::new(Router::new(&config), addresses).wait_for_join(Duration::from_secs(5));
+    if let Some(r) = rules {
+        daemon.rules = Arc::new(r);
+    }
     let home = Arc::new(Fake { peer: echo("home:").await, udp_peer: udp_echo("home:").await, ..Default::default() });
     daemon.add("home", "fake", forwards).ready(home.clone());
     daemon.add("broken", "fake", vec![]).failed("the auth key was refused".into());
@@ -291,7 +304,7 @@ async fn a_caller_on_a_forwarded_port_reaches_the_local_service() {
     .await;
     let tx = r.home.listeners.lock().unwrap()[&22].clone();
     let (mut caller, ours) = tokio::io::duplex(1024);
-    tx.send(Inbound { io: Box::new(ours), caller: "rogue (me@github)".into() }).await.unwrap();
+    tx.send(Inbound { io: Box::new(ours), caller: "rogue (me@github)".into(), identity: None }).await.unwrap();
     assert_eq!(round_trip(&mut caller, "ssh").await, "local:ssh");
 
     // the peer list is read once the backend is ready
@@ -360,7 +373,7 @@ async fn a_udp_caller_on_a_forwarded_port_reaches_the_local_service() {
     let r = rig(vec![Forward { port: 60001, to: local.clone(), protocol: Protocol::Udp }]).await;
     let tx = r.home.udp_listeners.lock().unwrap()[&60001].clone();
     let (caller, ours) = chan_pair();
-    tx.send(InboundUdp { io: Box::new(ours), caller: "rogue (me@github)".into() }).await.unwrap();
+    tx.send(InboundUdp { io: Box::new(ours), caller: "rogue (me@github)".into(), identity: None }).await.unwrap();
     let mut buf = [0u8; 64];
     for msg in ["mosh", "again"] {
         caller.send(msg.as_bytes()).await.unwrap();
@@ -498,4 +511,90 @@ async fn own_names_reach_a_peer_on_a_backend_with_no_domains() {
     let v = sandhi::client::request(&r.socket, "peer ghost001.slow.internal").await.unwrap();
     let found: Vec<&str> = v["peers"].as_array().unwrap().iter().map(|p| p["backend"].as_str().unwrap()).collect();
     assert_eq!(found, ["slow"]);
+}
+
+/// The router's counters on the front ends' report, once `key` is there.
+async fn router_counters(r: &Rig, key: &str) -> serde_json::Value {
+    let mut router = serde_json::Value::Null;
+    for _ in 0..100 {
+        let fes = sandhi::client::request(&r.socket, "frontends").await.unwrap();
+        router = fes.as_array().unwrap().iter().find(|f| f["name"] == "router").cloned().unwrap_or_default();
+        if router["counters"][key].as_u64().is_some() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    router
+}
+
+/// Whether a caller with `identity` on the forwarded port 22 reaches the local service: an
+/// answer, or the connection closed before any byte.
+async fn reaches(r: &Rig, identity: Option<&str>) -> bool {
+    let tx = r.home.listeners.lock().unwrap()[&22].clone();
+    let (mut caller, ours) = tokio::io::duplex(1024);
+    let inbound = Inbound { io: Box::new(ours), caller: "a caller".into(), identity: identity.map(String::from) };
+    tx.send(inbound).await.unwrap();
+    caller.write_all(b"ssh").await.unwrap();
+    let mut buf = [0u8; 64];
+    match tokio::time::timeout(Duration::from_secs(2), caller.read(&mut buf)).await {
+        Ok(Ok(n)) => n > 0,
+        _ => false,
+    }
+}
+
+fn rules(text: &str) -> sandhi::rules::Rules {
+    sandhi::rules::Rules::new(toml::from_str(text).unwrap(), None).unwrap()
+}
+
+#[tokio::test]
+async fn an_enforcing_router_lets_in_only_whom_its_rules_allow_and_counts_the_rest() {
+    let local = echo("local:").await;
+    let r = rig_with(
+        vec![Forward { port: 22, to: local, protocol: Protocol::Tcp }],
+        Some(rules(
+            r#"
+mode = "enforce"
+[machines.rogue]
+ids = ["tailnet:home:nRogueCNTRL"]
+[[allow]]
+direction = "in"
+from = ["machine:rogue"]
+ports = ["22"]
+"#,
+        )),
+    )
+    .await;
+    assert!(reaches(&r, Some("tailnet:home:nRogueCNTRL")).await);
+    assert!(!reaches(&r, Some("tailnet:home:nStrangerCNTRL")).await, "a stranger is refused");
+    assert!(!reaches(&r, None).await, "a caller the network does not name is refused");
+    let router = router_counters(&r, "in_refused").await;
+    assert_eq!(router["state"], "running");
+    assert_eq!(router["detail"], "enforcing");
+    assert_eq!(router["counters"]["in_allowed"], 1);
+    assert_eq!(router["counters"]["in_refused"], 2);
+}
+
+#[tokio::test]
+async fn a_network_tag_from_the_peer_list_admits_and_audit_lets_a_refusal_through() {
+    let local = echo("local:").await;
+    let r = rig_with(
+        vec![Forward { port: 22, to: local, protocol: Protocol::Tcp }],
+        Some(rules("[[allow]]\ndirection = \"in\"\nfrom = [\"net:tag:ci\"]\nports = [\"22\"]\n")),
+    )
+    .await;
+    // audit: a stranger gets through, counted
+    assert!(reaches(&r, Some("tailnet:home:nStrangerCNTRL")).await);
+    // ghost001's tag:ci, from the backend's peer list, once read
+    let mut allowed = serde_json::Value::Null;
+    for _ in 0..100 {
+        assert!(reaches(&r, Some("tailnet:home:nGhostCNTRL")).await);
+        allowed = router_counters(&r, "in_audited").await;
+        if allowed["counters"]["in_allowed"].as_u64().is_some() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(allowed["detail"].as_str().unwrap().starts_with("auditing"), "{allowed}");
+    assert!(allowed["counters"]["in_allowed"].as_u64() >= Some(1), "{allowed}");
+    assert!(allowed["counters"]["in_audited"].as_u64() >= Some(1), "{allowed}");
 }

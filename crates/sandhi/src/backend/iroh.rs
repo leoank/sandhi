@@ -323,9 +323,9 @@ async fn serve(me: Arc<Inner>, conn: Connection) {
         })
     };
     while let Ok((send, recv)) = conn.accept_bi().await {
-        let (me, caller) = (me.clone(), caller.clone());
+        let (me, caller, identity) = (me.clone(), caller.clone(), format!("iroh:{id}"));
         tokio::spawn(async move {
-            if let Err(e) = me.stream(&caller, send, recv).await {
+            if let Err(e) = me.stream(&caller, &identity, send, recv).await {
                 tracing::debug!(backend = %me.name, %caller, error = %format!("{e:#}"), "a stream failed");
             }
         });
@@ -338,7 +338,7 @@ async fn serve(me: Arc<Inner>, conn: Connection) {
 }
 
 impl Inner {
-    async fn stream(&self, caller: &str, mut send: SendStream, mut recv: RecvStream) -> Result<()> {
+    async fn stream(&self, caller: &str, identity: &str, mut send: SendStream, mut recv: RecvStream) -> Result<()> {
         let kind = recv.read_u8().await?;
         let port = recv.read_u16().await?;
         match kind {
@@ -356,7 +356,8 @@ impl Inner {
                 };
                 send.write_u8(ACCEPTED).await?;
                 let io = Box::new(tokio::io::join(recv, send));
-                if tx.send(Inbound { io, caller: caller.to_string() }).await.is_err() {
+                let inbound = Inbound { io, caller: caller.to_string(), identity: Some(identity.to_string()) };
+                if tx.send(inbound).await.is_err() {
                     self.tcp.lock().unwrap().remove(&port);
                 }
             }
@@ -390,7 +391,8 @@ impl Inner {
                         self.flows_in.lock().unwrap().insert(key, tx.clone());
                         let caller = self.by_id.get(&key.0).cloned().unwrap_or_default();
                         let flow = Flow::new(conn.clone(), REPLY, port, flow, rx);
-                        if listener.send(InboundUdp { io: Box::new(flow), caller }).await.is_err() {
+                        let identity = Some(format!("iroh:{}", key.0));
+                        if listener.send(InboundUdp { io: Box::new(flow), caller, identity }).await.is_err() {
                             self.udp.lock().unwrap().remove(&port);
                             self.flows_in.lock().unwrap().remove(&key);
                             return;
@@ -636,7 +638,12 @@ impl Backend for IrohBackend {
                     .roster
                     .iter()
                     .filter(|(_, m)| m.id != me)
-                    .map(|(name, m)| Peer { name: name.clone(), online: self.inner.live(m.id).is_some() })
+                    .map(|(name, m)| Peer {
+                        name: name.clone(),
+                        online: self.inner.live(m.id).is_some(),
+                        identity: Some(format!("iroh:{}", m.id)),
+                        tags: Vec::new(),
+                    })
                     .collect(),
             ))
         })

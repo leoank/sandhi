@@ -349,12 +349,32 @@ impl Node {
     /// TCP connections from `backend`'s network to this node's `port`, each with its
     /// caller's name, until the receiver is dropped. Waits for the backend to join.
     pub async fn listen(&self, backend: &str, port: u16) -> io::Result<mpsc::Receiver<Inbound>> {
-        self.daemon.ready_io(backend).await?.listen(port)
+        let mut all = self.daemon.ready_io(backend).await?.listen(port)?;
+        let (tx, rx) = mpsc::channel(16);
+        let (gate, backend) = (self.daemon.gate(), backend.to_string());
+        tokio::spawn(async move {
+            while let Some(call) = all.recv().await {
+                if gate.admit(&backend, &call.caller, call.identity.as_deref(), port, Protocol::Tcp) && tx.send(call).await.is_err() {
+                    return;
+                }
+            }
+        });
+        Ok(rx)
     }
 
     /// UDP from `backend`'s network to this node's `port`, a flow per calling address.
     pub async fn listen_udp(&self, backend: &str, port: u16) -> io::Result<mpsc::Receiver<InboundUdp>> {
-        self.daemon.ready_io(backend).await?.listen_udp(port)
+        let mut all = self.daemon.ready_io(backend).await?.listen_udp(port)?;
+        let (tx, rx) = mpsc::channel(16);
+        let (gate, backend) = (self.daemon.gate(), backend.to_string());
+        tokio::spawn(async move {
+            while let Some(call) = all.recv().await {
+                if gate.admit(&backend, &call.caller, call.identity.as_deref(), port, Protocol::Udp) && tx.send(call).await.is_err() {
+                    return;
+                }
+            }
+        });
+        Ok(rx)
     }
 
     /// Every machine on `backend`'s network, this node too, with its path and traffic.

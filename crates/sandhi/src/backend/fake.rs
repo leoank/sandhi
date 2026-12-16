@@ -31,7 +31,7 @@ impl Fake {
     }
 
     pub fn set(&self, names: &[(&str, bool)]) {
-        self.answer(Reply::List(names.iter().map(|&(n, online)| Peer { name: n.into(), online }).collect()));
+        self.answer(Reply::List(names.iter().map(|&(n, online)| Peer { name: n.into(), online, ..Default::default() }).collect()));
     }
 
     pub fn answer(&self, reply: Reply) {

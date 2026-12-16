@@ -45,6 +45,9 @@ pub struct InboundUdp {
     pub io: BoxDatagrams,
     /// Who is calling, as the network names them, for the log.
     pub caller: String,
+    /// Who is calling as the router's rules name them (ADR-0016): `tailnet:<backend>:<stable
+    /// node ID>`, `iroh:<endpoint id>`; None when the network does not say.
+    pub identity: Option<String>,
 }
 
 /// A connection from a peer to this machine.
@@ -53,15 +56,22 @@ pub struct Inbound {
     pub io: BoxIo,
     /// Who is calling, as the network names them, for the log.
     pub caller: String,
+    /// Who is calling as the router's rules name them (ADR-0016): `tailnet:<backend>:<stable
+    /// node ID>`, `iroh:<endpoint id>`; None when the network does not say.
+    pub identity: Option<String>,
 }
 
 /// Another machine on the network, by its full name.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Peer {
     /// Lowercase, without the final dot: `ghost001.tail1234.ts.net`.
     pub name: String,
     /// Whether the network says it is online.
     pub online: bool,
+    /// The machine as the router's rules name it (ADR-0016), where the network says.
+    pub identity: Option<String>,
+    /// The tags its network gives it, which the network vouches for (`tag:neusis`).
+    pub tags: Vec<String>,
 }
 
 /// How traffic to a peer goes, as far as the network knows (ADR-0013).

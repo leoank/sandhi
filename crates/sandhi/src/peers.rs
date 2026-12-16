@@ -32,6 +32,8 @@ pub enum Found {
 pub struct Peers {
     name: String,
     backend: Arc<dyn Backend>,
+    /// Told what the network says of its peers' tags when it changes (ADR-0016).
+    rules: Option<Arc<crate::rules::Rules>>,
     list: Mutex<List>,
     /// Held while reading, so misses that come together read once.
     reading: tokio::sync::Mutex<()>,
@@ -45,12 +47,20 @@ struct List {
     tried: Option<Instant>,
     /// Whether the last read that worked gave a list. The list it gave is kept after.
     known: bool,
+    /// The network's tags for each identity, as last told to the rules.
+    tags: crate::rules::NetworkTags,
 }
 
 impl Peers {
     /// `name` is the backend's, for the log.
     pub fn new(name: &str, backend: Arc<dyn Backend>) -> Peers {
-        Peers { name: name.to_string(), backend, list: Mutex::default(), reading: tokio::sync::Mutex::new(()) }
+        Peers { name: name.to_string(), backend, rules: None, list: Mutex::default(), reading: tokio::sync::Mutex::new(()) }
+    }
+
+    /// Tells `rules` what the network says of its peers' tags, on each read that changes them.
+    pub fn telling(mut self, rules: Arc<crate::rules::Rules>) -> Peers {
+        self.rules = Some(rules);
+        self
     }
 
     /// Reads the list now and every [`EVERY`] after, until the last other handle is dropped.
@@ -98,7 +108,7 @@ impl Peers {
     fn get(&self, name: &str) -> Option<Peer> {
         let list = self.list.lock().unwrap();
         let (full, &online) = list.by_name.get_key_value(name).or_else(|| list.by_name.iter().find(|(n, _)| names(name, n)))?;
-        Some(Peer { name: full.clone(), online })
+        Some(Peer { name: full.clone(), online, ..Default::default() })
     }
 
     /// With `reading` held. A failed read keeps the list it had.
@@ -106,13 +116,30 @@ impl Peers {
         let result = self.backend.peers().await;
         let mut list = self.list.lock().unwrap();
         list.tried = Some(Instant::now());
+        let mut changed = None;
         match result {
             Ok(Some(peers)) => {
+                let tags: crate::rules::NetworkTags = peers
+                    .iter()
+                    .filter(|p| !p.tags.is_empty())
+                    .filter_map(|p| Some((p.identity.clone()?, p.tags.clone())))
+                    .collect();
                 list.by_name = peers.into_iter().map(|p| (p.name, p.online)).collect();
                 list.known = true;
+                if self.rules.is_some() && tags != list.tags {
+                    changed = Some(tags);
+                }
             }
             Ok(None) => list.known = false,
             Err(e) => tracing::warn!(backend = %self.name, error = %e, "reading the peer list failed"),
+        }
+        drop(list);
+        // the rules compile a new set (milliseconds): not while the list is held
+        if let (Some(rules), Some(tags)) = (&self.rules, changed) {
+            match rules.set_network_tags(&self.name, tags.clone()) {
+                Ok(()) => self.list.lock().unwrap().tags = tags,
+                Err(e) => tracing::error!(backend = %self.name, error = %format!("{e:#}"), "the rules refused the network's tags"),
+            }
         }
     }
 }
@@ -151,7 +178,7 @@ mod tests {
     }
 
     fn peer(name: &str, online: bool) -> Found {
-        Found::Peer(Peer { name: name.into(), online })
+        Found::Peer(Peer { name: name.into(), online, ..Default::default() })
     }
 
     #[tokio::test(start_paused = true)]

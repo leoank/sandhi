@@ -49,6 +49,54 @@ impl std::error::Error for Hung {}
 pub struct TailnetBackend {
     tailnet: Arc<Tailnet>,
     up_at: Instant,
+    callers: Arc<Callers>,
+}
+
+/// Who holds each tailnet address, from the peer list (ADR-0016): read again when an
+/// address is not on it, at most once every [`crate::peers::MISS_GAP`], rather than a
+/// `whois` of the whole status per connection (17 ms, EXP-20261216-h8y765).
+struct Callers {
+    tailnet: Arc<Tailnet>,
+    by_ip: std::sync::Mutex<(std::collections::HashMap<String, Caller>, Option<Instant>)>,
+}
+
+#[derive(Clone)]
+struct Caller {
+    name: String,
+    identity: String,
+    tags: Vec<String>,
+}
+
+impl Callers {
+    fn learn(&self, nodes: &[sandhi_tailnet::Node]) {
+        let mut by_ip = std::collections::HashMap::new();
+        for n in nodes.iter().filter(|n| !n.id.is_empty()) {
+            let c = Caller { name: n.name.clone(), identity: format!("tailnet:{}:{}", self.tailnet.name(), n.id), tags: n.tags.clone() };
+            for ip in &n.ips {
+                by_ip.insert(ip.clone(), c.clone());
+            }
+        }
+        *self.by_ip.lock().unwrap() = (by_ip, Some(Instant::now()));
+    }
+
+    /// The caller at `addr` (`ip:port`) for the log, and its identity.
+    async fn who(&self, addr: &str) -> (String, Option<String>) {
+        let ip = addr.parse::<std::net::SocketAddr>().map(|a| a.ip().to_string()).unwrap_or_else(|_| addr.to_string());
+        let found = |me: &Self| me.by_ip.lock().unwrap().0.get(&ip).cloned();
+        let mut caller = found(self);
+        let stale = self.by_ip.lock().unwrap().1.is_none_or(|t| t.elapsed() >= crate::peers::MISS_GAP);
+        if caller.is_none() && stale {
+            if let Ok(Some(nodes)) = self.tailnet.peers().await {
+                self.learn(&nodes);
+            }
+            caller = found(self);
+        }
+        match caller {
+            Some(c) if c.tags.is_empty() => (format!("{} at {addr}", c.name), Some(c.identity)),
+            Some(c) => (format!("{} ({}) at {addr}", c.name, c.tags.join(",")), Some(c.identity)),
+            None => (addr.to_string(), None),
+        }
+    }
 }
 
 impl TailnetBackend {
@@ -76,7 +124,8 @@ impl TailnetBackend {
             stall_after: Some(STALL),
         };
         let tailnet = with_restarts(name, &RESTARTS, || Tailnet::start(opts.clone())).await?;
-        Ok(TailnetBackend { tailnet, up_at: Instant::now() })
+        let callers = Arc::new(Callers { tailnet: tailnet.clone(), by_ip: Default::default() });
+        Ok(TailnetBackend { tailnet, up_at: Instant::now(), callers })
     }
 }
 
@@ -101,6 +150,7 @@ impl Backend for TailnetBackend {
         let mut incoming = self.tailnet.incoming(port).map_err(|e| io::Error::other(format!("{e:#}")))?;
         let (tx, rx) = mpsc::channel(16);
         let name = self.tailnet.name().to_string();
+        let callers = self.callers.clone();
         tokio::spawn(async move {
             while let Some(conn) = incoming.next().await {
                 let conn = match conn {
@@ -110,11 +160,8 @@ impl Backend for TailnetBackend {
                         continue;
                     }
                 };
-                let caller = match conn.remote().peer().await {
-                    Some(p) => format!("{p} at {}", conn.remote().addr),
-                    None => conn.remote().addr.clone(),
-                };
-                if tx.send(Inbound { io: Box::new(conn), caller }).await.is_err() {
+                let (caller, identity) = callers.who(&conn.remote().addr).await;
+                if tx.send(Inbound { io: Box::new(conn), caller, identity }).await.is_err() {
                     return;
                 }
             }
@@ -142,6 +189,7 @@ impl Backend for TailnetBackend {
         let mut incoming = self.tailnet.incoming_udp(port).map_err(|e| io::Error::other(format!("{e:#}")))?;
         let (tx, rx) = mpsc::channel(16);
         let name = self.tailnet.name().to_string();
+        let callers = self.callers.clone();
         tokio::spawn(async move {
             while let Some(conn) = incoming.next().await {
                 let conn = match conn {
@@ -151,11 +199,8 @@ impl Backend for TailnetBackend {
                         continue;
                     }
                 };
-                let caller = match conn.remote().peer().await {
-                    Some(p) => format!("{p} at {}", conn.remote().addr),
-                    None => conn.remote().addr.clone(),
-                };
-                if tx.send(InboundUdp { io: Box::new(conn.io), caller }).await.is_err() {
+                let (caller, identity) = callers.who(&conn.remote().addr).await;
+                if tx.send(InboundUdp { io: Box::new(conn.io), caller, identity }).await.is_err() {
                     return;
                 }
             }
@@ -194,7 +239,20 @@ impl Backend for TailnetBackend {
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
         Box::pin(async move {
             let nodes = self.tailnet.peers().await.map_err(|e| io::Error::other(format!("{e:#}")))?;
-            Ok(nodes.map(|n| n.into_iter().map(|n| Peer { name: n.name, online: n.online }).collect()))
+            if let Some(n) = &nodes {
+                self.callers.learn(n);
+            }
+            let backend = self.tailnet.name();
+            Ok(nodes.map(|n| {
+                n.into_iter()
+                    .map(|n| Peer {
+                        identity: (!n.id.is_empty()).then(|| format!("tailnet:{backend}:{}", n.id)),
+                        tags: n.tags,
+                        name: n.name,
+                        online: n.online,
+                    })
+                    .collect()
+            }))
         })
     }
 
