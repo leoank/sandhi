@@ -55,13 +55,18 @@ done ones. The project page's *Progress* lists this phase on one line.
   `show`, the client, clap and the log setup), turning on every feature; the flake's
   package, the home module and the system modules unchanged for neusis (`crates/cli`,
   `sandhi-cli`, 2026-12-16; `show` with it, the control client stays in the core)
-- [ ] 8.7 The public surface: re-exports at the crate root, rustdoc on every public item
-  with a crate-level example, internals private
-- [ ] 8.8 Every feature alone and together builds, passes clippy and its tests, in the
-  flake's checks
-- [ ] 8.9 An example embedder in the repo (a small server reachable by name over iroh and a
+- [x] 8.7 The public surface: re-exports at the crate root, rustdoc on every public item
+  with a crate-level example, internals private (2026-12-16: the node, the backend trait
+  and its types, the config and the control client documented under `missing_docs`; the
+  daemon's insides `#[doc(hidden)]`, public for the command and tests only)
+- [x] 8.8 Every feature alone and together builds, passes clippy and its tests, in the
+  flake's checks (`checks.library-{core,tailnet,iroh,dns,tun}`; together is
+  `checks.workspace`)
+- [x] 8.9 An example embedder in the repo (a small server reachable by name over iroh and a
   tailnet), and a page for consumers: the git or flake dependency and libtailscale for the
-  `tailnet` feature
+  `tailnet` feature (`examples/hello.rs`, run on leoank 2026-12-16: one instance said
+  hello to another as `sandhi-hello-a.home` and by its MagicDNS name; its iroh side not
+  run live, as our relay serves the roster's ids only; `docs/library.md`)
 
 ## Notes
 Made on 2026-12-16 by the owner's word: "start a new phase: sandhi as a library. We want
