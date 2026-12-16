@@ -1,0 +1,93 @@
+---
+id: PHS-20261216-gz0d28
+type: phase
+schema_version: 1
+title: "Phase 9: the sandhi router"
+project: PRJ-0001
+status: planned           # planned | active | done | abandoned
+since: null               # the commit it started at: yajna phase start
+until: null               # the commit it finished at: yajna phase done
+commits: []               # its work besides commits that change this page: yajna phase claim
+created: 2026-12-16
+author: agent:claude
+tags: [router, authorization]
+review: pending
+---
+
+## Goal
+The router becomes where every flow is decided: which backend carries it, as now, and
+whether it may happen at all. That covers three directions: a peer reaching this machine
+(inbound), this machine reaching a peer (outbound), and a peer on one network reaching a
+peer on another through this machine (across backends). Who may talk to whom is said with
+tags on peers and backends and Cedar policies over them. Nothing is allowed unless a policy
+allows it. The rules are a base from the config file plus a layer set at runtime, from the
+CLI now, the TUI later and sandhi-hub (a cloud service) after that. Changes take effect
+without a restart and outlast one.
+
+The router stays lean: it decides once per flow, never per packet, from rules held in memory,
+with no network call on the data path, and must not slow sandhi down. A rule names a machine
+by what stays constant for it and what its network vouches for. A tailnet name can be
+renamed and handed to another machine; an iroh endpoint id is fixed while its key is kept.
+What the router decides and what sandhi-hub authors, tags and hands out is settled before
+building (9.3).
+
+## Progress
+One item per piece of work, ticked when it lands; add items as the plan grows and keep the
+done ones. The project page's *Progress* lists this phase on one line.
+- [ ] 9.1 What stays constant for a machine, and what each network vouches for (an `EXP`
+  with a run script). On a tailnet, which of the MagicDNS name, the stable node id, the
+  node key, the owner's login and the tags survive a rename, a key expiry or re-auth, a lost
+  state directory, the device's removal and rejoin, and another device taking the freed
+  name; who can set each (can a device give itself a tag?); and what `whois` returns for an
+  inbound connection and how long it takes. On iroh, the endpoint id across restarts and
+  networks. The result: per kind of network, the identity a rule may rest on, and what a
+  machine keeps across all of them
+- [ ] 9.2 What Cedar costs on sandhi's data path (an `EXP`): one flow's decision for a
+  fleet-sized policy and entity set, with the entities kept live (saarthi: 13.5 µs p50 at
+  hub scale, entities per call 35 times that, RUN-20261126-fjh6wk there), with and without
+  a decision cache; the time added to `connect`, a TUN flow's first packet and an inbound
+  forward against 7.7's numbers; and the crates and bytes cedar-policy adds (8.1's method)
+- [ ] 9.3 The design, with the owner; an ADR. The security model: the principals (machines
+  by their constant identity, sandhi's tags and groups), resources (this machine's ports
+  and forwards, peers, backends) and actions (in, out, across); the schema. What lives in
+  the router (the live entity set, local decisions, a cache invalidated on change) and what
+  in sandhi-hub (authoring, tags, signed bundles handed out). The base file plus the
+  runtime layer and which wins; default deny and how the fleet moves to it without losing
+  ssh, mosh and yajna's hub; whether `policy` is a feature or the core. Across backends
+  supersedes ADR-0001's "no gateway"
+- [ ] 9.4 The router's model: tags on peers and backends, policies, the schema; the base
+  from the TOML file and the runtime layer in the state directory, each validated strictly
+  before it is taken; swapped in atomically, so a decision in flight never waits on a change
+- [ ] 9.5 Inbound decided: every forward and `listen` asks the router with the caller's
+  constant identity before a byte reaches the local service; refusals counted on the front
+  ends' reports and logged
+- [ ] 9.6 Outbound decided: `connect`, `Node::dial`, the TUN's flows and pings, and what DNS
+  answers for a peer this machine may not reach
+- [ ] 9.7 Across backends: a forward whose target is a peer on another backend, carried by
+  the router and decided by policy
+- [ ] 9.8 Changed at runtime from the CLI: tags and policies listed, added and removed;
+  a dry run of a candidate set; why a flow was allowed or refused (`sandhi why`); the
+  control socket's commands for them, which the TUI and sandhi-hub use later
+- [ ] 9.9 The library: tags and policies given in code and changed on a running `Node`
+- [ ] 9.10 What sandhi-hub talks to: the router's side of handing out tags and policies
+  (versions, signatures, what a node does when the hub is away); the hub itself is a phase
+  of its own
+- [ ] 9.11 Nix and neusis: the modules' tag and policy options; the fleet's policies, so
+  default deny keeps every flow the fleet uses today
+- [ ] 9.12 Live (an `EXP`): on the fleet, an allowed flow through and a refused one stopped
+  in each direction, a policy changed at runtime taking effect at once, and throughput and
+  connect times as before the router decided
+
+## Notes
+Made on 2026-12-16 by the owner's word: "open a new phase: The sandhi router … router
+should also be configurable in realtime, either through the cli/tui, or later through
+sandhi-hub (a cloud service). This will help us implement all the authorization related
+features - who can talk to who" ([[AGS-20261216-gz094w]]). The owner's answers then: all
+three directions; tags on peers and backends and access policies in Cedar, as saarthi does
+(its ADR-0081: Cedar in its hub, one live entity set, validated policies swapped behind a
+lock); identities to be settled by experiment ("the names on tailnet can be changed and can
+be assigned to different machines … think about this carefully and what are things that
+stays constant for a machine"); rules from the file plus a runtime layer; default deny; and
+"think carefully into how much of this should live inside sandhi hub and the sandhi router.
+keep the router lean and very performant". The TUI stays a loose task. The items after 9.2
+are a first plan, to be settled in 9.3.
