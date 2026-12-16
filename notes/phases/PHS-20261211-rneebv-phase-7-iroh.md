@@ -4,9 +4,9 @@ type: phase
 schema_version: 1
 title: "Phase 7: iroh"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
-until: null               # the commit it finished at: yajna phase done
+status: done
+since: 808f22ae0463e8a854598ff01ce1d94b4de57f03
+until: 9ae8f700e22f5cab5eecfe46275b816f9c14b494
 created: 2026-12-11
 author: agent:claude
 tags: [iroh]
@@ -45,8 +45,10 @@ done ones. The project page's *Progress* lists this phase on one line.
 - [x] 7.7 Live: rogue with ghost001 and karkinos ([[EXP-20261214-ta810f]], concluded positive
   as a draft 2026-12-15: every pair direct after the relay, ssh by name and the TUN, 9.2 and
   6.9 MB/s against leoank's 3.6 and 2.1)
-- [ ] 7.10 The rest of the fleet on anklab-iroh, when wanted: a key, a roster line and
-  `ank.host.sandhiIroh` each
+- [x] 7.10 The rest of the fleet on anklab-iroh: curiosity, oppy, spirit and lgspark1/3/4/5,
+  a key, a roster line and `ank.host.sandhiIroh` each (neusis `e9b1d0b`, 2026-12-16). From
+  rogue all nine answer `sandhi ping` and ssh by name; from the lab's network the sparks on
+  it go direct and the rest stay on the relay, as leoank's do to the same machines there
 
 ## Notes
 Made on 2026-12-11 by the owner's word: "let's start a new phase called iroh. And start
