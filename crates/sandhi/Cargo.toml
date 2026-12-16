@@ -37,3 +37,7 @@ tokio = { version = "1.53.3", features = ["test-util"] }
 [[test]]
 name = "iroh"
 required-features = ["iroh"]
+
+[[example]]
+name = "hello"
+required-features = ["tailnet", "iroh"]
