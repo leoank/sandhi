@@ -78,9 +78,13 @@ done ones. The project page's *Progress* lists this phase on one line.
   and with `policy` one Cedar set of the files, the entries as `permit`s and the refusals
   as `forbid`s; one table of flows decided alike by both; `checks.library-policy`. Audit by
   default; nothing enforced until 9.5)
-- [ ] 9.5 Inbound decided: every forward and `listen` asks the router with the caller's
+- [x] 9.5 Inbound decided: every forward and `listen` asks the router with the caller's
   constant identity before a byte reaches the local service; refusals counted on the front
-  ends' reports and logged
+  ends' reports and logged (2026-12-17: a tailnet caller's stable ID from an address map the
+  peer list keeps, replacing the 17 ms `whois` per connection; an iroh caller's endpoint id;
+  the networks' tags told to the rules when the peer list changes them; a `router` front end
+  with its mode and `in_allowed`, `in_refused`, `in_audited`; tests enforcing and auditing.
+  Not yet live: 9.12)
 - [ ] 9.6 Outbound decided: `connect`, `Node::dial`, the TUN's flows and pings, and what DNS
   answers for a peer this machine may not reach
 - [ ] 9.7 Across backends: a forward whose target is a peer on another backend, carried by
