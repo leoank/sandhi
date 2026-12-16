@@ -37,7 +37,7 @@ items with the rest.
 - [ ] [[PHS-20261211-j1bdja]] Phase 5: L7 UX related features
 - [x] [[PHS-20261211-j1bdwn]] Phase 6: the sandhi CLI, and later a TUI
 - [x] [[PHS-20261211-rneebv]] Phase 7: iroh
-- [ ] [[PHS-20261216-d9r9ff]] Phase 8: sandhi as a library
+- [x] [[PHS-20261216-d9r9ff]] Phase 8: sandhi as a library
 
 ## Open questions
 - How does neusis hand out auth keys for machines × tailnets without the hand-run rotation

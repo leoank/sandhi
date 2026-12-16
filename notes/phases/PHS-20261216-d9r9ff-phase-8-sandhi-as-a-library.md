@@ -4,9 +4,9 @@ type: phase
 schema_version: 1
 title: "Phase 8: sandhi as a library"
 project: PRJ-0001
-status: active
+status: done
 since: af75461909e851205777102c7f67cc10e38506b0
-until: null               # the commit it finished at: yajna phase done
+until: aa4013371d2ecd655ba2867b785c0fab9c26d118
 commits: []               # its work besides commits that change this page: yajna phase claim
 created: 2026-12-16
 author: agent:claude
