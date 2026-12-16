@@ -4,8 +4,8 @@ type: phase
 schema_version: 1
 title: "Phase 9: the sandhi router"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
+status: active
+since: ba4ef58dc127c6c1daeb6c4aabd790d37cd1ace1
 until: null               # the commit it finished at: yajna phase done
 commits: []               # its work besides commits that change this page: yajna phase claim
 created: 2026-12-16
@@ -34,14 +34,18 @@ building (9.3).
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] 9.1 What stays constant for a machine, and what each network vouches for (an `EXP`
+- [x] 9.1 What stays constant for a machine, and what each network vouches for (an `EXP`
   with a run script). On a tailnet, which of the MagicDNS name, the stable node id, the
   node key, the owner's login and the tags survive a rename, a key expiry or re-auth, a lost
   state directory, the device's removal and rejoin, and another device taking the freed
   name; who can set each (can a device give itself a tag?); and what `whois` returns for an
   inbound connection and how long it takes. On iroh, the endpoint id across restarts and
   networks. The result: per kind of network, the identity a rule may rest on, and what a
-  machine keeps across all of them
+  machine keeps across all of them ([[EXP-20261216-h8y765]], concluded positive as a draft
+  2026-12-16: a tailnet machine is its stable node ID, kept across restart and rename, new on
+  a lost state; the node key changes every start; names move and clash to `-1`; tags are
+  classes the tailnet's admin sets; a caller's lookup 17.4 ms; an iroh machine is its
+  endpoint id, proven; no identity spans networks)
 - [ ] 9.2 What Cedar costs on sandhi's data path (an `EXP`): one flow's decision for a
   fleet-sized policy and entity set, with the entities kept live (saarthi: 13.5 µs p50 at
   hub scale, entities per call 35 times that, RUN-20261126-fjh6wk there), with and without

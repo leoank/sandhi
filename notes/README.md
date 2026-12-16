@@ -103,3 +103,4 @@ rejects a bare link here. Newest last.
 - [[EXP-20261211-t6xd7g]] with one fixed relay and no address lookup, and a path selector that refuses tailnet and sandhi-TUN addresses, does iroh still go direct, and never through a tailnet
 - [[EXP-20261214-ta810f]] Live, between rogue, ghost001 and karkinos: does anklab-iroh connect each pair through our relay, go direct and never through a tailnet, carry ssh by name and the TUN's names, and how fast against leoank
 - [[EXP-20261216-dj0xab]] what each of sandhi's pieces costs an embedder alone and together, and whether nodes side by side keep identities of their own
+- [[EXP-20261216-h8y765]] what stays constant for a machine on a tailnet and on iroh, and what each network vouches for about a caller

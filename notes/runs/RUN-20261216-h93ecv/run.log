@@ -1,0 +1,36 @@
+== host
+Wed Dec 16 15:45:57 UTC 2026
+rogue
+ba4ef58
+== observer
+  joined as sandhi-exp9-o in 0.6 s
+  ID=nZYTCCKDcw11CNTRL PublicKey=nodekey:ef57b6bb1870e2f67a835703e1edd3f824ef77d4d75b5f7ccb8c451c4968a92d HostName=sandhi-exp9-o DNSName=sandhi-exp9-o.tail73031.ts.net UserID=6993154624086518 Tags=["tag:neusis"]
+== S1 restart from the same state
+  joined as sandhi-exp9-a in 0.6 s
+  first:   ID=n7oqXDe8hg11CNTRL PublicKey=nodekey:caf9b08eed4abfc0c58af5399023be84da1404676f86a2ad3caae8f911b54d38 HostName=sandhi-exp9-a DNSName=sandhi-exp9-a.tail73031.ts.net UserID=5083070461568386 Tags=["tag:neusis"]
+  joined as sandhi-exp9-a in 0.6 s
+  again:   ID=n7oqXDe8hg11CNTRL PublicKey=nodekey:aa593794883f1bca5d521b842500aab1ee93175c448671fc03cab0778debbe2a HostName=sandhi-exp9-a DNSName=sandhi-exp9-a.tail73031.ts.net UserID=5083070461568386 Tags=["tag:neusis"]
+== S2 rename: the same state, host name sandhi-exp9-a2
+  joined as sandhi-exp9-a2 in 0.6 s
+  renamed: ID=n7oqXDe8hg11CNTRL PublicKey=nodekey:193bf12d4b3f205d77c097acf4095bd349274f4bae7987b0c12277c4e704b810 HostName=sandhi-exp9-a2 DNSName=sandhi-exp9-a.tail73031.ts.net UserID=5083070461568386 Tags=["tag:neusis"]
+  observer sees it as: ID=n7oqXDe8hg11CNTRL PublicKey=nodekey:193bf12d4b3f205d77c097acf4095bd349274f4bae7987b0c12277c4e704b810 HostName=sandhi-exp9-a2 DNSName=sandhi-exp9-a2.tail73031.ts.net UserID=43706893900964234 Tags=["tag:neusis"]
+== S3 lost state: a fresh state directory, host name sandhi-exp9-a2, while the first device is listed
+  joined as sandhi-exp9-a2 in 0.6 s
+  fresh:   ID=nj2W1tpQk921CNTRL PublicKey=nodekey:8e38054b2cd1747f79cc24abc474d2445a2d6b70d1a6298199921a4322887544 HostName=sandhi-exp9-a2 DNSName=sandhi-exp9-a2-1.tail73031.ts.net UserID=8548013718529352 Tags=["tag:neusis"]
+== S4 takeover: wait until the observer no longer lists the first device, then a new device takes its name
+  first device gone from the observer's list: false after 902 s
+  joined as sandhi-exp9-a2 in 0.6 s
+  new:     ID=nu7M8bfcNq11CNTRL PublicKey=nodekey:93edd9a2cbdde58cd6b2fa974a53472bcdbaa0cf943f085242751de5ce318a29 HostName=sandhi-exp9-a2 DNSName=sandhi-exp9-a2-2.tail73031.ts.net UserID=6194753321973912 Tags=["tag:neusis"]
+== S5 an inbound caller: c dials the observer 20 times; the observer looks each caller up
+  whois says: Some(Peer { host: "sandhi-exp9-a2", login: "tag:neusis" })
+  its entry:  ID=nu7M8bfcNq11CNTRL PublicKey=nodekey:93edd9a2cbdde58cd6b2fa974a53472bcdbaa0cf943f085242751de5ce318a29 HostName=sandhi-exp9-a2 DNSName=sandhi-exp9-a2-2.tail73031.ts.net UserID=43706893900964234 Tags=["tag:neusis"]
+  whois (one status read): min 16.6 ms, median 17.4 ms, max 19.4 ms over 20
+== tags: libtailscale's API sets dir, hostname, authkey, ephemeral and logfd; no tags
+tailnet exit: 0
+== iroh: one key, two endpoints on different addresses: ids equal true (57892da03533dcc173cbdbae94c6879416c34e8d81eaf42bd5c5b0a71aaa3242)
+Error: timed out
+
+Caused by:
+    0: timed out
+    1: timed out
+iroh exit: 1

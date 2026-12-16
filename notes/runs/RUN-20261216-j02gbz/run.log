@@ -1,0 +1,7 @@
+== host
+Wed Dec 16 16:23:19 UTC 2026
+rogue
+ba4ef58
+== iroh: one key, two endpoints ([127.0.0.1:54249], then [127.0.0.1:50686]): ids equal true (be2981ca9b707575b47f934984ad5d624a01a5e523923fd031f0f811943ac148)
+  accepted connection's remote id is the dialler's: true
+iroh exit: 0
