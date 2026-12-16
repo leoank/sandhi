@@ -20,6 +20,7 @@ and never renumbered. A decision that changes an earlier one supersedes it; both
 | [ADR-0013](ADR-0013-the-cli-reads-backends-peers-paths-and-front-ends-as-json.md) | the CLI shows backends, peers across backends with paths and traffic, a ping that finds the path, and the front ends with counters, from JSON the control socket answers | proposed |
 | [ADR-0014](ADR-0014-an-iroh-backend-with-a-roster-our-relay-and-no-tailnet-paths.md) | an iroh backend: keys from agenix, a roster of endpoint ids, our own relay, no address lookup, and a path selector that keeps sandhi off tailnet paths | proposed |
 | [ADR-0015](ADR-0015-sandhi-as-a-library-a-node-in-code-with-backends-and-the-tun-and-dns-as-features.md) | sandhi as a library: a node built in code, dialling and listening by name, with the backends, the TUN and DNS as features off by default; the CLI a binary crate on it | proposed |
+| [ADR-0016](ADR-0016-the-router-decides-every-flow-by-policy-over-machines-tags-and-ports-default-deny.md) | the router decides every flow, in, out and across, by Cedar policies over machines, tags and ports, locally and once per flow, deny by default after an audit; sandhi-hub authors, signs and slices | proposed |
 
 Each record:
 
