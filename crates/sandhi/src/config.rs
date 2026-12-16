@@ -130,6 +130,16 @@ pub enum Kind {
     Iroh(IrohConfig),
 }
 
+impl Kind {
+    /// The kind's name, as `sandhi backends` shows it and as its Cargo feature is named.
+    pub fn label(&self) -> &'static str {
+        match self {
+            Kind::Tailnet(_) => "tailnet",
+            Kind::Iroh(_) => "iroh",
+        }
+    }
+}
+
 impl BackendConfig {
     pub fn kind(&self) -> Result<Kind> {
         match (&self.tailnet, &self.iroh) {

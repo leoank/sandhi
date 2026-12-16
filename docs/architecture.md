@@ -57,7 +57,7 @@ flowchart LR
 - `sandhi connect <host> <port>` speaks to the daemon over a unix socket and splices
   stdio, for ssh's `ProxyCommand` and `git` over ssh (phase 1).
 - The other commands ask the daemon over the same socket and print its JSON as tables
-  (`show.rs`: one look for all, colour only on a terminal and never with `NO_COLOR`), or
+  (`crates/cli`'s `show.rs`: one look for all, colour only on a terminal and never with `NO_COLOR`), or
   as it came with `--json` (phase 6, ADR-0013): `sandhi status` (a line per backend and
   front end), `backends`, `peers [--backend b]` (every machine across backends with its
   status, path, traffic and TUN address), `peer <name>`, `ping <name>` (disco probes until
@@ -97,6 +97,11 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
 
 ## Stack
 - Rust 2024, tokio (ADR-0002); hickory-proto for DNS messages.
+- `crates/sandhi`: the library (ADR-0015). The core is the backends' trait, the router, the
+  peers, the address book, the forwards, the control socket and the TOML config; the
+  features `tailnet`, `iroh`, `dns` and `tun` add the rest, none on by default.
+- `crates/cli` (`sandhi-cli`): the `sandhi` command and daemon, on the library with every
+  feature; clap, the log setup and `show.rs`.
 - `crates/tailnet` (`sandhi-tailnet`): libtailscale's C API declared by hand; libtailscale
   `ac7ed43` built by the flake as a static archive (ADR-0002), patched: its netmap cache
   off, UDP on datagram socketpairs, and `TsnetPing` added (ADR-0011).

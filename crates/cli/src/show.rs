@@ -17,7 +17,8 @@ pub struct Paint {
 }
 
 impl Paint {
-    /// Plain text, 100 columns: for pipes, files and tests.
+    /// Plain text, 100 columns: for the tests.
+    #[cfg(test)]
     pub const PLAIN: Paint = Paint { color: false, width: 100 };
 
     /// For standard output: colour on a terminal unless `NO_COLOR` is set or `TERM` is

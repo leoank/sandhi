@@ -1,14 +1,18 @@
+//! `sandhi`: the daemon and the command that talks to it (ADR-0015), on the sandhi library.
+
+mod show;
+
 use std::path::PathBuf;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use sandhi::config::{self, Config};
-use sandhi::show::{Paint, PingTally};
+use show::{Paint, PingTally};
 
 /// One machine on several networks at once.
 #[derive(Parser)]
-#[command(version)]
+#[command(name = "sandhi", version)]
 struct Cli {
     /// The config file [default: $XDG_CONFIG_HOME/sandhi/config.toml]
     #[arg(long, global = true)]
@@ -148,29 +152,29 @@ async fn cli() -> Result<()> {
             // Tokio's stdin reader may still be blocked in a read; leave without waiting.
             std::process::exit(0)
         }
-        Command::Status { out } => print(&config.socket(), "status", out, sandhi::show::status).await,
-        Command::Backends { out } => print(&config.socket(), "backends", out, sandhi::show::backends).await,
+        Command::Status { out } => print(&config.socket(), "status", out, show::status).await,
+        Command::Backends { out } => print(&config.socket(), "backends", out, show::backends).await,
         Command::Peers { backend, out } => {
             let line = match backend {
                 Some(b) => format!("peers {b}"),
                 None => "peers".into(),
             };
-            print(&config.socket(), &line, out, sandhi::show::peers).await
+            print(&config.socket(), &line, out, show::peers).await
         }
-        Command::Peer { name, out } => print(&config.socket(), &format!("peer {name}"), out, sandhi::show::peer).await,
-        Command::Frontends { out } => print(&config.socket(), "frontends", out, sandhi::show::frontends).await,
+        Command::Peer { name, out } => print(&config.socket(), &format!("peer {name}"), out, show::peer).await,
+        Command::Frontends { out } => print(&config.socket(), "frontends", out, show::frontends).await,
         Command::Ping { name, count, out } => {
             let mut answered = false;
             let paint = Paint::stdout();
             let mut tally = PingTally::default();
             if !out.json {
-                println!("{}", sandhi::show::ping_head(&name, paint));
+                println!("{}", show::ping_head(&name, paint));
             }
             sandhi::client::ping(&config.socket(), &name, count, |v| {
                 if out.json {
                     println!("{v}");
                 } else {
-                    println!("{}", sandhi::show::ping_line(v, &mut tally, paint));
+                    println!("{}", show::ping_line(v, &mut tally, paint));
                 }
                 if v["done"] == true {
                     answered = v["answered"].as_u64().unwrap_or(0) > 0;

@@ -11,7 +11,6 @@
 //! `_dns.resolver.arpa`, which mDNSResponder asks every server it is given, gets an empty
 //! answer: no encrypted DNS here.
 
-use std::net::Ipv4Addr;
 use std::sync::Arc;
 
 use hickory_proto::op::{Edns, Message, MessageType, OpCode, ResponseCode};
@@ -20,7 +19,7 @@ use hickory_proto::rr::{DNSClass, Name, RData, Record, RecordType};
 use tokio::net::UdpSocket;
 
 use crate::config::normalise;
-use crate::daemon::Daemon;
+use crate::daemon::{Daemon, Lookup};
 
 /// An address answer's TTL: addresses are stable, but a peer that leaves should stop
 /// resolving soon.
@@ -29,19 +28,6 @@ const TTL: u32 = 60;
 const NEGATIVE_TTL: u32 = 5;
 /// The UDP payload offered under EDNS0: the size DNS Flag Day 2020 settled on.
 const PAYLOAD: u16 = 1232;
-
-/// What the daemon knows of a name.
-#[derive(Debug, PartialEq, Eq)]
-pub enum Lookup {
-    /// No backend owns it as a domain.
-    NotOurs,
-    /// `zone` is owned by a backend that is not ready or has not been given its peer list
-    /// yet, or the name has no address.
-    Unavailable { zone: String },
-    /// Not on the list of `zone`'s backend.
-    NoSuchName { zone: String },
-    Peer { zone: String, addr: Ipv4Addr },
-}
 
 /// Answers queries on `socket` until it fails.
 pub async fn serve(daemon: Arc<Daemon>, socket: UdpSocket) {
@@ -143,6 +129,8 @@ fn soa(zone: &str) -> Result<Record, hickory_proto::ProtoError> {
 
 #[cfg(test)]
 mod tests {
+    use std::net::Ipv4Addr;
+
     use hickory_proto::op::Query;
 
     use super::*;

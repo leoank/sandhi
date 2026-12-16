@@ -4,7 +4,9 @@
 
 #[cfg(test)]
 pub mod fake;
+#[cfg(feature = "iroh")]
 pub mod iroh;
+#[cfg(feature = "tailnet")]
 pub mod tailnet;
 
 use std::future::Future;

@@ -10,7 +10,7 @@ use sandhi::addresses::Addresses;
 use sandhi::backend::{Backend, BoxDatagrams, BoxFuture, BoxIo, Datagrams, Inbound, InboundUdp, Peer, PeerInfo, PeerPath, Probe};
 use sandhi::config::{Config, Forward, Protocol};
 use sandhi::daemon::{Daemon, bind};
-use sandhi::dns::Lookup;
+use sandhi::daemon::Lookup;
 use sandhi::router::Router;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream, UdpSocket};

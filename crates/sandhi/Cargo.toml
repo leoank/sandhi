@@ -3,26 +3,37 @@ name = "sandhi"
 version.workspace = true
 edition.workspace = true
 
+# ADR-0015: the backends, the TUN and DNS are features, none on by default; forwards, the
+# control socket and the TOML config are the core.
+[features]
+default = []
+tailnet = ["dep:sandhi-tailnet"]
+iroh = ["dep:iroh"]
+dns = ["dep:hickory-proto"]
+tun = ["dep:netstack-smoltcp", "dep:tun-rs"]
+
 [dependencies]
 anyhow = "1.0.104"
 bytes = "1.12.2"
 # ADR-0014: pinned, as the path selector is iroh's unstable API
-iroh = { version = "=1.7.0", features = ["unstable-custom-transports"] }
+iroh = { version = "=1.7.0", features = ["unstable-custom-transports"], optional = true }
 libc = "0.2.191"
-hickory-proto = "0.26.4"
+hickory-proto = { version = "0.26.4", optional = true }
 futures = "0.3.34"
-netstack-smoltcp = "=0.2.5"
-tun-rs = { version = "=2.8.18", features = ["async"] }
-clap = { version = "4.6.7", features = ["derive"] }
-sandhi-tailnet = { path = "../tailnet" }
+netstack-smoltcp = { version = "=0.2.5", optional = true }
+tun-rs = { version = "=2.8.18", features = ["async"], optional = true }
+sandhi-tailnet = { path = "../tailnet", optional = true }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 tokio = { version = "1.53.3", features = ["macros", "rt-multi-thread", "net", "sync", "time", "io-util", "io-std", "signal"] }
 tokio-stream = "0.1.19"
 toml = "1.1.8"
 tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 
 [dev-dependencies]
 tempfile = "3.27.0"
 tokio = { version = "1.53.3", features = ["test-util"] }
+
+[[test]]
+name = "iroh"
+required-features = ["iroh"]

@@ -19,15 +19,34 @@ use tokio::net::{TcpStream, UdpSocket, UnixListener, UnixStream};
 use tokio::sync::{mpsc, watch};
 
 use crate::addresses::Addresses;
+#[cfg(feature = "iroh")]
 use crate::backend::iroh::{IrohBackend, Options as IrohOptions};
+#[cfg(feature = "tailnet")]
 use crate::backend::tailnet::{Hung, TailnetBackend};
 use crate::backend::{Backend, BoxDatagrams, BoxIo, Inbound, InboundUdp, PeerInfo, PeerPath, Probe};
-use crate::config::{Config, Forward, Kind, Protocol};
+#[cfg(any(feature = "tailnet", feature = "iroh"))]
+use crate::config::Kind;
+use crate::config::{Config, Forward, Protocol};
+#[cfg(feature = "dns")]
+use crate::dns;
 use crate::frontend::{self, Frontend, Frontends};
-use crate::dns::{self, Lookup};
 use crate::peers::{Found, Peers};
 use crate::router::Router;
+#[cfg(feature = "tun")]
 use crate::tun;
+
+/// What the daemon knows of a name.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Lookup {
+    /// No backend owns it as a domain.
+    NotOurs,
+    /// `zone` is owned by a backend that is not ready or has not been given its peer list
+    /// yet, or the name has no address.
+    Unavailable { zone: String },
+    /// Not on the list of `zone`'s backend.
+    NoSuchName { zone: String },
+    Peer { zone: String, addr: Ipv4Addr },
+}
 
 /// How long a connect waits for a backend that is still joining.
 const WAIT_FOR_JOIN: Duration = Duration::from_secs(60);
@@ -572,16 +591,28 @@ pub async fn run(config: Config) -> Result<()> {
     let mut joins = Vec::new();
     for (name, b) in &config.backends {
         let kind = b.kind()?;
-        let label = match kind {
-            Kind::Tailnet(_) => "tailnet",
-            Kind::Iroh(_) => "iroh",
-        };
-        joins.push((daemon.add(name, label, b.forwards.clone()), kind));
+        joins.push((daemon.add(name, kind.label(), b.forwards.clone()), kind));
     }
     for (joiner, kind) in joins {
-        let state_dir = state_dir.clone();
-        let t = match kind {
-            Kind::Tailnet(t) => t,
+        match kind {
+            #[cfg(feature = "tailnet")]
+            Kind::Tailnet(t) => {
+                let state_dir = state_dir.clone();
+                tokio::spawn(async move {
+                    match TailnetBackend::start(&joiner.name, &t, &state_dir).await {
+                        Ok(b) => joiner.ready(Arc::new(b)),
+                        // Each hung start left a thread blocked; a new process starts clean,
+                        // and the service manager starts one (launchd KeepAlive, systemd
+                        // Restart).
+                        Err(e) if e.is::<Hung>() => {
+                            tracing::error!(backend = %joiner.name, error = %format!("{e:#}"), "exiting for the service manager to start sandhi again");
+                            std::process::exit(75);
+                        }
+                        Err(e) => joiner.failed(format!("{e:#}")),
+                    }
+                });
+            }
+            #[cfg(feature = "iroh")]
             Kind::Iroh(i) => {
                 tokio::spawn(async move {
                     let started = async {
@@ -593,27 +624,36 @@ pub async fn run(config: Config) -> Result<()> {
                         Err(e) => joiner.failed(format!("{e:#}")),
                     }
                 });
-                continue;
             }
-        };
-        tokio::spawn(async move {
-            match TailnetBackend::start(&joiner.name, &t, &state_dir).await {
-                Ok(b) => joiner.ready(Arc::new(b)),
-                // Each hung start left a thread blocked; a new process starts clean, and
-                // the service manager starts one (launchd KeepAlive, systemd Restart).
-                Err(e) if e.is::<Hung>() => {
-                    tracing::error!(backend = %joiner.name, error = %format!("{e:#}"), "exiting for the service manager to start sandhi again");
-                    std::process::exit(75);
-                }
-                Err(e) => joiner.failed(format!("{e:#}")),
-            }
-        });
+            #[allow(unreachable_patterns)]
+            other => joiner.failed(format!("this sandhi was built without the `{}` feature", other.label())),
+        }
     }
     tracing::info!(socket = %socket.display(), "listening");
     daemon.frontends.get("control").set(frontend::State::Running, socket.display().to_string());
     let daemon = Arc::new(daemon);
-    // Without the TUN, `sandhi connect` and DNS still work: a device that cannot be had is
-    // logged, not fatal.
+    #[cfg(feature = "tun")]
+    serve_tun(&daemon, &config);
+    #[cfg(not(feature = "tun"))]
+    if config.tun.is_some() {
+        let why = "this sandhi was built without the `tun` feature".to_string();
+        tracing::error!("no TUN front end: {why}");
+        daemon.frontends.get("tun").set(frontend::State::Failed { why }, "");
+    }
+    #[cfg(feature = "dns")]
+    serve_dns(&daemon, &config).await;
+    let result = tokio::select! {
+        r = daemon.serve(listener) => r,
+        _ = shutdown() => Ok(()),
+    };
+    let _ = std::fs::remove_file(&socket);
+    result
+}
+
+/// Without the TUN, `sandhi connect` and DNS still work: a device that cannot be had is
+/// logged, not fatal.
+#[cfg(feature = "tun")]
+fn serve_tun(daemon: &Arc<Daemon>, config: &Config) {
     let tun_report = daemon.frontends.get("tun");
     if let Some(t) = &config.tun {
         match tun::Device::open(t) {
@@ -632,7 +672,11 @@ pub async fn run(config: Config) -> Result<()> {
             }
         }
     }
-    // Without DNS, `sandhi connect` still works: a port taken is logged, not fatal.
+}
+
+/// Without DNS, `sandhi connect` still works: a port taken is logged, not fatal.
+#[cfg(feature = "dns")]
+async fn serve_dns(daemon: &Arc<Daemon>, config: &Config) {
     let dns_report = daemon.frontends.get("dns");
     match UdpSocket::bind(config.dns()).await {
         Ok(udp) => {
@@ -645,12 +689,6 @@ pub async fn run(config: Config) -> Result<()> {
             dns_report.set(frontend::State::Failed { why: e.to_string() }, config.dns().to_string());
         }
     }
-    let result = tokio::select! {
-        r = daemon.serve(listener) => r,
-        _ = shutdown() => Ok(()),
-    };
-    let _ = std::fs::remove_file(&socket);
-    result
 }
 
 async fn shutdown() {
