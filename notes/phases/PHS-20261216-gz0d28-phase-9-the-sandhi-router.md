@@ -54,7 +54,7 @@ done ones. The project page's *Progress* lists this phase on one line.
   ([[EXP-20261216-j82pqe]], concluded positive as a draft 2026-12-16: 18 µs p50 a flow at
   fleet scale against a 67 ms direct connect, 107 µs at 1000 machines, a cache hit 0.04 µs,
   swaps do not stall decisions; cedar-policy +98 crates and +6.1 MB)
-- [ ] 9.3 The design, with the owner; an ADR. The security model: the principals (machines
+- [x] 9.3 The design, with the owner; an ADR (ADR-0016, proposed 2026-12-16). The security model: the principals (machines
   by their constant identity, sandhi's tags and groups), resources (this machine's ports
   and forwards, peers, backends) and actions (in, out, across); the schema. What lives in
   the router (the live entity set, local decisions, a cache invalidated on change) and what
@@ -62,6 +62,14 @@ done ones. The project page's *Progress* lists this phase on one line.
   runtime layer and which wins; default deny and how the fleet moves to it without losing
   ssh, mosh and yajna's hub; whether `policy` is a feature or the core. Across backends
   supersedes ADR-0001's "no gateway"
+  Settled with the owner 2026-12-16 ([[AGS-20261216-h8y6f0]]): machines as entities listing
+  their ids per backend (in the file from neusis, or from the hub), a sandhi key proven on
+  every backend later; the hub authors, signs and hands each node only its slice, nodes
+  decide locally and keep the last good bundle, and the local layer can only narrow; Cedar
+  behind a `policy` feature (on in the command; without it a plain allow-list, still deny
+  by default); the fleet moves by an audit mode first, enforcement switched on per machine.
+  Then: outbound's principal is the machine and the local user running sandhi; across
+  backends is a forward whose target is a name another backend owns, decided per flow
 - [ ] 9.4 The router's model: tags on peers and backends, policies, the schema; the base
   from the TOML file and the runtime layer in the state directory, each validated strictly
   before it is taken; swapped in atomically, so a decision in flight never waits on a change
