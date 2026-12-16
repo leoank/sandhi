@@ -38,14 +38,16 @@ done ones. The project page's *Progress* lists this phase on one line.
   `dns` and `tun` the features, forwards, the control socket and the config in the core;
   listening per backend; `io::Error` on the data path and an enum of sandhi's own for
   building and starting; the library never exits the process; ADR-0015
-- [ ] 8.3 The core without the TOML config: a builder in code for backends, names and
+- [x] 8.3 The core without the TOML config: a builder in code for backends, names and
   domains; the router from it rather than from `Config`; keys, auth keys and state
-  directories given as values or paths
-- [ ] 8.4 Backends as features: `tailnet` (sandhi-tailnet and its Go archive an optional
+  directories given as values or paths (2026-12-16: `Node`, `Builder`, `Secret`, `Error`;
+  `sandhi up` is `Builder::from_config` and the front ends started on the node;
+  `tests/node.rs` with and without iroh, and a smoke run of `up`)
+- [x] 8.4 Backends as features: `tailnet` (sandhi-tailnet and its Go archive an optional
   dependency; a hung start an error, not an exit) and `iroh` (iroh and its pinned
   selector); the core builds with neither. The features and the core without them landed
-  2026-12-16 (clippy clean on each alone); the exit on a hung start moves to the daemon
-  with 8.3
+  2026-12-16 (clippy clean on each alone); the exit on a hung start moved to the daemon
+  with 8.3: the library reports `Error::Hung`, `sandhi up` exits 75 on it
 - [x] 8.5 Front ends: `dns` and `tun` as features; forwards, the control socket's line
   protocol and reports, and the TOML config in the core (2026-12-16; the name lookup moved
   from `dns` to the core, which DNS answers from; the config onto the builder is 8.3's)
