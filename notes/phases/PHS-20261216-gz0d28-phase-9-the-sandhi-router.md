@@ -84,7 +84,9 @@ done ones. The project page's *Progress* lists this phase on one line.
   peer list keeps, replacing the 17 ms `whois` per connection; an iroh caller's endpoint id;
   the networks' tags told to the rules when the peer list changes them; a `router` front end
   with its mode and `in_allowed`, `in_refused`, `in_audited`; tests enforcing and auditing.
-  Not yet live: 9.12)
+  Not yet live: 9.12). The owner then (2026-12-17): "architecturally router is not a
+  frontend. It sits between the frontends and backends" — its report moved out of the front
+  ends into its own (`status`'s `router`); ADR-0016 and the architecture say so
 - [ ] 9.6 Outbound decided: `connect`, `Node::dial`, the TUN's flows and pings, and what DNS
   answers for a peer this machine may not reach
 - [ ] 9.7 Across backends: a forward whose target is a peer on another backend, carried by

@@ -71,8 +71,10 @@ The owner chose (2026-12-16, [[AGS-20261216-h8y6f0]]), from these alternatives:
   in `audit` (decided, logged and counted, not enforced) or `enforce`; neusis renders a
   fleet policy allowing today's flows (ssh, mosh, yajna's hub), each machine audits, and
   enforcement is switched on per machine once the audit shows no unexpected refusals.
-- **Telling.** Refusals are counted on the front ends' reports and logged with the rule's
-  id; `sandhi why` says which policy allowed or refused a flow; a candidate set can be tried
+- **Where it sits.** The router is between the front ends and the backends, not a front end:
+  it decides flows going either way through it. Its mode and decisions are its own report
+  (`status`'s `router`, a line of its own in `sandhi status`), not one of the front ends'.
+- **Telling.** Refusals are counted by the router and logged with the rule's id; `sandhi why` says which policy allowed or refused a flow; a candidate set can be tried
   before it is taken.
 - **The engine is a feature.** `policy` (cedar-policy) is off by default in the library and
   on in the `sandhi` command. Without it a node still denies by default and decides from a

@@ -32,6 +32,11 @@ per file in `decisions/`; this document says how the pieces fit and links them.
   derived, read again at start, every 15 s and on a name not on it
   ([[EXP-20261129-32esk5]]).
 - **Target**: (backend, peer, port), what a front end asks the router for.
+- **Router**: between the front ends and the backends, not a front end itself. It picks the
+  backend that owns a name (ADR-0001) and decides whether a flow may happen, in, out or
+  across (ADR-0016); inbound flows pass through it on their way from a backend to a forward
+  or a listener. Its mode and decisions are its own report (`status`'s `router`), beside the
+  backends and the front ends, never among the front ends.
 - **Forward**: (backend, port) to a local address, published inward.
 - **Address**: an address in the TUN's range `198.19.0.0/16` bound to one (backend, peer),
   derived and saved so it survives restarts (phase 2, ADR-0008): the pair's hash picks it,
@@ -48,8 +53,9 @@ flowchart LR
   tun --> router
   router --> ts1[dutavas on leoank]
   router --> ts2[dutavas on runxi]
-  ts1 -- inbound forwards --> local[local services: sshd, saarthi]
-  ts2 -- inbound forwards --> local
+  ts1 -- inbound --> router
+  ts2 -- inbound --> router
+  router -- forwards --> local[local services: sshd, saarthi]
 ```
 
 - `sandhi up` is the daemon: it starts every backend's dutavas, the router, the forwards and the

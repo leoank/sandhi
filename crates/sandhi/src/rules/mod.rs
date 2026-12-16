@@ -215,6 +215,8 @@ enum Engine {
 /// The live rules (ADR-0016).
 pub struct Rules {
     live: ArcSwap<Compiled>,
+    /// The decisions made, by direction and outcome (`in_allowed`, `out_refused`, …).
+    tally: std::sync::Mutex<BTreeMap<&'static str, u64>>,
     base: std::sync::Mutex<Sources>,
     /// Where the local layer is kept; None: not kept (tests, embedders without one).
     local_file: Option<PathBuf>,
@@ -246,12 +248,31 @@ impl Rules {
         let policy_text = read_policies(&base.policies)?;
         let sources = Sources { base, policy_text, local, network: HashMap::new() };
         let compiled = compile(&sources)?;
-        Ok(Rules { live: ArcSwap::from_pointee(compiled), base: std::sync::Mutex::new(sources), local_file })
+        Ok(Rules { live: ArcSwap::from_pointee(compiled), tally: Default::default(), base: std::sync::Mutex::new(sources), local_file })
     }
 
     /// Whether refusals are enforced.
     pub fn mode(&self) -> Mode {
         self.live.load().mode
+    }
+
+    /// One more decision of the kind `what` (`in_allowed`, `in_refused`, `in_audited`, …).
+    pub fn count(&self, what: &'static str) {
+        *self.tally.lock().unwrap().entry(what).or_default() += 1;
+    }
+
+    /// The router as `sandhi status` shows it: its mode, what its rules hold and the
+    /// decisions made.
+    pub fn report(&self) -> serde_json::Value {
+        let s = self.base.lock().unwrap();
+        serde_json::json!({
+            "mode": self.mode(),
+            "machines": s.base.machines.len(),
+            "allow": s.base.allow.len(),
+            "policy_files": s.base.policies.len(),
+            "deny": s.local.deny.len(),
+            "counters": *self.tally.lock().unwrap(),
+        })
     }
 
     /// Decides `flow`. Never blocks on a change being made.

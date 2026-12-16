@@ -331,6 +331,13 @@ pub fn status(v: &Value, p: Paint) -> String {
     }
     let mut out = table(p, &[("BACKEND", false), ("KIND", false), ("STATE", false), ("ONLINE", true), ("IDENTITY", false)], &rows);
     out.push('\n');
+    // the router, between the backends and the front ends (ADR-0016)
+    if let Some(mode) = v["router"]["mode"].as_str() {
+        let (word, tone) = if mode == "enforce" { ("enforcing", Tone::Good) } else { ("auditing", Tone::Warn) };
+        let row = vec![cell("router", Tone::Bold), cell(word, tone), cell(counters(&v["router"]["counters"]), Tone::Plain)];
+        out += &table(p, &[("ROUTER", false), ("MODE", false), ("DECISIONS", false)], &[Some(row)]);
+        out.push('\n');
+    }
     let mut rows = Vec::new();
     for f in list(&v["frontends"]) {
         let state = s(&f["state"]);
@@ -704,6 +711,7 @@ forwards  running  inbound
             "backends": [{"name": "leoank", "kind": "tailnet", "state": "ready", "addresses": ["100.91.65.59", "fd7a:115c:a1e0::1"], "peers": {"total": 21, "online": 18}, "problems": []},
                          {"name": "mesh", "kind": "iroh", "state": "ready", "addresses": ["0e76836163af7826a7100587213d8acb41a4e45279ff2aa8ddc41a1e672b79e1 via https://relay.example.com/"], "peers": {"total": 2, "online": 0}, "problems": ["the system's client is on mesh too"]},
                          {"name": "work", "kind": "tailnet", "state": "failed", "why": "the key was refused"}],
+            "router": {"mode": "audit", "counters": {"in_allowed": 4, "in_audited": 1}},
             "frontends": [{"name": "dns", "state": "running", "detail": "127.0.0.1:53053", "counters": {}}]
         });
         assert_eq!(
@@ -713,6 +721,9 @@ BACKEND  KIND     STATE   ONLINE  IDENTITY
 leoank   tailnet  ready    18/21  100.91.65.59
 mesh     iroh     ready      0/2  0e76836163 via relay.example.com
 work     tailnet  failed
+
+ROUTER  MODE      DECISIONS
+router  auditing  4 let in · 1 let in by the audit
 
 FRONT END  STATE    DETAIL
 dns        running  127.0.0.1:53053

@@ -86,12 +86,12 @@ pub struct Joiner {
     gate: Gate,
 }
 
-/// Where an inbound flow is decided (ADR-0016): by the rules, counted on the router's
-/// report and logged, before a byte reaches the local service.
+/// Where an inbound flow is decided (ADR-0016): by the rules, counted by the router and
+/// logged, before a byte reaches the local service. The router sits between the front ends
+/// and the backends; it is not a front end.
 #[derive(Clone)]
 pub struct Gate {
     rules: Arc<crate::rules::Rules>,
-    report: Arc<Frontend>,
 }
 
 impl Gate {
@@ -107,12 +107,12 @@ impl Gate {
         let v = self.rules.decide(&flow);
         let by = v.by.join(",");
         if v.allowed {
-            self.report.count("in_allowed");
+            self.rules.count("in_allowed");
         } else if v.enforced {
-            self.report.count("in_refused");
+            self.rules.count("in_refused");
             tracing::warn!(%backend, port, %protocol, %caller, identity = identity.unwrap_or("unknown"), %by, "refused by the router");
         } else {
-            self.report.count("in_audited");
+            self.rules.count("in_audited");
             tracing::info!(%backend, port, %protocol, %caller, identity = identity.unwrap_or("unknown"), %by, "the router would refuse this (audit)");
         }
         v.proceeds()
@@ -213,13 +213,7 @@ impl Daemon {
 
     /// Where inbound flows are decided, by the rules this daemon holds now.
     pub fn gate(&self) -> Gate {
-        let report = self.frontends.get("router");
-        let mode = match self.rules.mode() {
-            crate::rules::Mode::Audit => "auditing: refusals counted and logged, not enforced",
-            crate::rules::Mode::Enforce => "enforcing",
-        };
-        report.set(frontend::State::Running, mode);
-        Gate { rules: self.rules.clone(), report }
+        Gate { rules: self.rules.clone() }
     }
 
     /// Answers the control socket until accepting fails.
@@ -469,7 +463,7 @@ impl Daemon {
 
     /// The backends and the front ends, for `sandhi status`.
     pub fn status_report(&self) -> serde_json::Value {
-        json!({"backends": self.backends_report(), "frontends": self.frontends.report()})
+        json!({"backends": self.backends_report(), "router": self.rules.report(), "frontends": self.frontends.report()})
     }
 
     /// The machines on every ready backend, or on `only`, with their status, path and

@@ -513,12 +513,11 @@ async fn own_names_reach_a_peer_on_a_backend_with_no_domains() {
     assert_eq!(found, ["slow"]);
 }
 
-/// The router's counters on the front ends' report, once `key` is there.
+/// The router's report in `status`, once `key` is among its counters.
 async fn router_counters(r: &Rig, key: &str) -> serde_json::Value {
     let mut router = serde_json::Value::Null;
     for _ in 0..100 {
-        let fes = sandhi::client::request(&r.socket, "frontends").await.unwrap();
-        router = fes.as_array().unwrap().iter().find(|f| f["name"] == "router").cloned().unwrap_or_default();
+        router = sandhi::client::request(&r.socket, "status").await.unwrap()["router"].clone();
         if router["counters"][key].as_u64().is_some() {
             break;
         }
@@ -568,8 +567,11 @@ ports = ["22"]
     assert!(!reaches(&r, Some("tailnet:home:nStrangerCNTRL")).await, "a stranger is refused");
     assert!(!reaches(&r, None).await, "a caller the network does not name is refused");
     let router = router_counters(&r, "in_refused").await;
-    assert_eq!(router["state"], "running");
-    assert_eq!(router["detail"], "enforcing");
+    assert_eq!(router["mode"], "enforce");
+    assert_eq!((router["machines"].as_u64(), router["allow"].as_u64()), (Some(1), Some(1)));
+    // not a front end
+    let fes = sandhi::client::request(&r.socket, "frontends").await.unwrap();
+    assert!(!fes.as_array().unwrap().iter().any(|f| f["name"] == "router"), "{fes}");
     assert_eq!(router["counters"]["in_allowed"], 1);
     assert_eq!(router["counters"]["in_refused"], 2);
 }
@@ -594,7 +596,7 @@ async fn a_network_tag_from_the_peer_list_admits_and_audit_lets_a_refusal_throug
         }
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
-    assert!(allowed["detail"].as_str().unwrap().starts_with("auditing"), "{allowed}");
+    assert_eq!(allowed["mode"], "audit", "{allowed}");
     assert!(allowed["counters"]["in_allowed"].as_u64() >= Some(1), "{allowed}");
     assert!(allowed["counters"]["in_audited"].as_u64() >= Some(1), "{allowed}");
 }
