@@ -106,7 +106,8 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
 - `crates/tailnet` (`sandhi-tailnet`): libtailscale's C API declared by hand; libtailscale
   `ac7ed43` built by the flake as a static archive (ADR-0002), patched: its netmap cache
   off, UDP on datagram socketpairs, and `TsnetPing` added (ADR-0011).
-- Nix flake: the dev shell, `checks.workspace` (cargo build and test), `checks.module` (the
+- Nix flake: the dev shell, `checks.workspace` (cargo build and test), `checks.library-*`
+  (the library with no feature and each alone: build, clippy, tests), `checks.module` (the
   home-manager, NixOS, relay and darwin modules, ADR-0006, ADR-0010), `checks.notebook`;
   `homeModules.sandhi`, `nixosModules.sandhi`, `nixosModules.sandhi-relay`,
   `darwinModules.sandhi`; `packages.iroh-relay`.

@@ -87,6 +87,31 @@
             root = ./.;
             fileset = lib.fileset.unions [ ./Cargo.toml ./Cargo.lock ./crates ];
           };
+
+          # The `sandhi` library alone with `feature` (null: none): built, clippy with warnings
+          # as errors, and its tests. Nothing to install.
+          libraryCheck =
+            feature:
+            let
+              features = lib.optional (feature != null) feature;
+              flags = "-p sandhi --no-default-features" + lib.optionalString (feature != null) " --features ${feature}";
+            in
+            pkgs.rustPlatform.buildRustPackage {
+              pname = "sandhi-library-${if feature == null then "core" else feature}";
+              version = "0.1.0";
+              inherit src;
+              cargoLock.lockFile = ./Cargo.lock;
+              LIBTAILSCALE_LIB_DIR = "${libtailscale}/lib";
+              nativeBuildInputs = [ pkgs.clippy ];
+              cargoBuildFlags = [ "-p" "sandhi" ];
+              cargoTestFlags = [ "-p" "sandhi" ];
+              buildNoDefaultFeatures = true;
+              buildFeatures = features;
+              checkNoDefaultFeatures = true;
+              checkFeatures = features;
+              postBuild = "cargo clippy --offline ${flags} --all-targets -- -D warnings";
+              installPhase = "touch $out";
+            };
         in
         {
           packages = rec {
@@ -153,6 +178,14 @@
             cargoLock.lockFile = ./Cargo.lock;
             LIBTAILSCALE_LIB_DIR = "${libtailscale}/lib";
           };
+
+          # The library with no feature and with each alone (ADR-0015), built, linted (missing
+          # docs included) and tested; all of them together is checks.workspace.
+          checks.library-core = libraryCheck null;
+          checks.library-tailnet = libraryCheck "tailnet";
+          checks.library-iroh = libraryCheck "iroh";
+          checks.library-dns = libraryCheck "dns";
+          checks.library-tun = libraryCheck "tun";
 
           # The module evaluates to the service it promises and renders a config sandhi reads.
           checks.module = import ./nix/module-tests.nix {
