@@ -145,7 +145,7 @@ async fn cli() -> Result<()> {
     }
     let config = Config::load(&cli.config.unwrap_or_else(config::default_path))?;
     match cli.command {
-        Command::Up => sandhi::daemon::run(config).await,
+        Command::Up => up(config).await,
         Command::Connect { host, port } => {
             let s = sandhi::client::connect(&config.socket(), &host, port).await?;
             sandhi::client::splice_stdio(s).await?;
@@ -187,5 +187,49 @@ async fn cli() -> Result<()> {
             Ok(())
         }
         Command::Key { .. } => unreachable!("answered above"),
+    }
+}
+
+/// `sandhi up` (ADR-0015): the node the config describes, its control socket, the TUN and
+/// DNS, until SIGTERM or ^C. Without the TUN or DNS, `sandhi connect` still works: either
+/// failing is logged, not fatal.
+async fn up(config: Config) -> Result<()> {
+    let socket = config.socket();
+    let listener = sandhi::bind_control(&socket)?;
+    let node = sandhi::Builder::from_config(&config)?.start().await?;
+    // Each hung tailnet start left a thread blocked for good; a new process starts clean, and
+    // the service manager starts one (launchd KeepAlive, systemd Restart).
+    for name in node.backends() {
+        let node = node.clone();
+        tokio::spawn(async move {
+            if let Err(e @ sandhi::Error::Hung { .. }) = node.ready(&name).await {
+                tracing::error!(error = %e, "exiting for the service manager to start sandhi again");
+                std::process::exit(75);
+            }
+        });
+    }
+    if let Some(t) = &config.tun
+        && let Err(e) = node.serve_tun(t)
+    {
+        tracing::error!(error = %e, "no TUN front end");
+    }
+    if let Err(e) = node.serve_dns(config.dns()).await {
+        tracing::error!(error = %e, "cannot answer DNS");
+    }
+    tracing::info!(socket = %socket.display(), "listening");
+    let result = tokio::select! {
+        r = node.serve_control(listener, &socket) => r.map_err(Into::into),
+        _ = shutdown() => Ok(()),
+    };
+    let _ = std::fs::remove_file(&socket);
+    result
+}
+
+async fn shutdown() {
+    use tokio::signal::unix::{SignalKind, signal};
+    let mut term = signal(SignalKind::terminate()).expect("a SIGTERM handler");
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => {}
+        _ = term.recv() => {}
     }
 }

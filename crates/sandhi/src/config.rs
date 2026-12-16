@@ -174,34 +174,10 @@ impl Config {
         {
             bail!("[tun]: give either device (Linux) or helper (darwin)");
         }
-        let mut owner: HashMap<String, &str> = HashMap::new();
         for (name, b) in &self.backends {
-            if name.is_empty() || !name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {
-                bail!("backend {name:?}: a name is lowercase letters, digits and dashes");
-            }
             b.kind().with_context(|| format!("backend {name}"))?;
-            // The backend's name is a one-label suffix of its own, and `<name>.internal` its
-            // zone of sandhi's own names.
-            let own = [name.clone(), names_zone(name)];
-            for suffix in own.into_iter().chain(b.domains.iter().map(|d| normalise(d))) {
-                if suffix.is_empty() {
-                    bail!("backend {name}: an empty domain");
-                }
-                if let Some(other) = owner.insert(suffix.clone(), name) {
-                    bail!("{suffix} is owned by both {other} and {name}: a name belongs to one backend");
-                }
-            }
-            let mut ports = HashSet::new();
-            for f in &b.forwards {
-                if !ports.insert((f.port, f.protocol)) {
-                    bail!("backend {name}: {} port {} is forwarded twice", f.protocol, f.port);
-                }
-                if f.to.rsplit_once(':').and_then(|(_, p)| p.parse::<u16>().ok()).is_none() {
-                    bail!("backend {name}: forward to {:?} has no port", f.to);
-                }
-            }
         }
-        Ok(())
+        check_backends(self.backends.iter().map(|(name, b)| (name.as_str(), b.domains.as_slice(), b.forwards.as_slice())))
     }
 
     pub fn state_dir(&self) -> PathBuf {
@@ -221,6 +197,40 @@ impl Config {
             _ => self.state_dir().join("sandhi.sock"),
         }
     }
+}
+
+/// Each backend's name, the names it owns and its forwards hold together: a name is
+/// lowercase letters, digits and dashes; a suffix belongs to one backend; a port is
+/// forwarded once and to an address with a port. For a config file and a node built in code
+/// alike (ADR-0015).
+pub fn check_backends<'a>(backends: impl Iterator<Item = (&'a str, &'a [String], &'a [Forward])>) -> Result<()> {
+    let mut owner: HashMap<String, &str> = HashMap::new();
+    for (name, domains, forwards) in backends {
+        if name.is_empty() || !name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') {
+            bail!("backend {name:?}: a name is lowercase letters, digits and dashes");
+        }
+        // The backend's name is a one-label suffix of its own, and `<name>.internal` its
+        // zone of sandhi's own names.
+        let own = [name.to_string(), names_zone(name)];
+        for suffix in own.into_iter().chain(domains.iter().map(|d| normalise(d))) {
+            if suffix.is_empty() {
+                bail!("backend {name}: an empty domain");
+            }
+            if let Some(other) = owner.insert(suffix.clone(), name) {
+                bail!("{suffix} is owned by both {other} and {name}: a name belongs to one backend");
+            }
+        }
+        let mut ports = HashSet::new();
+        for f in forwards {
+            if !ports.insert((f.port, f.protocol)) {
+                bail!("backend {name}: {} port {} is forwarded twice", f.protocol, f.port);
+            }
+            if f.to.rsplit_once(':').and_then(|(_, p)| p.parse::<u16>().ok()).is_none() {
+                bail!("backend {name}: forward to {:?} has no port", f.to);
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The config file's default place.

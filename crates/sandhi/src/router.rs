@@ -36,15 +36,21 @@ pub struct Router {
 
 impl Router {
     pub fn new(config: &Config) -> Router {
+        Router::from_backends(config.backends.iter().map(|(name, b)| (name.as_str(), b.domains.as_slice())))
+    }
+
+    /// From each backend's name and domains, checked already ([`crate::config::check_backends`]).
+    pub fn from_backends<'a>(backends: impl Iterator<Item = (&'a str, &'a [String])>) -> Router {
         let mut suffixes = Vec::new();
         let mut domains = std::collections::BTreeMap::new();
-        for (name, b) in &config.backends {
+        for (name, backend_domains) in backends {
+            let name = name.to_string();
             suffixes.push(Suffix { suffix: name.clone(), backend: name.clone(), alias: true });
-            suffixes.push(Suffix { suffix: names_zone(name), backend: name.clone(), alias: true });
-            for d in &b.domains {
+            suffixes.push(Suffix { suffix: names_zone(&name), backend: name.clone(), alias: true });
+            for d in backend_domains {
                 suffixes.push(Suffix { suffix: normalise(d), backend: name.clone(), alias: false });
             }
-            domains.insert(name.clone(), b.domains.iter().map(|d| normalise(d)).collect());
+            domains.insert(name, backend_domains.iter().map(|d| normalise(d)).collect());
         }
         suffixes.sort_by_key(|s| std::cmp::Reverse(s.suffix.len()));
         Router { suffixes, domains }

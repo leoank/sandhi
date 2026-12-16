@@ -97,7 +97,8 @@ How the TUN's range is routed, how to look at it and how neusis sets it up:
 
 ## Stack
 - Rust 2024, tokio (ADR-0002); hickory-proto for DNS messages.
-- `crates/sandhi`: the library (ADR-0015). The core is the backends' trait, the router, the
+- `crates/sandhi`: the library (ADR-0015): a `Node` built in code (`Node::builder()`, or
+  `Builder::from_config`) that dials and listens by name. The core is the backends' trait, the router, the
   peers, the address book, the forwards, the control socket and the TOML config; the
   features `tailnet`, `iroh`, `dns` and `tun` add the rest, none on by default.
 - `crates/cli` (`sandhi-cli`): the `sandhi` command and daemon, on the library with every

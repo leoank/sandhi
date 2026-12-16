@@ -10,7 +10,10 @@ pub mod daemon;
 #[cfg(feature = "dns")]
 pub mod dns;
 pub mod frontend;
+pub mod node;
 pub mod peers;
 pub mod router;
 #[cfg(feature = "tun")]
 pub mod tun;
+
+pub use node::{Builder, Error, Iroh, Node, Secret, Tailnet, bind_control};

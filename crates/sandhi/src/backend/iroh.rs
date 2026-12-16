@@ -27,7 +27,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::mpsc;
 
 use super::{Backend, BoxDatagrams, BoxFuture, BoxIo, Datagrams, Inbound, InboundUdp, Peer, PeerInfo, PeerPath, Probe};
-use crate::config::IrohConfig;
+use crate::node::{Iroh, Secret};
 
 pub const ALPN: &[u8] = b"sandhi/0";
 const TCP: u8 = b'T';
@@ -63,12 +63,15 @@ pub struct Options {
 }
 
 impl Options {
-    /// From the config, reading the key file (waiting for it, as agenix may be late).
-    pub async fn from_config(name: &str, config: &IrohConfig) -> Result<Options> {
-        let key = read_key(&config.key_file, KEY_WAIT).await?;
-        let relay = config.relay.parse().with_context(|| format!("relay {:?}", config.relay))?;
+    /// From a node's spec, reading a key file (waiting for it, as agenix may be late).
+    pub async fn from_spec(name: &str, spec: &Iroh) -> Result<Options> {
+        let key = match &spec.key {
+            Secret::File(f) => read_key(f, KEY_WAIT).await?,
+            Secret::Value(v) => parse_key(v.as_bytes()).context("the key")?,
+        };
+        let relay = spec.relay.parse().with_context(|| format!("relay {:?}", spec.relay))?;
         let mut roster = BTreeMap::new();
-        for (peer, id) in &config.peers {
+        for (peer, id) in &spec.peers {
             let id = id.parse().map_err(|e| anyhow!("peer {peer}: endpoint id {id:?}: {e}"))?;
             roster.insert(crate::config::normalise(peer), Member { id, addrs: Vec::new() });
         }

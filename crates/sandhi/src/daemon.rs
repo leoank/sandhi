@@ -1,5 +1,6 @@
-//! `sandhi up`: every backend's dutavas, the router, the inbound forwards, the DNS server,
-//! the TUN front end and the control socket that `sandhi connect` and `sandhi status` talk to (ADR-0005).
+//! A node's insides ([`crate::Node`], ADR-0015): every backend's state, the router, the
+//! inbound forwards, what the DNS server and the TUN front end ask, and the control socket
+//! that `sandhi connect` and `sandhi status` talk to (ADR-0005).
 //!
 //! The control protocol is one line from the client, `connect <host> <port>` or `status`.
 //! To `connect` the daemon answers `ok` and splices the socket to the peer from then on, or
@@ -19,21 +20,11 @@ use tokio::net::{TcpStream, UdpSocket, UnixListener, UnixStream};
 use tokio::sync::{mpsc, watch};
 
 use crate::addresses::Addresses;
-#[cfg(feature = "iroh")]
-use crate::backend::iroh::{IrohBackend, Options as IrohOptions};
-#[cfg(feature = "tailnet")]
-use crate::backend::tailnet::{Hung, TailnetBackend};
 use crate::backend::{Backend, BoxDatagrams, BoxIo, Inbound, InboundUdp, PeerInfo, PeerPath, Probe};
-#[cfg(any(feature = "tailnet", feature = "iroh"))]
-use crate::config::Kind;
-use crate::config::{Config, Forward, Protocol};
-#[cfg(feature = "dns")]
-use crate::dns;
+use crate::config::{Forward, Protocol};
 use crate::frontend::{self, Frontend, Frontends};
 use crate::peers::{Found, Peers};
 use crate::router::Router;
-#[cfg(feature = "tun")]
-use crate::tun;
 
 /// What the daemon knows of a name.
 #[derive(Debug, PartialEq, Eq)]
@@ -61,7 +52,11 @@ pub enum State {
         /// Forwards that could not be set up.
         problems: Vec<String>,
     },
-    Failed(String),
+    Failed {
+        why: String,
+        /// Its start hung again and again (`Error::Hung`): the process is best started afresh.
+        hung: bool,
+    },
 }
 
 struct Entry {
@@ -141,7 +136,13 @@ impl Joiner {
 
     pub fn failed(self, why: String) {
         tracing::error!(backend = %self.name, %why, "failed");
-        self.tx.send_replace(State::Failed(why));
+        self.tx.send_replace(State::Failed { why, hung: false });
+    }
+
+    /// Its start hung, again and again: failed, and the process should be started afresh.
+    pub fn hung(self, why: String) {
+        tracing::error!(backend = %self.name, %why, "hung");
+        self.tx.send_replace(State::Failed { why, hung: true });
     }
 }
 
@@ -322,13 +323,61 @@ impl Daemon {
         loop {
             match &*rx.borrow_and_update() {
                 State::Ready { backend, .. } => return Ok(backend.clone()),
-                State::Failed(why) => bail!("{name} failed: {why}"),
+                State::Failed { why, .. } => bail!("{name} failed: {why}"),
                 State::Joining => {}
             }
             if tokio::time::timeout_at(deadline, rx.changed()).await.is_err() {
                 bail!("{name} is still joining");
             }
         }
+    }
+
+    /// The backends' names.
+    pub fn backend_names(&self) -> Vec<String> {
+        self.backends.keys().cloned().collect()
+    }
+
+    /// Waits, with no limit, until `name` has joined or failed (ADR-0015).
+    pub async fn joined(&self, name: &str) -> std::result::Result<Arc<dyn Backend>, crate::Error> {
+        let entry = self.backends.get(name).ok_or_else(|| crate::Error::NoBackend(name.to_string()))?;
+        let mut rx = entry.state.clone();
+        loop {
+            match &*rx.borrow_and_update() {
+                State::Ready { backend, .. } => return Ok(backend.clone()),
+                State::Failed { why, hung: false } => {
+                    return Err(crate::Error::Failed { backend: name.to_string(), why: why.clone() });
+                }
+                State::Failed { why, hung: true } => {
+                    return Err(crate::Error::Hung { backend: name.to_string(), why: why.clone() });
+                }
+                State::Joining => {}
+            }
+            if rx.changed().await.is_err() {
+                return Err(crate::Error::Failed { backend: name.to_string(), why: "the node is gone".into() });
+            }
+        }
+    }
+
+    /// `name`'s backend once ready, waiting as a dial does, for the library's calls: no such
+    /// backend is NotFound, a failed one NotConnected, one still joining TimedOut.
+    pub async fn ready_io(&self, name: &str) -> io::Result<Arc<dyn Backend>> {
+        if !self.backends.contains_key(name) {
+            return Err(io::Error::new(io::ErrorKind::NotFound, format!("no backend {name}")));
+        }
+        match tokio::time::timeout(self.wait_for_join, self.joined(name)).await {
+            Ok(Ok(b)) => Ok(b),
+            Ok(Err(e)) => Err(io::Error::new(io::ErrorKind::NotConnected, e.to_string())),
+            Err(_) => Err(io::Error::new(io::ErrorKind::TimedOut, format!("{name} is still joining"))),
+        }
+    }
+
+    /// The backend that owns `name`, once ready, and the name to dial on it.
+    pub async fn route_ready(&self, name: &str) -> io::Result<(Arc<dyn Backend>, String)> {
+        let route = self
+            .router
+            .route(name)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, format!("no backend owns {name}")))?;
+        Ok((self.ready_io(&route.backend).await?, route.host))
     }
 
     /// Every backend as `sandhi backends` shows it (ADR-0013): its kind, state, addresses,
@@ -354,7 +403,7 @@ impl Daemon {
                     };
                     b["problems"] = json!(problems);
                 }
-                State::Failed(why) => {
+                State::Failed { why, .. } => {
                     b["state"] = json!("failed");
                     b["why"] = json!(why.replace('\n', " "));
                 }
@@ -400,7 +449,7 @@ impl Daemon {
         let b = match &*entry.state.borrow() {
             State::Ready { backend, .. } => backend.clone(),
             State::Joining => bail!("{backend} is joining"),
-            State::Failed(why) => bail!("{backend} failed: {why}"),
+            State::Failed { why, .. } => bail!("{backend} failed: {why}"),
         };
         Ok(b.peer_info().await?)
     }
@@ -577,134 +626,6 @@ pub async fn read_line(s: &mut (impl AsyncRead + Unpin)) -> Result<String> {
 
 fn one_line(e: &anyhow::Error) -> String {
     format!("{e:#}").replace('\n', " ")
-}
-
-/// Runs the daemon from a config until interrupted.
-pub async fn run(config: Config) -> Result<()> {
-    let state_dir = config.state_dir();
-    private_dir(&state_dir)?;
-    let socket = config.socket();
-    let listener = bind(&socket)?;
-
-    let addresses = Addresses::load(&state_dir.join("addresses"))?;
-    let mut daemon = Daemon::new(Router::new(&config), addresses);
-    let mut joins = Vec::new();
-    for (name, b) in &config.backends {
-        let kind = b.kind()?;
-        joins.push((daemon.add(name, kind.label(), b.forwards.clone()), kind));
-    }
-    for (joiner, kind) in joins {
-        match kind {
-            #[cfg(feature = "tailnet")]
-            Kind::Tailnet(t) => {
-                let state_dir = state_dir.clone();
-                tokio::spawn(async move {
-                    match TailnetBackend::start(&joiner.name, &t, &state_dir).await {
-                        Ok(b) => joiner.ready(Arc::new(b)),
-                        // Each hung start left a thread blocked; a new process starts clean,
-                        // and the service manager starts one (launchd KeepAlive, systemd
-                        // Restart).
-                        Err(e) if e.is::<Hung>() => {
-                            tracing::error!(backend = %joiner.name, error = %format!("{e:#}"), "exiting for the service manager to start sandhi again");
-                            std::process::exit(75);
-                        }
-                        Err(e) => joiner.failed(format!("{e:#}")),
-                    }
-                });
-            }
-            #[cfg(feature = "iroh")]
-            Kind::Iroh(i) => {
-                tokio::spawn(async move {
-                    let started = async {
-                        let opts = IrohOptions::from_config(&joiner.name, &i).await?;
-                        IrohBackend::start(opts).await
-                    };
-                    match started.await {
-                        Ok(b) => joiner.ready(Arc::new(b)),
-                        Err(e) => joiner.failed(format!("{e:#}")),
-                    }
-                });
-            }
-            #[allow(unreachable_patterns)]
-            other => joiner.failed(format!("this sandhi was built without the `{}` feature", other.label())),
-        }
-    }
-    tracing::info!(socket = %socket.display(), "listening");
-    daemon.frontends.get("control").set(frontend::State::Running, socket.display().to_string());
-    let daemon = Arc::new(daemon);
-    #[cfg(feature = "tun")]
-    serve_tun(&daemon, &config);
-    #[cfg(not(feature = "tun"))]
-    if config.tun.is_some() {
-        let why = "this sandhi was built without the `tun` feature".to_string();
-        tracing::error!("no TUN front end: {why}");
-        daemon.frontends.get("tun").set(frontend::State::Failed { why }, "");
-    }
-    #[cfg(feature = "dns")]
-    serve_dns(&daemon, &config).await;
-    let result = tokio::select! {
-        r = daemon.serve(listener) => r,
-        _ = shutdown() => Ok(()),
-    };
-    let _ = std::fs::remove_file(&socket);
-    result
-}
-
-/// Without the TUN, `sandhi connect` and DNS still work: a device that cannot be had is
-/// logged, not fatal.
-#[cfg(feature = "tun")]
-fn serve_tun(daemon: &Arc<Daemon>, config: &Config) {
-    let tun_report = daemon.frontends.get("tun");
-    if let Some(t) = &config.tun {
-        match tun::Device::open(t) {
-            Ok(dev) => {
-                let daemon = daemon.clone();
-                tokio::spawn(async move {
-                    if let Err(e) = tun::serve(daemon, dev).await {
-                        tracing::error!(error = %format!("{e:#}"), "the TUN front end stopped");
-                        tun_report.set(frontend::State::Failed { why: one_line(&e) }, "");
-                    }
-                });
-            }
-            Err(e) => {
-                tracing::error!(error = %format!("{e:#}"), "no TUN front end");
-                tun_report.set(frontend::State::Failed { why: one_line(&e) }, "");
-            }
-        }
-    }
-}
-
-/// Without DNS, `sandhi connect` still works: a port taken is logged, not fatal.
-#[cfg(feature = "dns")]
-async fn serve_dns(daemon: &Arc<Daemon>, config: &Config) {
-    let dns_report = daemon.frontends.get("dns");
-    match UdpSocket::bind(config.dns()).await {
-        Ok(udp) => {
-            tracing::info!(dns = %config.dns(), "answering DNS");
-            dns_report.set(frontend::State::Running, config.dns().to_string());
-            tokio::spawn(dns::serve(daemon.clone(), udp));
-        }
-        Err(e) => {
-            tracing::error!(dns = %config.dns(), error = %e, "cannot answer DNS");
-            dns_report.set(frontend::State::Failed { why: e.to_string() }, config.dns().to_string());
-        }
-    }
-}
-
-async fn shutdown() {
-    use tokio::signal::unix::{SignalKind, signal};
-    let mut term = signal(SignalKind::terminate()).expect("a SIGTERM handler");
-    tokio::select! {
-        _ = tokio::signal::ctrl_c() => {}
-        _ = term.recv() => {}
-    }
-}
-
-fn private_dir(dir: &Path) -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
-    std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))
-        .with_context(|| format!("restricting {}", dir.display()))
 }
 
 /// The control socket, for this user only. A socket left by a daemon that died is

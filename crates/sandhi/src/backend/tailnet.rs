@@ -11,7 +11,7 @@ use tokio::sync::mpsc;
 use tokio_stream::StreamExt;
 
 use super::{Backend, BoxDatagrams, BoxFuture, BoxIo, Datagrams, Inbound, InboundUdp, Peer, PeerInfo, PeerPath, Probe};
-use crate::config::TailnetConfig;
+use crate::node::{Secret, Tailnet as Spec};
 
 /// A start from saved state returns before the netmap names the peers, so a dial by name
 /// may fail at first ([[saarthi/EXP-20261112-rq8kgc]]): dials are retried this long after
@@ -52,21 +52,25 @@ pub struct TailnetBackend {
 
 impl TailnetBackend {
     /// Joins `name`'s tailnet with its state under `state_dir/<name>`.
-    pub async fn start(name: &str, config: &TailnetConfig, state_dir: &Path) -> Result<TailnetBackend> {
-        let hostname = match &config.hostname {
+    pub async fn start(name: &str, spec: &Spec, state_dir: &Path) -> Result<TailnetBackend> {
+        let hostname = match &spec.hostname {
             Some(h) => h.clone(),
             None => this_hostname()?,
         };
         let dir = state_dir.join(name);
-        if let Some(file) = &config.authkey_file {
+        if let Some(Secret::File(file)) = &spec.auth_key {
             wait_for_key(file, &dir, JOIN_LIMIT, KEY_POLL).await?;
         }
+        let authkey = spec.auth_key.clone().map(|k| match k {
+            Secret::File(f) => AuthKey::File(f),
+            Secret::Value(v) => AuthKey::Value(v),
+        });
         let opts = Options {
             name: name.to_string(),
             dir,
             hostname,
-            authkey: config.authkey_file.clone().map(AuthKey::File),
-            ephemeral: config.ephemeral,
+            authkey,
+            ephemeral: spec.ephemeral,
             give_up_after: Some(JOIN_LIMIT),
             stall_after: Some(STALL),
         };

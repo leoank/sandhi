@@ -40,19 +40,24 @@ The owner chose (2026-12-16, [[AGS-20261216-dhsn9k]]), from these alternatives:
   protocol, both its server and its client (ADR-0005, ADR-0013). The `Backend` trait is public, so an embedder may bring a
   backend of its own. The TOML config (`Config::load`) is in the core and turns into a
   builder; a backend kind the build lacks is an error naming the feature.
-- **Building a node.** `Node::builder()` takes a state directory and backends by name, each
-  with its domains and forwards: `.tailnet(name, Tailnet { hostname, auth key as a file or
-  value, ephemeral })`, `.iroh(name, Iroh { key as a file or value, relay, roster })`, or
-  `.backend(name, Arc<dyn Backend>)`. `start()` returns the node at once, with each backend
-  joining in the background as the daemon does; `node.ready(name)` waits for one.
+- **Building a node.** `Node::builder()` takes a state directory (required, so an embedder
+  never shares the daemon's identities) and backends by name: `.tailnet(name, Tailnet {
+  hostname, auth_key, ephemeral })`, `.iroh(name, Iroh { key, relay, peers })`, keys a
+  `Secret::File` or `Secret::Value`, or `.backend(name, Arc<dyn Backend>)`; then
+  `.domain(backend, d)` and `.forward(backend, port, to, protocol)`. The checks a config
+  file gets apply. `start()` returns the node at once, with each backend joining in the
+  background as the daemon does; `node.ready(name)` waits for one with no limit.
+  `Builder::from_config` is the same from the TOML file.
 - **Using it.** `node.dial(name, port)` and `node.dial_udp(name, port)` by any name the
   router knows (`rogue.leoank`, `rogue.tail1234.ts.net`, `rogue.mesh.internal`);
   `node.listen(backend, port)` and `node.listen_udp(backend, port)`, giving each caller's
-  name; `node.peers(backend)`, `node.ping(name)`, `node.probe(name)`. Front ends are started
-  on the node: `node.serve_control(socket)`, `node.serve_dns(addr)` (`dns`),
-  `node.serve_tun(device)` (`tun`).
+  name; `node.peers(backend)`, `node.ping(name, wait)`, `node.probe(name, wait)`. Front
+  ends are started on the node: `node.serve_control(listener, …)` on a socket from
+  `bind_control(path)`, `node.serve_dns(addr)` (`dns`), `node.serve_tun(&TunConfig)`
+  (`tun`). `sandhi up` is these on the node `from_config` builds.
 - **Errors.** `std::io::Error` from dialling, listening and the flows, its kind saying what
-  happened (not found, refused, timed out). `sandhi::Error` from building and starting: a
+  happened: NotFound for a name no backend owns or no such backend, NotConnected for a
+  backend that failed, TimedOut for one still joining, and the backend's own otherwise. `sandhi::Error` from building and starting: a
   bad config, a key that cannot be read, a backend that failed or whose start hung. The
   library never exits the process: a hung tailnet start is reported, and the `sandhi`
   daemon is what exits for its service manager.
