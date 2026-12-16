@@ -70,9 +70,14 @@ done ones. The project page's *Progress* lists this phase on one line.
   by default); the fleet moves by an audit mode first, enforcement switched on per machine.
   Then: outbound's principal is the machine and the local user running sandhi; across
   backends is a forward whose target is a name another backend owns, decided per flow
-- [ ] 9.4 The router's model: tags on peers and backends, policies, the schema; the base
+- [x] 9.4 The router's model: tags on peers and backends, policies, the schema; the base
   from the TOML file and the runtime layer in the state directory, each validated strictly
   before it is taken; swapped in atomically, so a decision in flight never waits on a change
+  (2026-12-16, `rules/`: `[router]` with machines by identity, tags in tags, allow entries
+  and policy files; a local layer of refusals in `router-local.json`; an allow-list engine,
+  and with `policy` one Cedar set of the files, the entries as `permit`s and the refusals
+  as `forbid`s; one table of flows decided alike by both; `checks.library-policy`. Audit by
+  default; nothing enforced until 9.5)
 - [ ] 9.5 Inbound decided: every forward and `listen` asks the router with the caller's
   constant identity before a byte reaches the local service; refusals counted on the front
   ends' reports and logged
