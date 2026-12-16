@@ -74,6 +74,8 @@ pub struct Daemon {
     pub frontends: Frontends,
     /// Who may talk to whom (ADR-0016).
     pub rules: Arc<crate::rules::Rules>,
+    /// The local user this daemon runs as (by its uid).
+    user: Arc<str>,
 }
 
 /// Settles one backend's state once its dutavas has joined, or not.
@@ -92,6 +94,8 @@ pub struct Joiner {
 #[derive(Clone)]
 pub struct Gate {
     rules: Arc<crate::rules::Rules>,
+    /// The local user this daemon runs as: the principal of its outbound flows.
+    user: Arc<str>,
 }
 
 impl Gate {
@@ -105,15 +109,36 @@ impl Gate {
             protocol,
         };
         let v = self.rules.decide(&flow);
+        let keys = ("in_allowed", "in_refused", "in_audited");
+        self.settle(&v, keys, || format!("in from {caller} ({}) to {protocol} port {port} on {backend}", identity.unwrap_or("unknown")))
+    }
+
+    /// Whether this machine's user may reach `peer` (its `identity`, where its network says)
+    /// on `backend` at `port`.
+    pub fn admit_out(&self, backend: &str, peer: &str, identity: Option<&str>, port: u16, protocol: Protocol) -> bool {
+        let flow = crate::rules::Flow::Out {
+            backend: backend.to_string(),
+            user: self.user.to_string(),
+            peer: identity.unwrap_or("unknown").to_string(),
+            port,
+            protocol,
+        };
+        let v = self.rules.decide(&flow);
+        let keys = ("out_allowed", "out_refused", "out_audited");
+        self.settle(&v, keys, || format!("out from {} to {peer} ({}) {protocol} port {port} on {backend}", self.user, identity.unwrap_or("unknown")))
+    }
+
+    /// Counts and logs a decision; whether the flow goes ahead.
+    fn settle(&self, v: &crate::rules::Verdict, keys: (&'static str, &'static str, &'static str), flow: impl Fn() -> String) -> bool {
         let by = v.by.join(",");
         if v.allowed {
-            self.rules.count("in_allowed");
+            self.rules.count(keys.0);
         } else if v.enforced {
-            self.rules.count("in_refused");
-            tracing::warn!(%backend, port, %protocol, %caller, identity = identity.unwrap_or("unknown"), %by, "refused by the router");
+            self.rules.count(keys.1);
+            tracing::warn!(flow = %flow(), %by, "refused by the router");
         } else {
-            self.rules.count("in_audited");
-            tracing::info!(%backend, port, %protocol, %caller, identity = identity.unwrap_or("unknown"), %by, "the router would refuse this (audit)");
+            self.rules.count(keys.2);
+            tracing::info!(flow = %flow(), %by, "the router would refuse this (audit)");
         }
         v.proceeds()
     }
@@ -191,6 +216,7 @@ impl Daemon {
             wait_for_join: WAIT_FOR_JOIN,
             frontends: Frontends::default(),
             rules: Arc::new(crate::rules::Rules::new(Default::default(), None).expect("empty rules compile")),
+            user: crate::rules::local_user().unwrap_or_else(|| "unknown".into()).into(),
         }
     }
 
@@ -213,7 +239,43 @@ impl Daemon {
 
     /// Where inbound flows are decided, by the rules this daemon holds now.
     pub fn gate(&self) -> Gate {
-        Gate { rules: self.rules.clone() }
+        Gate { rules: self.rules.clone(), user: self.user.clone() }
+    }
+
+    /// Whether this machine's user may reach `host:port` on `backend` (ADR-0016), the peer
+    /// named by its identity from the backend's peer list; PermissionDenied when the router
+    /// refuses it.
+    pub async fn may_reach(&self, backend: &str, host: &str, port: u16, protocol: Protocol) -> io::Result<()> {
+        let identity = self.identity_of(backend, host).await;
+        if self.gate().admit_out(backend, host, identity.as_deref(), port, protocol) {
+            Ok(())
+        } else {
+            Err(io::Error::new(io::ErrorKind::PermissionDenied, format!("the router refuses {protocol} {host}:{port} on {backend}")))
+        }
+    }
+
+    /// `host`'s identity on `backend`, as its peer list gives it.
+    async fn identity_of(&self, backend: &str, host: &str) -> Option<String> {
+        let peers = match &*self.backends.get(backend)?.state.borrow() {
+            State::Ready { peers, .. } => peers.clone(),
+            _ => return None,
+        };
+        match peers.find(host).await {
+            Found::Peer(p) => p.identity,
+            _ => None,
+        }
+    }
+
+    /// The backend that owns `name`, once ready, and the name to dial on it, if this
+    /// machine's user may reach its `port`.
+    pub async fn route_reach(&self, name: &str, port: u16, protocol: Protocol) -> io::Result<(Arc<dyn Backend>, String)> {
+        let route = self
+            .router
+            .route(name)
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, format!("no backend owns {name}")))?;
+        let backend = self.ready_io(&route.backend).await?;
+        self.may_reach(&route.backend, &route.host, port, protocol).await?;
+        Ok((backend, route.host))
     }
 
     /// Answers the control socket until accepting fails.
@@ -287,6 +349,7 @@ impl Daemon {
     pub async fn open(&self, host: &str, port: u16) -> Result<BoxIo> {
         let route = self.router.route(host).ok_or_else(|| anyhow!("no backend owns {host}"))?;
         let backend = self.ready(&route.backend).await?;
+        self.may_reach(&route.backend, &route.host, port, Protocol::Tcp).await?;
         backend
             .dial(&route.host, port)
             .await
@@ -299,6 +362,7 @@ impl Daemon {
         let IpAddr::V4(ip) = addr.ip() else { bail!("{addr}: no peer has an IPv6 address here") };
         let (name, host) = self.addresses.lookup(ip).ok_or_else(|| anyhow!("{ip} was given to no peer"))?;
         let backend = self.ready(&name).await?;
+        self.may_reach(&name, &host, addr.port(), Protocol::Tcp).await?;
         backend
             .dial(&host, addr.port())
             .await
@@ -311,6 +375,7 @@ impl Daemon {
         let IpAddr::V4(ip) = addr.ip() else { bail!("{addr}: no peer has an IPv6 address here") };
         let (name, host) = self.addresses.lookup(ip).ok_or_else(|| anyhow!("{ip} was given to no peer"))?;
         let backend = self.ready(&name).await?;
+        self.may_reach(&name, &host, addr.port(), Protocol::Udp).await?;
         backend
             .dial_udp(&host, addr.port())
             .await

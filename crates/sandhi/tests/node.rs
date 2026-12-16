@@ -193,3 +193,14 @@ async fn an_iroh_backend_needs_its_feature_and_a_good_key() {
         assert!(matches!(started, Err(Error::Config(why)) if why.contains("without the `iroh` feature")));
     }
 }
+
+#[tokio::test]
+async fn a_dial_the_rules_refuse_is_permission_denied() {
+    let dir = tempfile::tempdir().unwrap();
+    let home = Arc::new(Loopback { echo: echo().await, ..Default::default() });
+    let rules: sandhi::rules::RouterConfig = toml::from_str("mode = \"enforce\"").unwrap();
+    let node = Node::builder().state_dir(dir.path()).backend("home", home).router(rules).start().await.unwrap();
+    let e = node.dial("ghost.home", 22).await.err().unwrap();
+    assert_eq!(e.kind(), io::ErrorKind::PermissionDenied, "{e}");
+    assert_eq!(node.status()["router"]["counters"]["out_refused"], 1);
+}

@@ -50,7 +50,8 @@ involved.
   the domains given to the backend) and `<peer>.<backend>.internal` all reach a peer
   (ADR-0001, ADR-0012).
 - **Errors.** Dialling and listening give `std::io::Error`: NotFound (no backend owns the
-  name), NotConnected (the backend failed), TimedOut (still joining). Building gives
+  name), NotConnected (the backend failed), TimedOut (still joining), PermissionDenied (the
+  router's rules refuse it, ADR-0016). Building gives
   `sandhi::Error`. A tailnet start that hangs again and again is `Error::Hung`: the
   process is best restarted, which the library leaves to the program.
 - **Logs.** sandhi logs through `tracing`. tsnet logs to `tsnet.log` beside its state,

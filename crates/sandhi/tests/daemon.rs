@@ -600,3 +600,30 @@ async fn a_network_tag_from_the_peer_list_admits_and_audit_lets_a_refusal_throug
     assert!(allowed["counters"]["in_allowed"].as_u64() >= Some(1), "{allowed}");
     assert!(allowed["counters"]["in_audited"].as_u64() >= Some(1), "{allowed}");
 }
+
+#[tokio::test]
+async fn an_enforcing_router_lets_this_machine_reach_only_whom_its_rules_allow() {
+    let r = rig_with(
+        vec![],
+        Some(rules(
+            r#"
+mode = "enforce"
+[[allow]]
+direction = "out"
+to = ["tailnet:home:nGhostCNTRL"]
+ports = ["22"]
+"#,
+        )),
+    )
+    .await;
+    // ghost001's identity comes from the peer list; rogue has none
+    let mut s = sandhi::client::connect(&r.socket, "ghost001.home", 22).await.unwrap();
+    assert_eq!(round_trip(&mut s, "ssh").await, "home:ssh");
+    let e = sandhi::client::connect(&r.socket, "ghost001.home", 443).await.unwrap_err();
+    assert!(format!("{e:#}").contains("the router refuses tcp ghost001:443 on home"), "{e:#}");
+    let e = sandhi::client::connect(&r.socket, "rogue.home", 22).await.unwrap_err();
+    assert!(format!("{e:#}").contains("the router refuses"), "{e:#}");
+    let router = router_counters(&r, "out_refused").await;
+    assert_eq!(router["counters"]["out_allowed"], 1, "{router}");
+    assert_eq!(router["counters"]["out_refused"], 2, "{router}");
+}

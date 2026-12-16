@@ -334,15 +334,16 @@ impl Node {
 
     /// A TCP connection to `name:port`, by any name a backend owns: `rogue.home`,
     /// `rogue.tail1234.ts.net`, `rogue.home.internal`. Waits for a backend still joining
-    /// (see [`Builder::wait_for_join`]).
+    /// (see [`Builder::wait_for_join`]). PermissionDenied when the router's rules refuse it
+    /// (ADR-0016).
     pub async fn dial(&self, name: &str, port: u16) -> io::Result<BoxIo> {
-        let (backend, host) = self.daemon.route_ready(name).await?;
+        let (backend, host) = self.daemon.route_reach(name, port, Protocol::Tcp).await?;
         backend.dial(&host, port).await
     }
 
     /// UDP to `name:port`, a datagram per call.
     pub async fn dial_udp(&self, name: &str, port: u16) -> io::Result<BoxDatagrams> {
-        let (backend, host) = self.daemon.route_ready(name).await?;
+        let (backend, host) = self.daemon.route_reach(name, port, Protocol::Udp).await?;
         backend.dial_udp(&host, port).await
     }
 

@@ -575,6 +575,9 @@ fn counters(c: &Value) -> String {
         ("in_allowed", "let in", "let in", None),
         ("in_refused", "refused in", "refused in", None),
         ("in_audited", "let in by the audit", "let in by the audit", None),
+        ("out_allowed", "let out", "let out", None),
+        ("out_refused", "refused out", "refused out", None),
+        ("out_audited", "let out by the audit", "let out by the audit", None),
         ("dropped", "dropped", "dropped", None),
         ("fragments_dropped", "fragment dropped", "fragments dropped", None),
     ];

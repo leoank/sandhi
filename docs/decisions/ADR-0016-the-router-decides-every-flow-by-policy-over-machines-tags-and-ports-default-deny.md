@@ -47,11 +47,15 @@ The owner chose (2026-12-16, [[AGS-20261216-h8y6f0]]), from these alternatives:
   it is decided. The schema is versioned; a set that does not validate against
   it strictly is refused whole.
 - **Where flows are decided.** In: when a forward or a `listen` accepts, before a byte
-  reaches the local service. Out: in `connect`, `Node::dial` and `dial_udp`, at a TUN flow's
-  first packet and ping, and DNS answers no name of a peer this machine may not reach.
+  reaches the local service. Out: in `connect`, `Node::dial` and `dial_udp`, and at a TUN
+  flow's first packet. DNS answers every peer's name, as it cannot know the port a name will
+  be dialled on, and pings (answered by the network, reaching no service) are a diagnostic
+  outside the rules (the owner, 2026-12-17).
   Across: a forward whose `to` is a name another backend owns (`22 → karkinos.anklab-iroh:22`),
   decided per flow with both identities; this supersedes ADR-0001's "no gateway" for such
-  forwards only.
+  forwards only. A refused dial is `PermissionDenied` to the library's caller, an `error`
+  line to `sandhi connect`, a reset to a TUN flow; a refused caller's connection is closed
+  before a byte reaches the service.
 - **Lean.** Once per flow, never per packet. The caller's identity comes from an address →
   identity map kept current with each backend's peer list (no `whois` per connection);
   requests are built from entity ids held, not parsed; the entity set is live, updated as

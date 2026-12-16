@@ -41,8 +41,8 @@ pub struct Peers {
 
 #[derive(Default)]
 struct List {
-    /// Name to online.
-    by_name: HashMap<String, bool>,
+    /// Name to online, and its identity as the router's rules name it.
+    by_name: HashMap<String, (bool, Option<String>)>,
     /// The last read tried, whether it worked or not.
     tried: Option<Instant>,
     /// Whether the last read that worked gave a list. The list it gave is kept after.
@@ -102,13 +102,14 @@ impl Peers {
     /// (peers, online), or None while the list is not known.
     pub fn count(&self) -> Option<(usize, usize)> {
         let list = self.list.lock().unwrap();
-        list.known.then(|| (list.by_name.len(), list.by_name.values().filter(|&&o| o).count()))
+        list.known.then(|| (list.by_name.len(), list.by_name.values().filter(|(o, _)| *o).count()))
     }
 
     fn get(&self, name: &str) -> Option<Peer> {
         let list = self.list.lock().unwrap();
-        let (full, &online) = list.by_name.get_key_value(name).or_else(|| list.by_name.iter().find(|(n, _)| names(name, n)))?;
-        Some(Peer { name: full.clone(), online, ..Default::default() })
+        let (full, (online, identity)) =
+            list.by_name.get_key_value(name).or_else(|| list.by_name.iter().find(|(n, _)| names(name, n)))?;
+        Some(Peer { name: full.clone(), online: *online, identity: identity.clone(), ..Default::default() })
     }
 
     /// With `reading` held. A failed read keeps the list it had.
@@ -124,7 +125,7 @@ impl Peers {
                     .filter(|p| !p.tags.is_empty())
                     .filter_map(|p| Some((p.identity.clone()?, p.tags.clone())))
                     .collect();
-                list.by_name = peers.into_iter().map(|p| (p.name, p.online)).collect();
+                list.by_name = peers.into_iter().map(|p| (p.name, (p.online, p.identity))).collect();
                 list.known = true;
                 if self.rules.is_some() && tags != list.tags {
                     changed = Some(tags);
