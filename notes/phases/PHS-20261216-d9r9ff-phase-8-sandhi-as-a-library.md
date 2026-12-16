@@ -4,8 +4,8 @@ type: phase
 schema_version: 1
 title: "Phase 8: sandhi as a library"
 project: PRJ-0001
-status: planned           # planned | active | done | abandoned
-since: null               # the commit it started at: yajna phase start
+status: active
+since: af75461909e851205777102c7f67cc10e38506b0
 until: null               # the commit it finished at: yajna phase done
 commits: []               # its work besides commits that change this page: yajna phase claim
 created: 2026-12-16
@@ -27,26 +27,32 @@ top of this.
 ## Progress
 One item per piece of work, ticked when it lands; add items as the plan grows and keep the
 done ones. The project page's *Progress* lists this phase on one line.
-- [ ] 8.1 What an embedder pays, before the boundaries are fixed: build a small embedder
+- [x] 8.1 What an embedder pays, before the boundaries are fixed: build a small embedder
   with each backend and front end alone and together, and measure dependencies, clean build
   time and binary size; and check that two nodes in one process, and a node beside the
-  system's sandhi daemon on the same tailnet, each keep an identity of their own (an `EXP`
-  with a run script)
-- [ ] 8.2 The design, with the owner: the public API (a node built in code, `dial`,
-  `listen`, `dial_udp`, `listen_udp`, `peers`, `ping` by name across its backends), the
-  feature list and what the core keeps, the error type, which modules stay private, and how
-  a consumer gets libtailscale from the flake; an ADR
+  system's sandhi daemon on the same tailnet, each keep an identity of their own
+  ([[EXP-20261216-dj0xab]], concluded positive as a draft 2026-12-16: the core 30 crates and
+  0.7 MB, iroh +227 crates and +11.2 MB, tailnet +20.3 MB, each front end at most +0.4 MB
+  but tun and dns 43 crates each; two leoank nodes in one process independent)
+- [x] 8.2 The design, with the owner (2026-12-16): no default features; `tailnet`, `iroh`,
+  `dns` and `tun` the features, forwards, the control socket and the config in the core;
+  listening per backend; `io::Error` on the data path and an enum of sandhi's own for
+  building and starting; the library never exits the process; ADR-0015
 - [ ] 8.3 The core without the TOML config: a builder in code for backends, names and
   domains; the router from it rather than from `Config`; keys, auth keys and state
   directories given as values or paths
 - [ ] 8.4 Backends as features: `tailnet` (sandhi-tailnet and its Go archive an optional
-  dependency) and `iroh` (iroh and its pinned selector); the core builds with neither
-- [ ] 8.5 Front ends as features on the core: `forwards` (inbound to local addresses),
-  `dns`, `tun` (with the address book), `control` (the socket's line protocol and the
-  reports `sandhi` reads), and `config` (the TOML file, onto the builder)
-- [ ] 8.6 The daemon and CLI move to their own binary crate (`sandhi` the command, with
+  dependency; a hung start an error, not an exit) and `iroh` (iroh and its pinned
+  selector); the core builds with neither. The features and the core without them landed
+  2026-12-16 (clippy clean on each alone); the exit on a hung start moves to the daemon
+  with 8.3
+- [x] 8.5 Front ends: `dns` and `tun` as features; forwards, the control socket's line
+  protocol and reports, and the TOML config in the core (2026-12-16; the name lookup moved
+  from `dns` to the core, which DNS answers from; the config onto the builder is 8.3's)
+- [x] 8.6 The daemon and CLI move to their own binary crate (`sandhi` the command, with
   `show`, the client, clap and the log setup), turning on every feature; the flake's
-  package, the home module and the system modules unchanged for neusis
+  package, the home module and the system modules unchanged for neusis (`crates/cli`,
+  `sandhi-cli`, 2026-12-16; `show` with it, the control client stays in the core)
 - [ ] 8.7 The public surface: re-exports at the crate root, rustdoc on every public item
   with a crate-level example, internals private
 - [ ] 8.8 Every feature alone and together builds, passes clippy and its tests, in the
