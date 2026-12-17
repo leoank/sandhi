@@ -53,7 +53,7 @@ impl Backend for Loopback {
         Box::pin(async { Ok(None) })
     }
     fn peers(&self) -> BoxFuture<'_, io::Result<Option<Vec<Peer>>>> {
-        Box::pin(async { Ok(Some(vec![Peer { name: "ghost.tail1234.ts.net".into(), online: true, ..Default::default() }])) })
+        Box::pin(async { Ok(Some(vec![Peer { name: "ghost.tail1234.ts.net".into(), online: true, identity: Some("iroh:ghost".into()), tags: vec![] }])) })
     }
     fn describe(&self) -> String {
         "100.64.0.1".into()
@@ -203,4 +203,63 @@ async fn a_dial_the_rules_refuse_is_permission_denied() {
     let e = node.dial("ghost.home", 22).await.err().unwrap();
     assert_eq!(e.kind(), io::ErrorKind::PermissionDenied, "{e}");
     assert_eq!(node.status()["router"]["counters"]["out_refused"], 1);
+}
+
+/// A caller on `backend`'s port 22 with `identity`: whether its bytes come back.
+async fn through(b: &Loopback, identity: &str) -> bool {
+    let tx = b.listeners.lock().unwrap()[&22].clone();
+    let (mut mine, theirs) = tokio::io::duplex(64);
+    tx.send(Inbound { caller: identity.into(), io: Box::new(theirs), identity: Some(identity.into()) }).await.unwrap();
+    mine.write_all(b"hi").await.unwrap();
+    let mut back = [0u8; 2];
+    matches!(tokio::time::timeout(Duration::from_secs(2), mine.read_exact(&mut back)).await, Ok(Ok(_)))
+}
+
+#[tokio::test]
+async fn a_forward_to_a_name_another_backend_owns_bridges_them_by_policy() {
+    let dir = tempfile::tempdir().unwrap();
+    let a = Arc::new(Loopback { echo: echo().await, ..Default::default() });
+    let b = Arc::new(Loopback { echo: echo().await, ..Default::default() });
+    let rules: sandhi::rules::RouterConfig = toml::from_str(
+        r#"
+mode = "enforce"
+[[allow]]
+direction = "across"
+backend = "a"
+to_backend = "b"
+from = ["iroh:caller"]
+to = ["iroh:ghost"]
+ports = ["22"]
+"#,
+    )
+    .unwrap();
+    let node = Node::builder()
+        .state_dir(dir.path())
+        .backend("a", a.clone())
+        .backend("b", b.clone())
+        .forward("a", 22, "ghost.b:22", Protocol::Tcp)
+        .router(rules)
+        .start()
+        .await
+        .unwrap();
+    node.ready("a").await.unwrap();
+    node.ready("b").await.unwrap();
+    let mut waited = 0;
+    while !a.listeners.lock().unwrap().contains_key(&22) && waited < 100 {
+        tokio::time::sleep(Duration::from_millis(10)).await;
+        waited += 1;
+    }
+    assert!(through(&a, "iroh:caller").await, "the allowed caller is carried to b");
+    assert_eq!(*b.dialled.lock().unwrap(), ["ghost"]);
+    assert!(!through(&a, "iroh:stranger").await, "a stranger is not");
+    let counters = &node.status()["router"]["counters"];
+    assert_eq!((counters["across_allowed"].as_u64(), counters["across_refused"].as_u64()), (Some(1), Some(1)), "{counters}");
+}
+
+#[tokio::test]
+async fn a_forward_back_into_its_own_backend_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let a = Arc::new(Loopback::default());
+    let r = Node::builder().state_dir(dir.path()).backend("a", a).forward("a", 22, "ghost.a:22", Protocol::Tcp).start().await;
+    assert!(matches!(r, Err(Error::Config(why)) if why.contains("points back into a")));
 }

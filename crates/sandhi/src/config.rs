@@ -194,7 +194,9 @@ impl Config {
         for (name, b) in &self.backends {
             b.kind().with_context(|| format!("backend {name}"))?;
         }
-        check_backends(self.backends.iter().map(|(name, b)| (name.as_str(), b.domains.as_slice(), b.forwards.as_slice())))
+        check_backends(self.backends.iter().map(|(name, b)| (name.as_str(), b.domains.as_slice(), b.forwards.as_slice())))?;
+        crate::router::Router::new(self)
+            .check_forwards(self.backends.iter().map(|(name, b)| (name.as_str(), b.forwards.as_slice())))
     }
 
     /// The state directory: `$XDG_STATE_HOME/sandhi` by default.

@@ -72,6 +72,27 @@ impl Router {
         vec![route.host.clone()]
     }
 
+    /// A forward's target on a backend, when its `to` (`host:port`) is a name one owns: the
+    /// forward then bridges two backends (ADR-0016's across), not a local service.
+    pub fn across_target(&self, to: &str) -> Option<(Route, u16)> {
+        let (host, port) = to.rsplit_once(':')?;
+        Some((self.route(host)?, port.parse().ok()?))
+    }
+
+    /// Each forward that bridges backends points at another backend than its own.
+    pub fn check_forwards<'a>(&self, backends: impl Iterator<Item = (&'a str, &'a [crate::config::Forward])>) -> anyhow::Result<()> {
+        for (name, forwards) in backends {
+            for f in forwards {
+                if let Some((route, _)) = self.across_target(&f.to)
+                    && route.backend == name
+                {
+                    anyhow::bail!("backend {name}: forward to {} points back into {name}", f.to);
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub fn route(&self, host: &str) -> Option<Route> {
         let host = normalise(host);
         self.suffixes.iter().find_map(|s| {

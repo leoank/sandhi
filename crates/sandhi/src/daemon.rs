@@ -76,7 +76,12 @@ pub struct Daemon {
     pub rules: Arc<crate::rules::Rules>,
     /// The local user this daemon runs as (by its uid).
     user: Arc<str>,
+    /// This daemon once shared ([`Daemon::shared`]): forwards that bridge backends dial through it.
+    me: Me,
 }
+
+/// A late handle to the daemon, for forwards started before it is shared.
+type Me = Arc<std::sync::OnceLock<std::sync::Weak<Daemon>>>;
 
 /// Settles one backend's state once its dutavas has joined, or not.
 pub struct Joiner {
@@ -86,6 +91,7 @@ pub struct Joiner {
     /// The inbound forwards' report, shared by every backend.
     report: Arc<Frontend>,
     gate: Gate,
+    me: Me,
 }
 
 /// Where an inbound flow is decided (ADR-0016): by the rules, counted by the router and
@@ -128,6 +134,38 @@ impl Gate {
         self.settle(&v, keys, || format!("out from {} to {peer} ({}) {protocol} port {port} on {backend}", self.user, identity.unwrap_or("unknown")))
     }
 
+    /// Whether the caller on `from` may reach `target` on `to` through a forward here.
+    #[allow(clippy::too_many_arguments)]
+    pub fn admit_across(
+        &self,
+        from: &str,
+        to: &str,
+        caller: &str,
+        caller_id: Option<&str>,
+        target: &str,
+        target_id: Option<&str>,
+        port: u16,
+        protocol: Protocol,
+    ) -> bool {
+        let flow = crate::rules::Flow::Across {
+            from: from.to_string(),
+            to: to.to_string(),
+            caller: caller_id.unwrap_or("unknown").to_string(),
+            target: target_id.unwrap_or("unknown").to_string(),
+            port,
+            protocol,
+        };
+        let v = self.rules.decide(&flow);
+        let keys = ("across_allowed", "across_refused", "across_audited");
+        self.settle(&v, keys, || {
+            format!(
+                "across from {caller} ({}) on {from} to {target} ({}) {protocol} port {port} on {to}",
+                caller_id.unwrap_or("unknown"),
+                target_id.unwrap_or("unknown")
+            )
+        })
+    }
+
     /// Counts and logs a decision; whether the flow goes ahead.
     fn settle(&self, v: &crate::rules::Verdict, keys: (&'static str, &'static str, &'static str), flow: impl Fn() -> String) -> bool {
         let by = v.by.join(",");
@@ -151,10 +189,10 @@ impl Joiner {
         for f in self.forwards {
             let listening = match f.protocol {
                 Protocol::Tcp => backend.listen(f.port).map(|rx| {
-                    tokio::spawn(forward(self.name.clone(), f.clone(), rx, self.report.clone(), self.gate.clone()));
+                    tokio::spawn(forward(self.name.clone(), f.clone(), rx, self.report.clone(), self.gate.clone(), self.me.clone()));
                 }),
                 Protocol::Udp => backend.listen_udp(f.port).map(|rx| {
-                    tokio::spawn(forward_udp(self.name.clone(), f.clone(), rx, self.report.clone(), self.gate.clone()));
+                    tokio::spawn(forward_udp(self.name.clone(), f.clone(), rx, self.report.clone(), self.gate.clone(), self.me.clone()));
                 }),
             };
             if listening.is_ok() {
@@ -217,7 +255,15 @@ impl Daemon {
             frontends: Frontends::default(),
             rules: Arc::new(crate::rules::Rules::new(Default::default(), None).expect("empty rules compile")),
             user: crate::rules::local_user().unwrap_or_else(|| "unknown".into()).into(),
+            me: Me::default(),
         }
+    }
+
+    /// The daemon shared, so forwards that bridge backends can dial through it.
+    pub fn shared(self) -> Arc<Daemon> {
+        let me = Arc::new(self);
+        let _ = me.me.set(Arc::downgrade(&me));
+        me
     }
 
     /// How long a connect waits for a backend still joining; for tests.
@@ -234,7 +280,7 @@ impl Daemon {
         if !forwards.is_empty() {
             report.set(frontend::State::Running, "inbound to this machine (`sandhi backends` lists them)");
         }
-        Joiner { name: name.to_string(), forwards, tx, report, gate: self.gate() }
+        Joiner { name: name.to_string(), forwards, tx, report, gate: self.gate(), me: self.me.clone() }
     }
 
     /// Where inbound flows are decided, by the rules this daemon holds now.
@@ -635,12 +681,15 @@ impl Daemon {
 }
 
 /// Splices each caller on a backend's port to the local service.
-async fn forward(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound>, report: Arc<Frontend>, gate: Gate) {
+async fn forward(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound>, report: Arc<Frontend>, gate: Gate, me: Me) {
     while let Some(inbound) = rx.recv().await {
-        let (backend, f, report, gate) = (backend.clone(), f.clone(), report.clone(), gate.clone());
+        let (backend, f, report, gate, me) = (backend.clone(), f.clone(), report.clone(), gate.clone(), me.clone());
         tokio::spawn(async move {
             let Inbound { mut io, caller, identity } = inbound;
             report.count("tcp_callers");
+            if let Some((daemon, route, port)) = bridge(&me, &f) {
+                return across(&daemon, &backend, &route, port, io, &caller, identity.as_deref(), &report, &gate).await;
+            }
             if !gate.admit(&backend, &caller, identity.as_deref(), f.port, Protocol::Tcp) {
                 return;
             }
@@ -665,12 +714,15 @@ async fn forward(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound>, r
 
 /// Relays each UDP caller on a backend's port to the local service, from a socket of its own,
 /// until either side goes quiet for [`UDP_IDLE`] or the caller ends.
-async fn forward_udp(backend: String, f: Forward, mut rx: mpsc::Receiver<InboundUdp>, report: Arc<Frontend>, gate: Gate) {
+async fn forward_udp(backend: String, f: Forward, mut rx: mpsc::Receiver<InboundUdp>, report: Arc<Frontend>, gate: Gate, me: Me) {
     while let Some(inbound) = rx.recv().await {
-        let (backend, f, report, gate) = (backend.clone(), f.clone(), report.clone(), gate.clone());
+        let (backend, f, report, gate, me) = (backend.clone(), f.clone(), report.clone(), gate.clone(), me.clone());
         tokio::spawn(async move {
             let InboundUdp { io, caller, identity } = inbound;
             report.count("udp_callers");
+            if let Some((daemon, route, port)) = bridge(&me, &f) {
+                return across_udp(&daemon, &backend, &route, port, io, &caller, identity.as_deref(), &report, &gate).await;
+            }
             if !gate.admit(&backend, &caller, identity.as_deref(), f.port, Protocol::Udp) {
                 return;
             }
@@ -705,6 +757,103 @@ async fn forward_udp(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound
             tracing::debug!(%backend, port = f.port, %caller, "inbound udp ended");
         });
     }
+}
+
+/// The daemon and the target when `f` bridges backends: its `to` is a name a backend owns.
+fn bridge(me: &Me, f: &Forward) -> Option<(Arc<Daemon>, crate::router::Route, u16)> {
+    let daemon = me.get()?.upgrade()?;
+    let (route, port) = daemon.router.across_target(&f.to)?;
+    Some((daemon, route, port))
+}
+
+/// A caller on `from` carried to a peer on another backend (ADR-0016's across): decided with
+/// both identities, then dialled on that backend and spliced.
+#[allow(clippy::too_many_arguments)]
+async fn across(
+    daemon: &Daemon,
+    from: &str,
+    route: &crate::router::Route,
+    port: u16,
+    mut io: BoxIo,
+    caller: &str,
+    caller_id: Option<&str>,
+    report: &Frontend,
+    gate: &Gate,
+) {
+    let target_id = daemon.identity_of(&route.backend, &route.host).await;
+    if !gate.admit_across(from, &route.backend, caller, caller_id, &route.host, target_id.as_deref(), port, Protocol::Tcp) {
+        return;
+    }
+    let dialled = match daemon.ready(&route.backend).await {
+        Ok(b) => b.dial(&route.host, port).await.map_err(anyhow::Error::from),
+        Err(e) => Err(e),
+    };
+    match dialled {
+        Ok(mut peer) => {
+            tracing::info!(%from, to = %route.backend, %caller, target = %route.host, port, "across");
+            report.count("tcp_open");
+            if let Ok((inward, outward)) = tokio::io::copy_bidirectional(&mut io, &mut peer).await {
+                report.add("bytes_in", inward);
+                report.add("bytes_out", outward);
+            }
+            report.drop_one("tcp_open");
+        }
+        Err(e) => {
+            report.count("refused_locally");
+            tracing::warn!(%from, to = %route.backend, %caller, target = %route.host, port, error = %format!("{e:#}"), "the bridged peer could not be reached");
+        }
+    }
+}
+
+/// The same for UDP: datagrams relayed both ways until either side ends or goes quiet.
+#[allow(clippy::too_many_arguments)]
+async fn across_udp(
+    daemon: &Daemon,
+    from: &str,
+    route: &crate::router::Route,
+    port: u16,
+    io: BoxDatagrams,
+    caller: &str,
+    caller_id: Option<&str>,
+    report: &Frontend,
+    gate: &Gate,
+) {
+    let target_id = daemon.identity_of(&route.backend, &route.host).await;
+    if !gate.admit_across(from, &route.backend, caller, caller_id, &route.host, target_id.as_deref(), port, Protocol::Udp) {
+        return;
+    }
+    let dialled = match daemon.ready(&route.backend).await {
+        Ok(b) => b.dial_udp(&route.host, port).await.map_err(anyhow::Error::from),
+        Err(e) => Err(e),
+    };
+    let peer = match dialled {
+        Ok(p) => p,
+        Err(e) => {
+            report.count("refused_locally");
+            tracing::warn!(%from, to = %route.backend, %caller, target = %route.host, port, error = %format!("{e:#}"), "the bridged peer could not be reached over udp");
+            return;
+        }
+    };
+    tracing::info!(%from, to = %route.backend, %caller, target = %route.host, port, "across udp");
+    report.count("udp_open");
+    let (mut a, mut b) = (vec![0u8; 65536], vec![0u8; 65536]);
+    let (mut inward, mut outward) = (0u64, 0u64);
+    loop {
+        tokio::select! {
+            r = io.recv(&mut a) => match r {
+                Ok(0) | Err(_) => break,
+                Ok(n) => { inward += n as u64; let _ = peer.send(&a[..n]).await; }
+            },
+            r = peer.recv(&mut b) => match r {
+                Ok(0) | Err(_) => break,
+                Ok(n) => { outward += n as u64; let _ = io.send(&b[..n]).await; }
+            },
+            _ = tokio::time::sleep(UDP_IDLE) => break,
+        }
+    }
+    report.add("bytes_in", inward);
+    report.add("bytes_out", outward);
+    report.drop_one("udp_open");
 }
 
 /// How long a UDP flow may go without a datagram either way before it is ended.

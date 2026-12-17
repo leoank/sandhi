@@ -252,6 +252,7 @@ impl Builder {
         let addresses =
             Addresses::load(&state_dir.join("addresses")).map_err(|e| Error::Io(format!("the address book: {e:#}")))?;
         let router = Router::from_backends(self.backends.iter().map(|(n, e)| (n.as_str(), e.domains.as_slice())));
+        router.check_forwards(self.backends.iter().map(|(n, e)| (n.as_str(), e.forwards.as_slice()))).map_err(config_error)?;
         let rules = Rules::new(self.router, Some(state_dir.join("router-local.json"))).map_err(config_error)?;
         let mut daemon = Daemon::new(router, addresses);
         daemon.rules = Arc::new(rules);
@@ -265,7 +266,7 @@ impl Builder {
         for (joiner, network) in joins {
             start_backend(joiner, network, state_dir.clone());
         }
-        Ok(Node { daemon: Arc::new(daemon) })
+        Ok(Node { daemon: daemon.shared() })
     }
 }
 

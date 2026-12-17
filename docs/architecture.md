@@ -37,7 +37,9 @@ per file in `decisions/`; this document says how the pieces fit and links them.
   across (ADR-0016); inbound flows pass through it on their way from a backend to a forward
   or a listener. Its mode and decisions are its own report (`status`'s `router`), beside the
   backends and the front ends, never among the front ends.
-- **Forward**: (backend, port) to a local address, published inward.
+- **Forward**: (backend, port) to a local address, published inward; or to a name another
+  backend owns (`22 → karkinos.anklab-iroh:22`), which bridges the two, each flow decided
+  as `across` (ADR-0016). A forward never points back into its own backend.
 - **Address**: an address in the TUN's range `198.19.0.0/16` bound to one (backend, peer),
   derived and saved so it survives restarts (phase 2, ADR-0008): the pair's hash picks it,
   the next free one on a collision, and `<state dir>/addresses` keeps it.

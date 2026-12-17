@@ -228,7 +228,7 @@ async fn rig_with(forwards: Vec<Forward>, rules: Option<sandhi::rules::Rules>) -
     daemon.add("broken", "fake", vec![]).failed("the auth key was refused".into());
     let slow = daemon.add("slow", "fake", vec![]);
     let listener = bind(&socket).unwrap();
-    let daemon = Arc::new(daemon);
+    let daemon = daemon.shared();
     tokio::spawn(daemon.clone().serve(listener));
     Rig { _dir: dir, daemon, socket, home, slow: Some(slow) }
 }
