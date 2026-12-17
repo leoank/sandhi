@@ -94,8 +94,12 @@ done ones. The project page's *Progress* lists this phase on one line.
   `connect`, a reset in the TUN; `out_allowed`, `out_refused`, `out_audited`. The owner then: DNS answers as before, as it
   does not know the port a name will be dialled on, and pings stay outside the rules, a
   diagnostic that reaches no service; ADR-0016 says so)
-- [ ] 9.7 Across backends: a forward whose target is a peer on another backend, carried by
-  the router and decided by policy
+- [x] 9.7 Across backends: a forward whose target is a peer on another backend, carried by
+  the router and decided by policy (2026-12-17: a forward's `to` that a backend owns makes
+  it a bridge; each flow decided as `across` with the caller's and the target's identities,
+  dialled on the target's backend and spliced, TCP and UDP; a forward back into its own
+  backend refused by the config's and the builder's checks; `across_allowed`, `_refused`,
+  `_audited`)
 - [ ] 9.8 Changed at runtime from the CLI: tags and policies listed, added and removed;
   a dry run of a candidate set; why a flow was allowed or refused (`sandhi why`); the
   control socket's commands for them, which the TUI and sandhi-hub use later
