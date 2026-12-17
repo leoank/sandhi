@@ -269,3 +269,84 @@ forbid(principal, action == Sandhi::Action::"in", resource)
         assert!(format!("{e:#}").contains("do not fit the schema"), "{e:#}");
     }
 }
+
+#[cfg(feature = "hub")]
+mod hub_bundles {
+    use super::*;
+    use crate::rules::hub::{Bundle, public_hex};
+    use ed25519_dalek::SigningKey;
+
+    fn hub_key() -> SigningKey {
+        SigningKey::from_bytes(&[7u8; 32])
+    }
+
+    fn node_config(key: &SigningKey) -> RouterConfig {
+        let mut c = base();
+        c.hub = Some(HubConfig { key: public_hex(key) });
+        c
+    }
+
+    /// A bundle for rogue that lets only lgspark4 in, on 22.
+    fn bundle(version: u64, node: &str) -> Bundle {
+        let router: RouterConfig = toml::from_str(&format!(
+            "mode = \"enforce\"\n[machines.lgspark4]\nids = [\"{SPARK_TS}\"]\n[[allow]]\ndirection = \"in\"\nfrom = [\"machine:lgspark4\"]\nports = [\"22\"]\n"
+        ))
+        .unwrap();
+        Bundle { version, node: node.into(), router, policies: vec![] }
+    }
+
+    #[test]
+    fn a_signed_bundle_for_this_machine_becomes_the_base_and_is_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let local = dir.path().join("router-local.json");
+        let key = hub_key();
+        let r = Rules::new(node_config(&key), Some(local.clone())).unwrap();
+        let (lab, spark) = (inbound("leoank", KARKINOS_TS, 22, Protocol::Tcp), inbound("leoank", SPARK_TS, 22, Protocol::Tcp));
+        assert!(r.decide(&lab).allowed && r.decide(&spark).allowed, "the file's rules, until a bundle");
+        assert_eq!(r.apply_bundle(&bundle(3, "rogue").sign(&key).unwrap()).unwrap(), 3);
+        assert!(!r.decide(&lab).allowed && r.decide(&spark).allowed, "the bundle's rules");
+        assert_eq!(r.report()["hub"]["bundle"], 3);
+        // kept: a new start decides by it
+        let again = Rules::new(node_config(&key), Some(local.clone())).unwrap();
+        assert!(!again.decide(&lab).allowed && again.decide(&spark).allowed);
+        // a reload of the file does not undo it
+        again.set_base(node_config(&key)).unwrap();
+        assert!(!again.decide(&lab).allowed);
+    }
+
+    #[test]
+    fn a_bundle_is_refused_unless_the_hub_signed_it_for_this_machine_and_it_is_newer() {
+        let key = hub_key();
+        let r = Rules::new(node_config(&key), None).unwrap();
+        r.apply_bundle(&bundle(3, "rogue").sign(&key).unwrap()).unwrap();
+        let refused = |signed: &hub::Signed| format!("{:#}", r.apply_bundle(signed).unwrap_err());
+        assert!(refused(&bundle(3, "rogue").sign(&key).unwrap()).contains("not newer"));
+        assert!(refused(&bundle(2, "rogue").sign(&key).unwrap()).contains("not newer"));
+        assert!(refused(&bundle(4, "karkinos").sign(&key).unwrap()).contains("for karkinos, not rogue"));
+        let stranger = SigningKey::from_bytes(&[9u8; 32]);
+        assert!(refused(&bundle(4, "rogue").sign(&stranger).unwrap()).contains("not signed by the hub"));
+        let mut tampered = bundle(4, "rogue").sign(&key).unwrap();
+        tampered.bundle = tampered.bundle.replace("\"version\":4", "\"version\":5");
+        assert!(refused(&tampered).contains("not signed by the hub"));
+        let mut anchor = bundle(4, "rogue");
+        anchor.router.hub = Some(HubConfig { key: public_hex(&stranger) });
+        assert!(refused(&anchor.sign(&key).unwrap()).contains("may not name a hub key"));
+        assert_eq!(r.report()["hub"]["bundle"], 3, "nothing refused was taken");
+    }
+
+    #[test]
+    fn a_node_without_a_hub_key_takes_no_bundle() {
+        let r = Rules::new(base(), None).unwrap();
+        let e = r.apply_bundle(&bundle(1, "rogue").sign(&hub_key()).unwrap()).unwrap_err();
+        assert!(format!("{e:#}").contains("takes no bundles"), "{e:#}");
+    }
+}
+
+#[cfg(not(feature = "hub"))]
+#[test]
+fn a_hub_key_needs_the_feature() {
+    let mut b = base();
+    b.hub = Some(HubConfig { key: "00".into() });
+    let e = Rules::new(b, None).unwrap_err();
+    assert!(format!("{e:#}").contains("`hub` feature"), "{e:#}");
+}

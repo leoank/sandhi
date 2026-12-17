@@ -3499,6 +3499,7 @@ dependencies = [
  "arc-swap",
  "bytes",
  "cedar-policy",
+ "ed25519-dalek",
  "futures",
  "hickory-proto",
  "iroh",

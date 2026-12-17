@@ -39,6 +39,7 @@
 //! | `dns`     | [`Node::serve_dns`]: the backends' names answered for the system  | 43 crates, +0.4 MB          |
 //! | `tun`     | [`Node::serve_tun`]: every port of every peer by its address      | 43 crates, +0.4 MB          |
 //! | `policy`  | the [`rules`] in Cedar policies, beside the plain allow-list       | 98 crates, +6.1 MB (EXP-20261216-j82pqe) |
+//! | `hub`     | the rules from sandhi-hub's signed bundles (`rules::hub`)          | ed25519-dalek, shared with iroh |
 //!
 //! The core (30 crates, 0.7 MB) has the node, the [`Backend`] trait for backends of an
 //! embedder's own, the [`rules`] of who may talk to whom (an allow-list; deny by default),

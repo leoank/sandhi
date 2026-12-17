@@ -187,6 +187,7 @@
           checks.library-dns = libraryCheck "dns";
           checks.library-tun = libraryCheck "tun";
           checks.library-policy = libraryCheck "policy";
+          checks.library-hub = libraryCheck "hub";
 
           # The module evaluates to the service it promises and renders a config sandhi reads.
           checks.module = import ./nix/module-tests.nix {

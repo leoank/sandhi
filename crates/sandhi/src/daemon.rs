@@ -374,6 +374,24 @@ impl Daemon {
             ["peers", backend] => self.peers_report(Some(backend)).await,
             ["peer", name] => self.peer_report(name).await,
             ["frontends"] => Ok(self.frontends.report()),
+            // the router at runtime (ADR-0016): the rest of the line is JSON or a path
+            ["router"] => Ok(self.router_report()),
+            ["deny", ..] => self.rules.deny(serde_json::from_str(rest(&line))?).map(|id| json!({"id": id})),
+            ["undeny", id] => self.rules.undeny(id).map(|()| json!({"ok": true})),
+            ["why", ..] => self.why(serde_json::from_str(rest(&line))?).await,
+            ["reload", ..] => {
+                let config = crate::config::Config::load(std::path::Path::new(rest(&line)))?;
+                self.rules.set_base(config.router).map(|()| self.router_report())
+            }
+            #[cfg(feature = "hub")]
+            ["bundle", ..] => {
+                let signed: crate::rules::hub::Signed = serde_json::from_str(rest(&line))?;
+                self.rules.apply_bundle(&signed).map(|version| json!({"version": version}))
+            }
+            ["try", ..] => {
+                let config = crate::config::Config::load(std::path::Path::new(rest(&line)))?;
+                self.rules.candidate(config.router).map(|c| c.report())
+            }
             ["ping", name, count] => {
                 let pinged = match count.parse::<u32>() {
                     Ok(n) => self.ping(name, n, &mut s).await,
@@ -389,6 +407,68 @@ impl Daemon {
         let answer = answer.unwrap_or_else(|e| json!({"error": one_line(&e)}));
         s.write_all(format!("{answer}\n").as_bytes()).await?;
         Ok(())
+    }
+
+    /// The router: its mode, what its rules hold, its decisions and the local refusals.
+    pub fn router_report(&self) -> serde_json::Value {
+        let mut r = self.rules.report();
+        r["local"] = serde_json::to_value(self.rules.local()).unwrap_or_default();
+        r
+    }
+
+    /// Which rule would decide a flow, and how: `sandhi why`. Peers may be named by their
+    /// names, which the backend's peer list turns into identities, or by identities.
+    pub async fn why(&self, q: Why) -> Result<serde_json::Value> {
+        let protocol = q.protocol.unwrap_or_default();
+        let candidate;
+        let rules: &crate::rules::Rules = match &q.with {
+            Some(path) => {
+                candidate = self.rules.candidate(crate::config::Config::load(path)?.router)?;
+                &candidate
+            }
+            None => &self.rules,
+        };
+        let flow = match q.direction {
+            crate::rules::Direction::In => {
+                let backend = q.backend.context("why in: give the backend")?;
+                let caller = q.from.context("why in: give the caller")?;
+                let caller = self.as_identity(&backend, &caller).await;
+                crate::rules::Flow::In { backend, caller, port: q.port, protocol }
+            }
+            crate::rules::Direction::Out => {
+                let to = q.to.context("why out: give the peer's name")?;
+                let route = self.router.route(&to).ok_or_else(|| anyhow!("no backend owns {to}"))?;
+                let peer = self.as_identity(&route.backend, &route.host).await;
+                crate::rules::Flow::Out { backend: route.backend, user: self.user.to_string(), peer, port: q.port, protocol }
+            }
+            crate::rules::Direction::Across => {
+                let from = q.backend.context("why across: give the caller's backend")?;
+                let caller = q.from.context("why across: give the caller")?;
+                let caller = self.as_identity(&from, &caller).await;
+                let to = q.to.context("why across: give the target's name")?;
+                let route = self.router.route(&to).ok_or_else(|| anyhow!("no backend owns {to}"))?;
+                let target = self.as_identity(&route.backend, &route.host).await;
+                crate::rules::Flow::Across { from, to: route.backend, caller, target, port: q.port, protocol }
+            }
+        };
+        let v = rules.decide(&flow);
+        Ok(json!({
+            "flow": format!("{flow:?}"),
+            "allowed": v.allowed,
+            "enforced": v.enforced,
+            "proceeds": v.proceeds(),
+            "by": v.by,
+            "candidate": q.with.is_some(),
+        }))
+    }
+
+    /// `who` as the rules name it: an identity already (`tailnet:…`, `iroh:…`), or a peer's
+    /// name on `backend`, through its peer list; `unknown` when the list does not say.
+    async fn as_identity(&self, backend: &str, who: &str) -> String {
+        if who.starts_with("tailnet:") || who.starts_with("iroh:") {
+            return who.to_string();
+        }
+        self.identity_of(backend, who).await.unwrap_or_else(|| "unknown".into())
     }
 
     /// A connection to `host:port` through the backend that owns `host`.
@@ -757,6 +837,31 @@ async fn forward_udp(backend: String, f: Forward, mut rx: mpsc::Receiver<Inbound
             tracing::debug!(%backend, port = f.port, %caller, "inbound udp ended");
         });
     }
+}
+
+/// A `why` question (ADR-0016): a flow, its peers by name or identity, optionally against
+/// a candidate config.
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+pub struct Why {
+    /// In, out or across.
+    pub direction: crate::rules::Direction,
+    /// In: the backend; across: the caller's.
+    pub backend: Option<String>,
+    /// The caller (in, across): a peer's name or an identity.
+    pub from: Option<String>,
+    /// The peer (out) or target (across), by a name a backend owns.
+    pub to: Option<String>,
+    /// The port.
+    pub port: u16,
+    /// TCP unless said.
+    pub protocol: Option<Protocol>,
+    /// A candidate config file whose `[router]` decides instead (a dry run).
+    pub with: Option<std::path::PathBuf>,
+}
+
+/// The rest of a control line after its first word.
+fn rest(line: &str) -> &str {
+    line.split_once(' ').map(|(_, r)| r.trim()).unwrap_or("")
 }
 
 /// The daemon and the target when `f` bridges backends: its `to` is a name a backend owns.

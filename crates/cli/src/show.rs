@@ -632,10 +632,127 @@ pub fn frontends(v: &Value, p: Paint) -> String {
     out
 }
 
+/// `sandhi router` (ADR-0016): its mode, what its rules hold, the local refusals and the
+/// decisions made; or what a change answered.
+pub fn router(v: &Value, p: Paint) -> String {
+    if let Some(id) = v["id"].as_str() {
+        return format!("refused here from now on: {}\n", p.paint(id, Tone::Bold));
+    }
+    if v["ok"] == true {
+        return "taken back\n".into();
+    }
+    if let Some(n) = v["version"].as_u64() {
+        return format!("the hub's bundle {n} is in force\n");
+    }
+    let mode = s(&v["mode"]);
+    let (word, tone) = if mode == "enforce" { ("enforcing", Tone::Good) } else { ("auditing", Tone::Warn) };
+    let mut out = format!("{}  {}\n", p.paint("router", Tone::Bold), p.paint(word, tone));
+    let count = |n: &Value, one: &str, many: &str| {
+        let n = n.as_u64().unwrap_or(0);
+        (n > 0).then(|| format!("{n} {}", if n == 1 { one } else { many }))
+    };
+    let held: Vec<String> = [
+        count(&v["machines"], "machine", "machines"),
+        count(&v["allow"], "allow entry", "allow entries"),
+        count(&v["policy_files"], "policy file", "policy files"),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    let mut lines = vec![("rules", if held.is_empty() { "none: every flow is refused".into() } else { held.join(" · ") }, Tone::Plain)];
+    if v["hub"].is_object() {
+        let from = match v["hub"]["bundle"].as_u64() {
+            Some(n) => format!("the hub's bundle {n}"),
+            None => "the config file, until the hub's first bundle".into(),
+        };
+        lines.push(("from", from, Tone::Plain));
+    }
+    for (i, e) in list(&v["local"]["deny"]).iter().enumerate() {
+        lines.push((if i == 0 { "refused here" } else { "" }, format!("deny#{}  {}", i + 1, entry(e)), Tone::Plain));
+    }
+    let c = counters(&v["counters"]);
+    if !c.is_empty() {
+        lines.push(("decisions", c, Tone::Dim));
+    }
+    out += &fields(p, &lines);
+    out
+}
+
+/// A rule's entry as one line: `in on leoank from machine:karkinos ports 22 tcp`.
+fn entry(e: &Value) -> String {
+    let mut parts = vec![s(&e["direction"]).to_string()];
+    if let Some(b) = e["backend"].as_str() {
+        parts.push(format!("on {b}"));
+    }
+    if let Some(b) = e["to_backend"].as_str() {
+        parts.push(format!("to {b}"));
+    }
+    for (key, word) in [("from", "from"), ("to", "to")] {
+        let w = strs(&e[key]);
+        if !w.is_empty() {
+            parts.push(format!("{word} {}", w.join(", ")));
+        }
+    }
+    let ports = strs(&e["ports"]);
+    if !ports.is_empty() {
+        parts.push(format!("ports {}", ports.join(", ")));
+    }
+    if let Some(pr) = e["protocol"].as_str() {
+        parts.push(pr.to_string());
+    }
+    parts.retain(|x| !x.is_empty());
+    if parts.is_empty() { "everything".into() } else { parts.join(" ") }
+}
+
+/// `sandhi why`: the verdict and the rule behind it.
+pub fn why(v: &Value, p: Paint) -> String {
+    let by = strs(&v["by"]).join(", ");
+    let by = if by == "default" { "no rule allows it".to_string() } else { format!("by {by}") };
+    let whose = if v["candidate"] == true { " (the candidate's rules)" } else { "" };
+    let line = if v["allowed"] == true {
+        p.paint(&format!("allowed {by}{whose}"), Tone::Good)
+    } else if v["enforced"] == true {
+        p.paint(&format!("refused: {by}{whose}"), Tone::Bad)
+    } else {
+        p.paint(&format!("refused: {by}{whose}; it goes ahead while the router audits"), Tone::Warn)
+    };
+    format!("{line}\n")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn the_router_reads_as_its_mode_rules_refusals_and_decisions() {
+        let v = json!({
+            "mode": "enforce", "machines": 3, "allow": 1, "policy_files": 0, "deny": 1,
+            "local": {"deny": [{"direction": "in", "from": ["machine:karkinos"], "ports": ["22"], "protocol": "tcp"}]},
+            "counters": {"in_allowed": 2, "in_refused": 1}
+        });
+        assert_eq!(
+            router(&v, P),
+            "\
+router  enforcing
+  rules         3 machines · 1 allow entry
+  refused here  deny#1  in from machine:karkinos ports 22 tcp
+  decisions     2 let in · 1 refused in
+"
+        );
+        assert_eq!(router(&json!({"mode": "audit", "counters": {}}), P), "router  auditing\n  rules  none: every flow is refused\n");
+        assert_eq!(router(&json!({"id": "deny#2"}), P), "refused here from now on: deny#2\n");
+    }
+
+    #[test]
+    fn why_names_the_rule_and_says_what_the_audit_does() {
+        assert_eq!(why(&json!({"allowed": true, "enforced": true, "by": ["allow#1"]}), P), "allowed by allow#1\n");
+        assert_eq!(why(&json!({"allowed": false, "enforced": true, "by": ["default"]}), P), "refused: no rule allows it\n");
+        assert_eq!(
+            why(&json!({"allowed": false, "enforced": false, "by": ["deny#1"], "candidate": true}), P),
+            "refused: by deny#1 (the candidate's rules); it goes ahead while the router audits\n"
+        );
+    }
 
     const P: Paint = Paint::PLAIN;
 

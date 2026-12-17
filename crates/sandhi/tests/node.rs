@@ -263,3 +263,54 @@ async fn a_forward_back_into_its_own_backend_is_refused() {
     let r = Node::builder().state_dir(dir.path()).backend("a", a).forward("a", 22, "ghost.a:22", Protocol::Tcp).start().await;
     assert!(matches!(r, Err(Error::Config(why)) if why.contains("points back into a")));
 }
+
+#[tokio::test]
+async fn an_embedder_gives_rules_in_code_and_changes_them_on_a_running_node() {
+    let dir = tempfile::tempdir().unwrap();
+    let home = Arc::new(Loopback { echo: echo().await, ..Default::default() });
+    let allow_ghost = sandhi::rules::RouterConfig {
+        mode: sandhi::rules::Mode::Enforce,
+        allow: vec![sandhi::rules::Entry {
+            direction: Some(sandhi::rules::Direction::Out),
+            to: vec!["iroh:ghost".into()],
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let node = Node::builder().state_dir(dir.path()).backend("home", home).router(allow_ghost.clone()).start().await.unwrap();
+    // ghost's identity comes from the backend's peer list
+    let mut dialled = node.dial("ghost.home", 22).await;
+    for _ in 0..100 {
+        if dialled.is_ok() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+        dialled = node.dial("ghost.home", 22).await;
+    }
+    assert!(dialled.is_ok(), "{:?}", dialled.err());
+
+    // a refusal of the embedder's own, kept in the node's state directory
+    let id = node
+        .rules()
+        .deny(sandhi::rules::Entry { to: vec!["iroh:ghost".into()], ports: vec!["22".into()], ..Default::default() })
+        .unwrap();
+    assert_eq!(node.dial("ghost.home", 22).await.err().unwrap().kind(), io::ErrorKind::PermissionDenied);
+    assert!(node.dial("ghost.home", 23).await.is_ok());
+    assert!(dir.path().join("router-local.json").exists());
+    node.rules().undeny(&id).unwrap();
+    assert!(node.dial("ghost.home", 22).await.is_ok());
+
+    // a new base, tried first, then taken
+    let none = sandhi::rules::RouterConfig { mode: sandhi::rules::Mode::Enforce, ..Default::default() };
+    let flow = sandhi::rules::Flow::Out {
+        backend: "home".into(),
+        user: sandhi::rules::local_user().unwrap(),
+        peer: "iroh:ghost".into(),
+        port: 22,
+        protocol: Protocol::Tcp,
+    };
+    assert!(!node.rules().candidate(none.clone()).unwrap().decide(&flow).allowed);
+    assert!(node.rules().decide(&flow).allowed, "trying it changed nothing");
+    node.rules().set_base(none).unwrap();
+    assert_eq!(node.dial("ghost.home", 22).await.err().unwrap().kind(), io::ErrorKind::PermissionDenied);
+}

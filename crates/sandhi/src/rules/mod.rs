@@ -28,6 +28,8 @@
 
 #[cfg(feature = "policy")]
 mod cedar;
+#[cfg(feature = "hub")]
+pub mod hub;
 mod list;
 
 use std::collections::{BTreeMap, HashMap};
@@ -53,10 +55,12 @@ pub enum Mode {
     Enforce,
 }
 
-/// The config file's `[router]`: the base layer.
-#[derive(Debug, Clone, Default, Deserialize)]
+/// The config file's `[router]`: the base layer, unless sandhi-hub's bundle is in force.
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct RouterConfig {
+    /// sandhi-hub, whose signed bundles become the base (the `hub` feature).
+    pub hub: Option<HubConfig>,
     /// Audit or enforce; audit by default.
     #[serde(default)]
     pub mode: Mode,
@@ -74,6 +78,14 @@ pub struct RouterConfig {
     /// Cedar policy files (the `policy` feature).
     #[serde(default)]
     pub policies: Vec<PathBuf>,
+}
+
+/// The hub a node trusts.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct HubConfig {
+    /// The hub's ed25519 public key, hex: the only key whose bundles are taken.
+    pub key: String,
 }
 
 /// A machine as the rules know it.
@@ -225,7 +237,12 @@ pub struct Rules {
 /// What the rules are compiled from.
 #[derive(Clone, Default)]
 struct Sources {
+    /// The base in force: the config file's, or the hub's bundle's.
     base: RouterConfig,
+    /// The config file's, kept while a bundle is in force (its hub key, this machine).
+    file: RouterConfig,
+    /// The version of the hub's bundle in force, if one is.
+    bundle: Option<u64>,
     /// Policy files' text, read once per change of the base.
     policy_text: Vec<(String, String)>,
     local: Local,
@@ -246,7 +263,23 @@ impl Rules {
             None => Local::default(),
         };
         let policy_text = read_policies(&base.policies)?;
-        let sources = Sources { base, policy_text, local, network: HashMap::new() };
+        #[cfg_attr(not(feature = "hub"), allow(unused_mut))]
+        let mut sources = Sources { file: base.clone(), base, bundle: None, policy_text, local, network: HashMap::new() };
+        if sources.file.hub.is_some() && !cfg!(feature = "hub") {
+            bail!("[router.hub] needs sandhi built with the `hub` feature");
+        }
+        #[cfg(feature = "hub")]
+        if let Some(file) = bundle_file(local_file.as_deref())
+            && sources.file.hub.is_some()
+            && file.exists()
+        {
+            // the last bundle the hub gave, kept; one that no longer verifies is not taken
+            let kept = std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?;
+            match serde_json::from_str(&kept).map_err(anyhow::Error::from).and_then(|s| take_bundle(&mut sources, &s)) {
+                Ok(_) => {}
+                Err(e) => tracing::error!(file = %file.display(), error = %format!("{e:#}"), "the kept bundle is not taken; deciding by the config file"),
+            }
+        }
         let compiled = compile(&sources)?;
         Ok(Rules { live: ArcSwap::from_pointee(compiled), tally: Default::default(), base: std::sync::Mutex::new(sources), local_file })
     }
@@ -271,6 +304,7 @@ impl Rules {
             "allow": s.base.allow.len(),
             "policy_files": s.base.policies.len(),
             "deny": s.local.deny.len(),
+            "hub": s.file.hub.as_ref().map(|_| serde_json::json!({"bundle": s.bundle})),
             "counters": *self.tally.lock().unwrap(),
         })
     }
@@ -299,14 +333,51 @@ impl Rules {
         Ok(())
     }
 
-    /// A new base: the config file's `[router]` (or, later, the hub's bundle).
+    /// Rules from a candidate base with this one's local layer and networks' tags, to try
+    /// flows against before taking it (a dry run); nothing changes here.
+    pub fn candidate(&self, base: RouterConfig) -> Result<Rules> {
+        let text = read_policies(&base.policies)?;
+        let mut sources = self.base.lock().unwrap().clone();
+        sources.base = base;
+        sources.policy_text = text;
+        let compiled = compile(&sources)?;
+        Ok(Rules { live: ArcSwap::from_pointee(compiled), tally: Default::default(), base: std::sync::Mutex::new(sources), local_file: None })
+    }
+
+    /// A new config file's `[router]`. While a hub's bundle is in force it stays the base;
+    /// the file's hub key and machine name are taken.
     pub fn set_base(&self, base: RouterConfig) -> Result<()> {
         let text = read_policies(&base.policies)?;
         self.change(|s| {
-            s.base = base;
-            s.policy_text = text;
+            if s.bundle.is_some() {
+                s.base.hub = base.hub.clone();
+                s.base.this = base.this.clone();
+            } else {
+                s.base = base.clone();
+                s.policy_text = text;
+            }
+            s.file = base;
             Ok(())
         })
+    }
+
+    /// Takes a bundle from sandhi-hub (ADR-0016): signed by the hub key in the config file,
+    /// made for this machine, newer than the one in force. It becomes the base and is kept
+    /// in the state directory. Returns its version.
+    #[cfg(feature = "hub")]
+    pub fn apply_bundle(&self, signed: &hub::Signed) -> Result<u64> {
+        let mut version = 0;
+        self.change(|s| {
+            version = take_bundle(s, signed)?;
+            Ok(())
+        })?;
+        if let Some(file) = bundle_file(self.local_file.as_deref()) {
+            let text = serde_json::to_string(signed)?;
+            let tmp = file.with_extension("tmp");
+            std::fs::write(&tmp, text).with_context(|| format!("writing {}", tmp.display()))?;
+            std::fs::rename(&tmp, &file).with_context(|| format!("replacing {}", file.display()))?;
+        }
+        Ok(version)
     }
 
     /// What `backend`'s network says of its peers' tags, from its peer list.
@@ -358,6 +429,31 @@ impl Rules {
     }
 }
 
+/// Where the hub's last bundle is kept: beside the local layer.
+#[cfg(feature = "hub")]
+fn bundle_file(local: Option<&Path>) -> Option<PathBuf> {
+    local.map(|f| f.with_file_name("router-bundle.json"))
+}
+
+/// Verifies `signed` against the file's hub key and makes it the base; its version.
+#[cfg(feature = "hub")]
+fn take_bundle(s: &mut Sources, signed: &hub::Signed) -> Result<u64> {
+    let key = s.file.hub.as_ref().context("no [router.hub] key: this node takes no bundles")?;
+    let bundle = hub::verify(signed, &key.key, s.file.this.as_deref())?;
+    if let Some(v) = s.bundle
+        && bundle.version <= v
+    {
+        bail!("bundle {} is not newer than the one in force ({v})", bundle.version);
+    }
+    let mut base = bundle.router;
+    base.hub = s.file.hub.clone();
+    base.this = s.file.this.clone().or(Some(bundle.node));
+    s.base = base;
+    s.policy_text = bundle.policies.into_iter().map(|p| (p.name, p.text)).collect();
+    s.bundle = Some(bundle.version);
+    Ok(bundle.version)
+}
+
 fn read_local(file: &Path) -> Result<Local> {
     match std::fs::read_to_string(file) {
         Ok(text) => {
@@ -386,6 +482,9 @@ fn read_policies(files: &[PathBuf]) -> Result<Vec<(String, String)>> {
 }
 
 fn compile(s: &Sources) -> Result<Compiled> {
+    if !s.policy_text.is_empty() && !cfg!(feature = "policy") {
+        bail!("Cedar policies need sandhi built with the `policy` feature");
+    }
     for (i, e) in s.base.allow.iter().enumerate() {
         check_entry(e).with_context(|| format!("[router] allow #{}", i + 1))?;
     }

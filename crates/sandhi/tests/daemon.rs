@@ -627,3 +627,70 @@ ports = ["22"]
     assert_eq!(router["counters"]["out_allowed"], 1, "{router}");
     assert_eq!(router["counters"]["out_refused"], 2, "{router}");
 }
+
+#[tokio::test]
+async fn the_router_is_asked_why_and_changed_at_runtime_through_the_control_socket() {
+    let r = rig_with(
+        vec![],
+        Some(rules(
+            r#"
+mode = "enforce"
+[machines.rogue]
+ids = ["tailnet:home:nRogueCNTRL"]
+[[allow]]
+direction = "in"
+from = ["machine:rogue"]
+ports = ["22"]
+[[allow]]
+direction = "out"
+to = ["net:tag:ci"]
+"#,
+        )),
+    )
+    .await;
+    let ask = |line: String| {
+        let socket = r.socket.clone();
+        async move { sandhi::client::request(&socket, &line).await }
+    };
+    let why_in = r#"why {"direction":"in","backend":"home","from":"tailnet:home:nRogueCNTRL","port":22}"#;
+    let v = ask(why_in.into()).await.unwrap();
+    assert_eq!((v["allowed"].as_bool(), v["by"][0].as_str()), (Some(true), Some("allow#1")), "{v}");
+    // ghost001 by its name; its tag:ci comes from the peer list once read
+    let why_out = r#"why {"direction":"out","to":"ghost001.home","port":443}"#;
+    let mut v = serde_json::Value::Null;
+    for _ in 0..100 {
+        v = ask(why_out.into()).await.unwrap();
+        if v["allowed"] == true {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(v["by"][0], "allow#2", "{v}");
+
+    // a local refusal narrows, and is taken back
+    let v = ask(r#"deny {"direction":"out","to":["tailnet:home:nGhostCNTRL"],"ports":["443"]}"#.into()).await.unwrap();
+    assert_eq!(v["id"], "deny#1");
+    let v = ask(why_out.into()).await.unwrap();
+    assert_eq!((v["allowed"].as_bool(), v["by"][0].as_str()), (Some(false), Some("deny#1")), "{v}");
+    let router = ask("router".into()).await.unwrap();
+    assert_eq!(router["local"]["deny"][0]["ports"][0], "443", "{router}");
+    let e = ask(r#"deny {"from":["karkinos"]}"#.into()).await.unwrap_err();
+    assert!(format!("{e:#}").contains("machine:"), "{e:#}");
+    assert_eq!(ask("undeny deny#1".into()).await.unwrap()["ok"], true);
+    assert_eq!(ask(why_out.into()).await.unwrap()["allowed"], true);
+
+    // a candidate is tried without being taken, then a config is reloaded
+    let candidate = r._dir.path().join("candidate.toml");
+    std::fs::write(&candidate, "[router]\nmode = \"enforce\"\n").unwrap();
+    let v = ask(format!("try {}", candidate.display())).await.unwrap();
+    assert_eq!(v["allow"], 0, "{v}");
+    let with = format!(r#"why {{"direction":"in","backend":"home","from":"tailnet:home:nRogueCNTRL","port":22,"with":{:?}}}"#, candidate);
+    let v = ask(with).await.unwrap();
+    assert_eq!((v["allowed"].as_bool(), v["candidate"].as_bool()), (Some(false), Some(true)), "{v}");
+    assert_eq!(ask(why_in.into()).await.unwrap()["allowed"], true, "the rules in force did not change");
+    std::fs::write(&candidate, "[router]\nmode = \"audit\"\n").unwrap();
+    let v = ask(format!("reload {}", candidate.display())).await.unwrap();
+    assert_eq!(v["mode"], "audit", "{v}");
+    let v = ask(why_in.into()).await.unwrap();
+    assert_eq!((v["allowed"].as_bool(), v["proceeds"].as_bool()), (Some(false), Some(true)), "{v}");
+}
