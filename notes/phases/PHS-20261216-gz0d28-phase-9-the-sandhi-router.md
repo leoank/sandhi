@@ -100,13 +100,23 @@ done ones. The project page's *Progress* lists this phase on one line.
   dialled on the target's backend and spliced, TCP and UDP; a forward back into its own
   backend refused by the config's and the builder's checks; `across_allowed`, `_refused`,
   `_audited`)
-- [ ] 9.8 Changed at runtime from the CLI: tags and policies listed, added and removed;
+- [x] 9.8 Changed at runtime from the CLI: tags and policies listed, added and removed;
   a dry run of a candidate set; why a flow was allowed or refused (`sandhi why`); the
-  control socket's commands for them, which the TUI and sandhi-hub use later
-- [ ] 9.9 The library: tags and policies given in code and changed on a running `Node`
-- [ ] 9.10 What sandhi-hub talks to: the router's side of handing out tags and policies
+  control socket's commands for them, which the TUI and sandhi-hub use later (2026-12-17:
+  requests `router`, `deny`, `undeny`, `why`, `reload`, `try`; `sandhi router [deny|undeny|
+  reload|try|bundle]` and `sandhi why in|out|across [--with <candidate>]`; peers by name or
+  identity. Only refusals are set at runtime, as ADR-0016 has it; tags and permits come
+  from the file or the hub)
+- [x] 9.9 The library: tags and policies given in code and changed on a running `Node`
+  (2026-12-17: `Builder::router`, `Node::rules()`: `decide`, `deny`/`undeny`, `candidate`,
+  `set_base`, `report`; `docs/library.md` says how; a test of each on a running node)
+- [x] 9.10 What sandhi-hub talks to: the router's side of handing out tags and policies
   (versions, signatures, what a node does when the hub is away); the hub itself is a phase
-  of its own
+  of its own (2026-12-17, the `hub` feature: a bundle (version, node, rules, inline policies)
+  signed with ed25519; taken only if signed by the config's `[router.hub] key`, for this
+  machine, newer, and not naming a hub key; kept as `router-bundle.json` and taken again at
+  start; a file reload leaves it in force; the `bundle` request and `sandhi router bundle`.
+  How the hub delivers bundles, and slices them, is the hub's phase)
 - [ ] 9.11 Nix and neusis: the modules' tag and policy options; the fleet's policies, so
   default deny keeps every flow the fleet uses today
 - [ ] 9.12 Live (an `EXP`): on the fleet, an allowed flow through and a refused one stopped
